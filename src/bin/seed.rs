@@ -17,8 +17,7 @@ use flugbuech_api::{
     schema::users,
 };
 use postgis_diesel::types::Point;
-use rand::{seq::SliceRandom, Rng, SeedableRng};
-use rand_chacha::ChaCha8Rng;
+use rand::{rngs::ChaCha8Rng, seq::IndexedRandom, RngExt, SeedableRng};
 
 const USERNAME: &str = "demo";
 const PASSWORD: &str = "demo";
@@ -318,20 +317,21 @@ fn generate_flights(
     for (day, launch, flights_today) in days {
         // Local time (CEST in summer, CET in winter) converted to UTC
         let utc_offset_hours = if (4..=10).contains(&day.month()) { 2 } else { 1 };
-        let first_launch = NaiveTime::from_hms_opt(rng.gen_range(10..=15), rng.gen_range(0..60), 0).unwrap();
+        let first_launch =
+            NaiveTime::from_hms_opt(rng.random_range(10..=15), rng.random_range(0..60), 0).unwrap();
         let mut launch_time = day.and_time(first_launch).and_utc() - Duration::hours(utc_offset_hours);
 
         for _ in 0..flights_today {
             let flight = generate_flight(rng, user_id, day, launch, launch_time, gliders, location_ids);
             launch_time =
-                flight.landing_time.unwrap_or(launch_time) + Duration::minutes(rng.gen_range(30..=90));
+                flight.landing_time.unwrap_or(launch_time) + Duration::minutes(rng.random_range(30..=90));
             flights.push(flight);
         }
     }
 
     // Number flights chronologically, leave a few unnumbered
     for (i, flight) in flights.iter_mut().enumerate() {
-        flight.number = if rng.gen_bool(0.01) {
+        flight.number = if rng.random_bool(0.01) {
             None
         } else {
             Some(i as i32 + 1)
@@ -352,23 +352,23 @@ fn generate_flight(
     let early_years = day.year() <= 2016;
 
     // Duration and distance: mostly short flights, some long cross-country flights
-    let is_xc = rng.gen_bool(launch.xc);
+    let is_xc = rng.random_bool(launch.xc);
     let minutes = if launch.hikeandfly {
-        rng.gen_range(8..=30)
+        rng.random_range(8..=30)
     } else if is_xc {
-        60 + (rng.gen::<f64>().powf(1.5) * 300.0) as i64
+        60 + (rng.random::<f64>().powf(1.5) * 300.0) as i64
     } else {
-        6 + (rng.gen::<f64>().powi(2) * 55.0) as i64
+        6 + (rng.random::<f64>().powi(2) * 55.0) as i64
     };
     let speed_kmh = if is_xc {
-        rng.gen_range(12.0..22.0)
+        rng.random_range(12.0..22.0)
     } else {
-        rng.gen_range(6.0..16.0)
+        rng.random_range(6.0..16.0)
     };
     let track_distance = round2((minutes as f64 / 60.0 * speed_kmh).max(0.5));
 
     // Landing: XC flights sometimes end in an unnamed outlanding field
-    let outlanding = is_xc && rng.gen_bool(0.35);
+    let outlanding = is_xc && rng.random_bool(0.35);
     let landing_at = if outlanding {
         None
     } else {
@@ -384,7 +384,7 @@ fn generate_flight(
             })
             .map(|(id, ..)| *id)
     };
-    let glider_id = if rng.gen_bool(0.02) {
+    let glider_id = if rng.random_bool(0.02) {
         None
     } else if launch.hikeandfly {
         active(true).or_else(|| active(false))
@@ -393,30 +393,30 @@ fn generate_flight(
     };
 
     // XContest
-    let (xcontest_tracktype, xcontest_distance, xcontest_url) = if is_xc && !early_years && rng.gen_bool(0.7)
-    {
-        let tracktype = *weighted(
-            rng,
-            &[("free_flight", 6), ("flat_triangle", 3), ("fai_triangle", 1)],
-        );
-        let distance = round2(track_distance * rng.gen_range(0.35..0.75));
-        let url = format!(
-            "https://www.xcontest.org/world/en/flights/detail:{USERNAME}/{}/{}",
-            day.format("%-d.%-m.%Y"),
-            launch_time.format("%H:%M"),
-        );
-        (Some(tracktype.to_string()), Some(distance), Some(url))
-    } else {
-        (None, None, None)
-    };
+    let (xcontest_tracktype, xcontest_distance, xcontest_url) =
+        if is_xc && !early_years && rng.random_bool(0.7) {
+            let tracktype = *weighted(
+                rng,
+                &[("free_flight", 6), ("flat_triangle", 3), ("fai_triangle", 1)],
+            );
+            let distance = round2(track_distance * rng.random_range(0.35..0.75));
+            let url = format!(
+                "https://www.xcontest.org/world/en/flights/detail:{USERNAME}/{}/{}",
+                day.format("%-d.%-m.%Y"),
+                launch_time.format("%H:%M"),
+            );
+            (Some(tracktype.to_string()), Some(distance), Some(url))
+        } else {
+            (None, None, None)
+        };
 
     // Some flights were logged without times or GPS data
-    let has_times = !rng.gen_bool(if early_years { 0.1 } else { 0.04 });
-    let has_track = !rng.gen_bool(if early_years { 0.15 } else { 0.05 });
+    let has_times = !rng.random_bool(if early_years { 0.1 } else { 0.04 });
+    let has_track = !rng.random_bool(if early_years { 0.15 } else { 0.05 });
 
     let comment = if outlanding {
         Some("Aussenlandung auf einer Wiese.".to_string())
-    } else if rng.gen_bool(0.25) {
+    } else if rng.random_bool(0.25) {
         COMMENTS.choose(rng).map(|comment| comment.to_string())
     } else {
         None
@@ -436,7 +436,7 @@ fn generate_flight(
         xcontest_url,
         comment,
         video_url: rng
-            .gen_bool(0.03)
+            .random_bool(0.03)
             .then(|| format!("https://example.com/videos/{}.mp4", day.format("%Y-%m-%d"))),
         hikeandfly: launch.hikeandfly,
     }
@@ -448,7 +448,7 @@ fn random_flying_day(rng: &mut ChaCha8Rng) -> NaiveDate {
     loop {
         let year = *weighted(rng, YEAR_WEIGHTS);
         let month = *weighted(rng, &months);
-        let Some(day) = NaiveDate::from_ymd_opt(year, month, rng.gen_range(1..=31)) else {
+        let Some(day) = NaiveDate::from_ymd_opt(year, month, rng.random_range(1..=31)) else {
             continue;
         };
         if day >= date(START) && day <= date(END) {

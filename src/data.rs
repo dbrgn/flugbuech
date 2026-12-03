@@ -5,7 +5,7 @@ use diesel::{
     prelude::*,
     result::{Error, QueryResult},
     sql_types::{BigInt, Bool, Double, Integer, Nullable, SmallInt, Text},
-    {sql_function, sql_query, PgConnection},
+    {define_sql_function, sql_query, PgConnection},
 };
 use diesel_migrations::{embed_migrations, EmbeddedMigrations, HarnessWithOutput, MigrationHarness};
 use log::error;
@@ -22,12 +22,12 @@ use crate::{
     schema::{flights, gliders, igcs, locations, users},
 };
 
-sql_function! {
+define_sql_function! {
     /// The pgcrypto "crypt" function.
     fn crypt(pw: Text, salt: Text) -> Text;
 }
 
-sql_function! {
+define_sql_function! {
     /// The pgcrypto "gen_salt" function.
     fn gen_salt(type_: Text, iter_count: Integer) -> Text;
 }
