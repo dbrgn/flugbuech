@@ -13,7 +13,7 @@ use crate::{
     xcontest::is_valid_tracktype,
 };
 
-use super::{CsvRecord, VALID_HEADERS};
+use super::{CsvRecord, NameTable, VALID_HEADERS};
 
 // API types
 
@@ -261,16 +261,10 @@ pub(super) fn analyze_csv(csv_bytes: Vec<u8>, user: &User, conn: &mut PgConnecti
     };
 
     // Get user's gliders
-    let gliders: Vec<(i32, String)> = data::get_gliders_for_user(conn, user)
-        .into_iter()
-        .map(|glider| (glider.id, format!("{} {}", glider.manufacturer, glider.model)))
-        .collect();
+    let gliders = NameTable::for_gliders(conn, user);
 
     // Get user's locations
-    let locations: Vec<(i32, String)> = data::get_locations_for_user(conn, user)
-        .into_iter()
-        .map(|location| (location.id, location.name))
-        .collect();
+    let locations = NameTable::for_locations(conn, user);
 
     // Parse and validate records
     for (row_number, result) in reader.deserialize().enumerate() {
@@ -341,13 +335,11 @@ fn flight_process_glider(
     record: &CsvRecord,
     row_number1: usize,
     flight: &mut ApiCsvFlightPreview,
-    gliders: &Vec<(i32, String)>,
+    gliders: &NameTable,
     warnings: &mut Vec<Message>,
 ) {
     if let Some(glider) = record.glider.as_ref() {
-        flight.glider_id = gliders
-            .iter()
-            .find_map(|(id, name)| if name == glider { Some(*id) } else { None });
+        flight.glider_id = gliders.id_for_name(glider);
         if flight.glider_id.is_none() {
             warnings.push(Message::for_field(
                 row_number1,
@@ -362,14 +354,12 @@ fn flight_process_locations(
     record: &CsvRecord,
     row_number1: usize,
     flight: &mut ApiCsvFlightPreview,
-    locations: &Vec<(i32, String)>,
+    locations: &NameTable,
     warnings: &mut Vec<Message>,
 ) {
     // Look up launch and landing location
     if let Some(launch_site) = record.launch_site.as_ref() {
-        flight.launch_at = locations
-            .iter()
-            .find_map(|(id, name)| if name == launch_site { Some(*id) } else { None });
+        flight.launch_at = locations.id_for_name(launch_site);
         if flight.launch_at.is_none() {
             warnings.push(Message::for_field(
                 row_number1,
@@ -379,9 +369,7 @@ fn flight_process_locations(
         }
     }
     if let Some(landing_site) = record.landing_site.as_ref() {
-        flight.landing_at = locations
-            .iter()
-            .find_map(|(id, name)| if name == landing_site { Some(*id) } else { None });
+        flight.landing_at = locations.id_for_name(landing_site);
         if flight.landing_at.is_none() {
             warnings.push(Message::for_field(
                 row_number1,

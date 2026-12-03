@@ -4,7 +4,7 @@ use rocket::{get, http::ContentType};
 
 use crate::{auth, data, flights::FileAttachment, models::Flight, responders::ApiError};
 
-use super::CsvRecord;
+use super::{CsvRecord, NameTable};
 
 // API endpoints
 
@@ -19,14 +19,8 @@ pub async fn export_csv(user: auth::AuthUser, database: data::Database) -> Resul
     let csv_bytes = database
         .run(move |db| {
             let flights = data::get_flights_for_user(db, &user);
-            let gliders: Vec<(i32, String)> = data::get_gliders_for_user(db, &user)
-                .into_iter()
-                .map(|glider| (glider.id, format!("{} {}", glider.manufacturer, glider.model)))
-                .collect();
-            let locations: Vec<(i32, String)> = data::get_locations_for_user(db, &user)
-                .into_iter()
-                .map(|location| (location.id, location.name))
-                .collect();
+            let gliders = NameTable::for_gliders(db, &user);
+            let locations = NameTable::for_locations(db, &user);
             flights_to_csv(flights, &gliders, &locations)
         })
         .await
@@ -51,18 +45,14 @@ pub async fn export_csv(user: auth::AuthUser, database: data::Database) -> Resul
 
 /// Serialize the given flights into CSV bytes matching the import format.
 ///
-/// Glider and location IDs are resolved to names via the provided lookup tables
-/// (`(id, name)` pairs), mirroring the matching done during import.
+/// Glider and location IDs are resolved to names via the provided name tables,
+/// mirroring the matching done during import.
 fn flights_to_csv(
     flights: Vec<Flight>,
-    gliders: &[(i32, String)],
-    locations: &[(i32, String)],
+    gliders: &NameTable,
+    locations: &NameTable,
 ) -> ::csv::Result<Vec<u8>> {
-    let lookup = |table: &[(i32, String)], id: i32| -> Option<String> {
-        table
-            .iter()
-            .find_map(|(entry_id, name)| if *entry_id == id { Some(name.clone()) } else { None })
-    };
+    let lookup = |table: &NameTable, id: i32| table.name_for_id(id).map(str::to_owned);
 
     let mut writer = ::csv::WriterBuilder::new()
         .has_headers(true)
@@ -227,8 +217,8 @@ mod tests {
 
         // Export testuser1's flights
         let flights = data::get_flights_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
-        let gliders = vec![(glider1.id, "Advance Alpha".to_string())];
-        let locations = vec![(züri1.id, "Züri".to_string()), (rappi1.id, "Rappi".to_string())];
+        let gliders = NameTable::for_gliders(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        let locations = NameTable::for_locations(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         let csv_bytes = flights_to_csv(flights, &gliders, &locations).unwrap();
 
         // Re-import into testuser2
