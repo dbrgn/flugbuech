@@ -2,12 +2,14 @@
   import {onMount} from 'svelte';
 
   import {apiPost, extractResponseError} from '$lib/api';
+  import {getLoginUrl} from '$lib/auth';
   import MessageModal from '$lib/components/MessageModal.svelte';
   import {i18n} from '$lib/i18n';
   import {addFlash} from '$lib/stores';
   import {reactive} from '$lib/svelte';
 
   import {goto} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import type {Glider} from './api';
 
@@ -109,7 +111,7 @@
             severity: 'success',
             icon: 'fa-circle-check',
           });
-          goto('/gliders/');
+          goto(resolve('/gliders/'));
           break;
         case 401:
           submitError = {type: 'authentication'};
@@ -144,7 +146,7 @@
   >
     <section slot="buttons">
       <a
-        href="/auth/login/?redirect=/gliders/{glider == undefined ? '' : `${glider.id}/edit`}"
+        href={getLoginUrl(glider === undefined ? '/gliders/' : `/gliders/${glider.id}/edit/`)}
         class="button is-warning"
       >
         {$i18n.t('navigation.login')}

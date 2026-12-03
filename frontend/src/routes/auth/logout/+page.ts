@@ -2,6 +2,7 @@ import {initializeI18n} from '$lib/i18n';
 import {addFlash, refreshLoginState} from '$lib/stores';
 
 import {goto} from '$app/navigation';
+import {resolve} from '$app/paths';
 
 import {apiLogout} from './api';
 
@@ -21,5 +22,5 @@ export async function load({fetch}): Promise<void> {
     refreshLoginState();
 
     // Redirect to home
-    await goto('/', {invalidateAll: true, replaceState: true});
+    await goto(resolve('/'), {invalidateAll: true, replaceState: true});
 }

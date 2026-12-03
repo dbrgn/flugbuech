@@ -1,6 +1,7 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
+  import {getLoginUrl} from '$lib/auth';
   import {u8aToBase64} from '$lib/base64';
   import MessageModal from '$lib/components/MessageModal.svelte';
   import {i18n} from '$lib/i18n';
@@ -9,6 +10,7 @@
   import type {XContestTracktype} from '$lib/xcontest';
 
   import {goto} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import type {Glider} from '../gliders/api';
 
@@ -224,7 +226,7 @@
         severity: 'success',
         icon: 'fa-circle-check',
       });
-      goto('/flights/');
+      goto(resolve('/flights/'));
     } catch (error) {
       if (error instanceof SubmitError) {
         submitError = error.data;
@@ -374,7 +376,7 @@
   >
     <section slot="buttons">
       <a
-        href="/auth/login/?redirect=/flights/{flight == undefined ? '' : `${flight.id}/edit`}"
+        href={getLoginUrl(flight === undefined ? '/flights/' : `/flights/${flight.id}/edit/`)}
         class="button is-warning"
       >
         {$i18n.t('navigation.login')}
@@ -472,7 +474,7 @@
         <div class="select is-fullwidth">
           <select id="glider" class:error={fieldErrors.glider !== undefined} bind:value={glider}>
             <option value={undefined}></option>
-            {#each gliders as g}
+            {#each gliders as g (g.id)}
               <option value={g.id}>
                 {g.manufacturer}
                 {g.model}
@@ -500,7 +502,7 @@
           <div class="select is-fullwidth">
             <select id="launchSite" bind:value={launchAt}>
               <option value={undefined}></option>
-              {#each locations as location}
+              {#each locations as location (location.id)}
                 <option value={location}>
                   {location.name} [{location.countryCode}, {location.elevation} m]
                 </option>
@@ -523,7 +525,7 @@
           <div class="select is-fullwidth">
             <select id="landingSite" bind:value={landingAt}>
               <option value={undefined}></option>
-              {#each locations as location}
+              {#each locations as location (location.id)}
                 <option value={location}>
                   {location.name} [{location.countryCode}, {location.elevation} m]
                 </option>
@@ -600,7 +602,7 @@
             </div>
           </div>
           <p class="control" class:is-hidden={flightDuration === undefined}>
-            <a class="button is-static" href="." tabindex="-1">{flightDuration}</a>
+            <span class="button is-static">{flightDuration}</span>
           </p>
         </div>
         {#if fieldErrors.landingTime !== undefined}
@@ -632,7 +634,7 @@
         </div>
       </div>
       <p class="control">
-        <a class="button is-static" href="." tabindex="-1">km</a>
+        <span class="button is-static">km</span>
       </p>
     </div>
     {#if fieldErrors.trackDistance !== undefined}
@@ -687,7 +689,7 @@
             </div>
           </div>
           <p class="control">
-            <a class="button is-static" href="." tabindex="-1">km</a>
+            <span class="button is-static">km</span>
           </p>
         </div>
         {#if fieldErrors.xcontestDistance !== undefined}

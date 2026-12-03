@@ -4,6 +4,8 @@
   import SingleMap from '$lib/components/SingleMap.svelte';
   import {i18n} from '$lib/i18n';
 
+  import {resolve} from '$app/paths';
+
   import type {Data} from './+page';
 
   export let data: Data;
@@ -13,9 +15,11 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li><a href="/locations/">{$i18n.t('navigation.locations')}</a></li>
-    <li class="is-active"><a href="./" aria-current="page">{location.name}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li><a href={resolve('/locations/')}>{$i18n.t('navigation.locations')}</a></li>
+    <li class="is-active">
+      <a href={resolve(`/locations/${location.id}/`)} aria-current="page">{location.name}</a>
+    </li>
   </ul>
 </nav>
 
@@ -27,7 +31,7 @@
 
 <div class="is-flex is-justify-content-space-between mb-5">
   <div class="left">
-    <a href="/locations/{location.id}/edit/" class="button is-light">
+    <a href={resolve(`/locations/${location.id}/edit/`)} class="button is-light">
       {$i18n.t('location.action--edit')}
     </a>
   </div>

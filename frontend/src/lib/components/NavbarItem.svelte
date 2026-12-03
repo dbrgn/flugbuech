@@ -1,7 +1,9 @@
 <script lang="ts">
   import {unreachable} from '$lib/assert';
 
-  export let href: string;
+  import type {ResolvedPathname} from '$app/types';
+
+  export let href: ResolvedPathname;
   export let text: string;
   export let type: 'link' | 'button' = 'link';
   export let reload = false;

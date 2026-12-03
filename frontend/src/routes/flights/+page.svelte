@@ -11,6 +11,7 @@
   import {addFlash} from '$lib/stores';
 
   import {goto, invalidateAll} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
   import type {FlightListItem} from './api';
@@ -50,7 +51,7 @@
             severity: 'success',
             icon: 'fa-trash-can',
           });
-          goto('/flights/');
+          goto(resolve('/flights/'));
           break;
         case 401:
           deleteError = {type: 'authentication'};
@@ -85,7 +86,7 @@
     showClose={false}
   >
     <section slot="buttons">
-      <a href="/auth/login/" class="button is-warning">
+      <a href={resolve('/auth/login/')} class="button is-warning">
         {$i18n.t('navigation.login')}
       </a>
     </section>
@@ -117,8 +118,10 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li class="is-active"><a href="./" aria-current="page">{$i18n.t('navigation.flights')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li class="is-active">
+      <a href={resolve('/flights/')} aria-current="page">{$i18n.t('navigation.flights')}</a>
+    </li>
   </ul>
 </nav>
 
@@ -132,14 +135,14 @@
   </p>
 
   <p class="content" style="display: flex; justify-content: space-between;">
-    <a href="/flights/add/" class="button is-primary">
+    <a href={resolve('/flights/add/')} class="button is-primary">
       {$i18n.t('flights.action--add-flight')}
     </a>
     <span class="buttons">
-      <a href="/flights/import/csv/" class="button is-light"
+      <a href={resolve('/flights/import/csv/')} class="button is-light"
         >{$i18n.t('flights.action--import-csv')}</a
       >
-      <a href="/api/v1/flights/export_csv" class="button is-light" data-sveltekit-reload
+      <a href="/api/v1/flights/export_csv" class="button is-light" rel="external"
         >{$i18n.t('flights.action--export-csv')}</a
       >
     </span>
@@ -173,7 +176,8 @@
             <td title={launchAt !== undefined ? `${launchAt.elevation} mASL` : ''}>
               {#if launchAt}
                 <CountryFlag countryCode={launchAt.countryCode} />
-                <a class="subtle-link" href="/locations/{launchAt.id}">{launchAt.name}</a
+                <a class="subtle-link" href={resolve(`/locations/${launchAt.id}/`)}
+                  >{launchAt.name}</a
                 >{#if flight.hikeandfly}&nbsp;<i class="fa-solid fa-hiking" title="Hike &amp; Fly"
                   ></i>{/if}
               {:else}
@@ -183,7 +187,9 @@
             <td title={landingAt !== undefined ? `${landingAt.elevation} mASL` : ''}>
               {#if landingAt}
                 <CountryFlag countryCode={landingAt.countryCode} />
-                <a class="subtle-link" href="/locations/{landingAt.id}">{landingAt.name}</a>
+                <a class="subtle-link" href={resolve(`/locations/${landingAt.id}/`)}
+                  >{landingAt.name}</a
+                >
               {:else}
                 -
               {/if}
@@ -207,7 +213,7 @@
                 class="icon"
                 title={$i18n.t('flights.action--view-flight')}
                 aria-label={$i18n.t('flights.action--view-flight')}
-                href="/flights/{flight.id}/"
+                href={resolve(`/flights/${flight.id}/`)}
               >
                 <i class="fa-solid fa-eye"></i>
               </a>
@@ -215,7 +221,7 @@
                 class="icon"
                 title={$i18n.t('flights.action--edit-flight')}
                 aria-label={$i18n.t('flights.action--edit-flight')}
-                href="/flights/{flight.id}/edit/"
+                href={resolve(`/flights/${flight.id}/edit/`)}
                 data-sveltekit-preload-data="tap"
               >
                 <i class="fa-solid fa-pen-square"></i>
@@ -234,7 +240,7 @@
                   title={$i18n.t('flights.action--download-igc')}
                   aria-label={$i18n.t('flights.action--download-igc')}
                   href="/api/v1/flights/{flight.id}/igc/"
-                  data-sveltekit-reload
+                  rel="external"
                 >
                   <i class="fa-solid fa-download"></i>
                 </a>

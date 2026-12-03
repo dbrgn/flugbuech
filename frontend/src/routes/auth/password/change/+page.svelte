@@ -11,6 +11,7 @@
   import {reactive} from '$lib/svelte';
 
   import {goto} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import PasswordFormInputField from './PasswordFormInputField.svelte';
   import {apiChangePassword} from './api';
@@ -109,7 +110,7 @@
       });
 
       // Redirect to home
-      goto('/');
+      goto(resolve('/'));
     } else {
       // Password change failed
       addFlash({
@@ -135,10 +136,10 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li><a href="/profile/">{$i18n.t('navigation.profile')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li><a href={resolve('/profile/')}>{$i18n.t('navigation.profile')}</a></li>
     <li class="is-active">
-      <a href="./" aria-current="page">
+      <a href={resolve('/auth/password/change/')} aria-current="page">
         {$i18n.t('auth.title--change-password')}
       </a>
     </li>

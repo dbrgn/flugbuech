@@ -10,6 +10,7 @@
   import {addFlash} from '$lib/stores';
 
   import {goto, invalidateAll} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
   import type {Location} from './api';
@@ -38,7 +39,7 @@
             severity: 'success',
             icon: 'fa-trash-can',
           });
-          goto('/locations/');
+          goto(resolve('/locations/'));
           break;
         case 401:
           deleteError = {type: 'authentication'};
@@ -73,7 +74,7 @@
     showClose={false}
   >
     <section slot="buttons">
-      <a href="/auth/login/" class="button is-warning">{$i18n.t('navigation.login')}</a>
+      <a href={resolve('/auth/login/')} class="button is-warning">{$i18n.t('navigation.login')}</a>
     </section>
   </MessageModal>
 {:else if deleteError?.type === 'api-error'}
@@ -103,9 +104,9 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li class="is-active">
-      <a href="./" aria-current="page">{$i18n.t('navigation.locations')}</a>
+      <a href={resolve('/locations/')} aria-current="page">{$i18n.t('navigation.locations')}</a>
     </li>
   </ul>
 </nav>
@@ -126,7 +127,7 @@
     {$i18n.t('locations.prose--location-count', {count: data.locations.length})}
   </p>
   <div class="mb-5">
-    <a href="/locations/add/" class="button is-primary">
+    <a href={resolve('/locations/add/')} class="button is-primary">
       {$i18n.t('locations.action--add-location')}
     </a>
   </div>
@@ -169,7 +170,7 @@
                 class="icon"
                 title={$i18n.t('locations.action--view-location')}
                 aria-label={$i18n.t('locations.action--view-location')}
-                href="/locations/{location.id}/"
+                href={resolve(`/locations/${location.id}/`)}
               >
                 <i class="fa-solid fa-eye"></i>
               </a>
@@ -177,7 +178,7 @@
                 class="icon"
                 title={$i18n.t('locations.action--edit-location')}
                 aria-label={$i18n.t('locations.action--edit-location')}
-                href="/locations/{location.id}/edit/"
+                href={resolve(`/locations/${location.id}/edit/`)}
                 data-sveltekit-preload-data="tap"
               >
                 <i class="fa-solid fa-pen-square"></i>

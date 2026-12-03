@@ -7,6 +7,8 @@
   import {i18n} from '$lib/i18n';
   import {loginState} from '$lib/stores';
 
+  import {resolve} from '$app/paths';
+
   import FlightForm from '../FlightForm.svelte';
 
   import type {Data} from './+page';
@@ -20,10 +22,12 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li><a href="/flights/">{$i18n.t('navigation.flights')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li><a href={resolve('/flights/')}>{$i18n.t('navigation.flights')}</a></li>
     <li class="is-active">
-      <a href="./" aria-current="page">{$i18n.t('flights.action--add-flight')}</a>
+      <a href={resolve('/flights/add/')} aria-current="page"
+        >{$i18n.t('flights.action--add-flight')}</a
+      >
     </li>
   </ul>
 </nav>
@@ -46,7 +50,7 @@
     <p class="content">
       <SubstitutableText text={$i18n.t('flight.prose--note-add-location')}>
         <strong slot="1" let:text>{text}</strong>
-        <a slot="2" href="/locations/add/" let:text>{text}</a>
+        <a slot="2" href={resolve('/locations/add/')} let:text>{text}</a>
       </SubstitutableText>
     </p>
 
@@ -57,7 +61,7 @@
             text={$i18n.t('flight.prose--note-missing-location')}
           >
             <strong slot="1" let:text>{text}</strong>
-            <a slot="2" href="/locations/add/" let:text>{text}</a>
+            <a slot="2" href={resolve('/locations/add/')} let:text>{text}</a>
           </SubstitutableText>
         </div>
       </article>
@@ -70,7 +74,7 @@
             text={$i18n.t('flight.prose--note-missing-gliders')}
           >
             <strong slot="1" let:text>{text}</strong>
-            <a slot="2" href="/gliders/" let:text>{text}</a>
+            <a slot="2" href={resolve('/gliders/')} let:text>{text}</a>
           </SubstitutableText>
         </div>
       </article>
