@@ -67,7 +67,7 @@ impl NameTable {
 
 // Helper types
 
-static VALID_HEADERS: [&'static str; 14] = [
+static VALID_HEADERS: [&str; 14] = [
     "number",
     "date",
     "glider",

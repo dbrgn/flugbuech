@@ -317,7 +317,7 @@ pub fn get_flight_numbers_for_user(conn: &mut PgConnection, user: &User) -> Quer
         .select(flights::number)
         .order((flights::number.desc(), flights::launch_time.desc()))
         .load(conn)?;
-    Ok(numbers.into_iter().filter_map(|number_opt| number_opt).collect())
+    Ok(numbers.into_iter().flatten().collect())
 }
 
 /// Retrieve flight with the specified ID.
@@ -422,7 +422,7 @@ pub fn get_visited_locations_with_stats_for_user(
     aggregate_by: LocationAggregateBy,
     limit: i32,
 ) -> Vec<LocationWithCount> {
-    sql_query(&format!(
+    sql_query(format!(
         "SELECT l.*, count(f.*) as count
            FROM locations l
                 LEFT JOIN flights f on f.{} = l.id

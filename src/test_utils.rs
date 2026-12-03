@@ -56,10 +56,12 @@ impl<'a> DbTestContext<'a> {
         // Connect to test database
         debug!("Connecting to test database...");
         let database_url = env::var("TEST_DATABASE_URL").expect("TEST_DATABASE_URL must be set");
-        let mut conn = PgConnection::establish(&database_url).expect(&format!(
-            "Could not establish database connection with \"{}\"",
-            database_url
-        ));
+        let mut conn = PgConnection::establish(&database_url).unwrap_or_else(|_| {
+            panic!(
+                "Could not establish database connection with \"{}\"",
+                database_url
+            )
+        });
         debug!("Connected to test database");
 
         // Drop all tables
@@ -90,7 +92,7 @@ impl<'a> DbTestContext<'a> {
 
     /// Return a connection even if the mutex is poisoned (after another test
     /// failed).
-    pub fn force_get_conn(&self) -> MutexGuard<PgConnection> {
+    pub fn force_get_conn(&self) -> MutexGuard<'_, PgConnection> {
         match self.conn.lock() {
             Ok(guard) => guard,
             Err(poisoned) => poisoned.into_inner(),

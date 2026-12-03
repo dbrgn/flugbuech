@@ -312,7 +312,7 @@ mod tests {
         let client = make_client();
 
         // No gliders
-        let g = data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 0);
 
         macro_rules! add_glider {
@@ -335,7 +335,7 @@ mod tests {
         assert_eq!(resp.status(), Status::Created);
 
         // Verify database
-        let g = data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 1);
         assert_eq!(g[0].manufacturer, "Advance");
         assert_eq!(g[0].model, "Epsilon 8");
@@ -347,13 +347,13 @@ mod tests {
         );
         assert_eq!(resp.status(), Status::Conflict);
         assert_eq!(
-            data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user).len(),
+            data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user).len(),
             1,
         );
 
         // ...but another user can!
         assert_eq!(
-            data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser2.user).len(),
+            data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser2.user).len(),
             0,
         );
         let resp = add_glider!(
@@ -362,7 +362,7 @@ mod tests {
         );
         assert_eq!(resp.status(), Status::Created);
         assert_eq!(
-            data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser2.user).len(),
+            data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser2.user).len(),
             1,
         );
     }
@@ -373,7 +373,7 @@ mod tests {
         let client = make_client();
 
         // No gliders
-        let g = data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 0);
 
         macro_rules! add_glider {
@@ -396,7 +396,7 @@ mod tests {
         assert_eq!(resp.status(), Status::Created);
 
         // Verify database
-        let g = data::get_gliders_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 1);
         assert_eq!(g[0].manufacturer, "Ozone");
         assert_eq!(g[0].model, "Enzo 2");
@@ -450,11 +450,11 @@ mod tests {
         assert_eq!(gliders[0].model, "1");
         assert_eq!(gliders[0].stats.flights, 0);
         assert_eq!(gliders[0].stats.seconds, 0);
-        assert_eq!(gliders[0].stats.seconds_complete, true);
+        assert!(gliders[0].stats.seconds_complete);
 
         // Add two flights with launch/landing time
         data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
                 ..Default::default()
@@ -464,7 +464,7 @@ mod tests {
         let t1 = Utc::now() - Duration::from_secs(3600);
         for i in [0, 1] {
             data::create_flight(
-                &mut *ctx.force_get_conn(),
+                &mut ctx.force_get_conn(),
                 &NewFlight {
                     user_id: ctx.testuser1.user.id,
                     glider_id: Some(gliders[0].id),
@@ -480,11 +480,11 @@ mod tests {
         assert_eq!(gliders.len(), 1);
         assert_eq!(gliders[0].stats.flights, 2);
         assert_eq!(gliders[0].stats.seconds, 800);
-        assert_eq!(gliders[0].stats.seconds_complete, true);
+        assert!(gliders[0].stats.seconds_complete);
 
         // Add a flight without launch/landing time
         data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
                 glider_id: Some(gliders[0].id),
@@ -497,6 +497,6 @@ mod tests {
         assert_eq!(gliders.len(), 1);
         assert_eq!(gliders[0].stats.flights, 3);
         assert_eq!(gliders[0].stats.seconds, 800);
-        assert_eq!(gliders[0].stats.seconds_complete, false);
+        assert!(!gliders[0].stats.seconds_complete);
     }
 }

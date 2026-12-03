@@ -160,7 +160,7 @@ pub async fn process_csv(
         Err(e) => {
             error!("Failed to read CSV data: {e:?}");
             return Err(ApiError::IoError {
-                message: format!("Failed to read CSV data"),
+                message: "Failed to read CSV data".to_string(),
             });
         }
     };
@@ -177,7 +177,7 @@ pub async fn process_csv(
     if mode == "import" {
         if !analyze_result.errors.is_empty() {
             return Err(ApiError::InvalidData {
-                message: format!("Submitted CSV data with analyze errors"),
+                message: "Submitted CSV data with analyze errors".to_string(),
             });
         }
 
@@ -315,7 +315,7 @@ fn flight_process_number(
     record: &CsvRecord,
     row_number1: usize,
     flight: &mut ApiCsvFlightPreview,
-    numbers: &Vec<i32>,
+    numbers: &[i32],
     warnings: &mut Vec<Message>,
 ) {
     if let Some(number) = record.number.as_ref() {
@@ -465,13 +465,13 @@ fn flight_process_xcontest_info(
     if let Some(url) = record.xcontest_url.as_ref() {
         if url.starts_with("https://") {
             flight.xcontest_url = Some(url.into());
-        } else if url.starts_with("http://") {
-            flight.xcontest_url = Some(format!("https://{}", &url[7..]));
+        } else if let Some(rest) = url.strip_prefix("http://") {
+            flight.xcontest_url = Some(format!("https://{}", rest));
         } else {
             warnings.push(Message::for_field(
                 row_number1,
                 "xcontest-url",
-                format!("XContest URL must start with https:// or http://"),
+                "XContest URL must start with https:// or http://".to_string(),
             ));
         }
     }
@@ -526,7 +526,7 @@ mod tests {
     use super::*;
 
     fn analyze(csv: &'static str, ctx: Option<DbTestContext>) -> CsvAnalyzeResult {
-        let ctx = ctx.unwrap_or_else(|| DbTestContext::new());
+        let ctx = ctx.unwrap_or_else(DbTestContext::new);
         return analyze_csv(
             csv.as_bytes().to_vec(),
             &ctx.testuser1.user,
@@ -579,7 +579,7 @@ mod tests {
 
         // Create two flights: One by the user, one by another user
         data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
                 number: Some(12),
@@ -588,7 +588,7 @@ mod tests {
             None,
         );
         data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 user_id: ctx.testuser2.user.id,
                 number: Some(34),
