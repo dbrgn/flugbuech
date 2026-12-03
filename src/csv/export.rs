@@ -4,7 +4,7 @@ use rocket::{get, http::ContentType};
 
 use crate::{auth, data, flights::FileAttachment, models::Flight, responders::ApiError};
 
-use super::{CsvRecord, NameTable};
+use super::{CsvRecord, NameTable, VALID_HEADERS};
 
 // API endpoints
 
@@ -60,11 +60,14 @@ fn flights_to_csv(
 ) -> ::csv::Result<Vec<u8>> {
     let lookup = |table: &NameTable, id: i32| table.name_for_id(id).map(str::to_owned);
 
+    // Write the header row explicitly: The serializer would only write it along
+    // with the first record, resulting in an empty file if there are no flights.
     let mut writer = ::csv::WriterBuilder::new()
-        .has_headers(true)
+        .has_headers(false)
         .delimiter(b',')
         .quote(b'"')
         .from_writer(Vec::new());
+    writer.write_record(VALID_HEADERS)?;
 
     for flight in flights {
         let record = CsvRecord {
@@ -151,6 +154,45 @@ mod tests {
         assert_eq!(response.status(), Status::Ok);
         assert_eq!(response.content_type(), Some(ContentType::new("text", "csv")));
         assert!(response.into_string().unwrap().starts_with("number,date,glider,"));
+    }
+
+    /// The explicitly written header row must match the order of the `CsvRecord`
+    /// fields, otherwise values would end up in the wrong columns.
+    #[test]
+    fn valid_headers_match_csv_record_fields() {
+        let mut writer = ::csv::Writer::from_writer(Vec::new());
+        writer
+            .serialize(CsvRecord {
+                number: None,
+                date: None,
+                glider: None,
+                launch_site: None,
+                launch_time_utc: None,
+                landing_site: None,
+                landing_time_utc: None,
+                track_distance: None,
+                hikeandfly: None,
+                comment: None,
+                xcontest_url: None,
+                xcontest_tracktype: None,
+                xcontest_scored_distance: None,
+                video_url: None,
+            })
+            .unwrap();
+        let csv = String::from_utf8(writer.into_inner().unwrap()).unwrap();
+        let serde_header = csv.lines().next().unwrap();
+
+        assert_eq!(serde_header, VALID_HEADERS.join(","));
+    }
+
+    #[test]
+    fn export_csv_without_flights_contains_header() {
+        let csv_bytes = flights_to_csv(vec![], &NameTable(vec![]), &NameTable(vec![])).unwrap();
+
+        assert_eq!(
+            String::from_utf8(csv_bytes).unwrap(),
+            format!("{}\n", VALID_HEADERS.join(","))
+        );
     }
 
     /// Export a user's flights, then re-import the resulting CSV into a *different*
