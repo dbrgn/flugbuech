@@ -197,13 +197,13 @@ fn parse_igc(reader: impl BufRead, user: &models::User, db: &mut diesel::PgConne
     if let Some(ref mut launch) = info.launch {
         launch.location_id =
             data::get_locations_around_point(db, user, launch.pos.lat, launch.pos.lng, max_distance)
-                .get(0)
+                .first()
                 .map(|location| location.id);
     }
     if let Some(ref mut landing) = info.landing {
         landing.location_id =
             data::get_locations_around_point(db, user, landing.pos.lat, landing.pos.lng, max_distance)
-                .get(0)
+                .first()
                 .map(|location| location.id);
     }
 

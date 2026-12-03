@@ -318,7 +318,7 @@ mod tests {
         }
 
         // No locations
-        let g = data::get_locations_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_locations_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 0);
 
         // Empty list
@@ -329,7 +329,7 @@ mod tests {
 
         // Add locations
         data::create_location(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             NewLocation {
                 name: "Misti".into(),
                 country: "PE".into(),
@@ -339,7 +339,7 @@ mod tests {
             },
         );
         data::create_location(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             NewLocation {
                 name: "Machu Picchu".into(),
                 country: "PE".into(),
@@ -390,7 +390,7 @@ mod tests {
 
         // Add location
         let location = data::create_location(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             NewLocation {
                 name: "Machu Picchu".into(),
                 country: "PE".into(),
@@ -432,7 +432,7 @@ mod tests {
         let client = make_client();
 
         // No locations
-        let g = data::get_locations_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_locations_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 0);
 
         macro_rules! add_location {
@@ -455,7 +455,7 @@ mod tests {
         assert_eq!(resp.status(), Status::Created);
 
         // Verify database
-        let g = data::get_locations_for_user(&mut *ctx.force_get_conn(), &ctx.testuser1.user);
+        let g = data::get_locations_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(g.len(), 1);
         assert_eq!(g[0].name, "Testlocation");
         assert_eq!(g[0].country, "CH");
@@ -480,7 +480,7 @@ mod tests {
 
         // Add location
         let location = data::create_location(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             NewLocation {
                 name: "Machu Picchu".into(),
                 country: "PE".into(),
@@ -506,7 +506,7 @@ mod tests {
         let resp = update_location!(location.id, update_json, ctx.auth_cookie_user1());
         assert_eq!(resp.status(), Status::NoContent);
         let updated_location =
-            data::get_location_by_id(&mut *ctx.force_get_conn(), location.id).expect("Location not found");
+            data::get_location_by_id(&mut ctx.force_get_conn(), location.id).expect("Location not found");
         assert_eq!(updated_location.name, "Machu Picchu 2");
         assert_eq!(updated_location.country, "XX");
         assert_eq!(updated_location.elevation, 999);
@@ -538,7 +538,7 @@ mod tests {
 
         // Add locations
         let location1 = data::create_location(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             NewLocation {
                 name: "Machu Picchu".into(),
                 country: "PE".into(),
@@ -552,7 +552,7 @@ mod tests {
             },
         );
         let location2 = data::create_location(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             NewLocation {
                 name: "Misti".into(),
                 country: "PE".into(),
@@ -564,7 +564,7 @@ mod tests {
 
         // Add flight to location 2
         data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 number: Some(1),
                 user_id: ctx.testuser1.user.id,

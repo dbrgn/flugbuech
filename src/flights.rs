@@ -789,7 +789,7 @@ mod tests {
 
         // Add flights
         let flight1 = data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 number: Some(1),
                 user_id: ctx.testuser1.user.id,
@@ -798,7 +798,7 @@ mod tests {
             None,
         );
         let flight2 = data::create_flight(
-            &mut *ctx.force_get_conn(),
+            &mut ctx.force_get_conn(),
             &NewFlight {
                 number: Some(2),
                 user_id: ctx.testuser2.user.id,
