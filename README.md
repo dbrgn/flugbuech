@@ -23,7 +23,6 @@ A free hosted version of the flight book can be found at
 If you have any question, you can contact me at
 [flugbuech@bargen.dev](mailto:flugbuech@bargen.dev).
 
-
 ## Status
 
 ### Features
@@ -49,7 +48,6 @@ See <https://flugbue.ch/screenshots/> for a good overview.
 - [ ] Make it easier to self-host
 - [ ] Import launch / landing locations from a public database
 - [ ] Direct upload to XContest
-
 
 ## Setup
 
@@ -87,17 +85,23 @@ You're set up! To start the development API server:
 
     cargo run
 
+To create a `demo` user (password `demo`) with realistic test data
+(gliders, locations and 350 flights), run:
+
+    cargo run --bin seed
+
+The demo user is deleted and recreated on every run. The seed refuses to run
+against non-local databases.
+
 And to run the development frontend server in a second terminal window:
 
     cd frontend && npm run dev
 
 Then go to <http://localhost:5173/> to view the local application.
 
-
 ## Creating test users
 
 Head to <http://localhost:5173/auth/registration> and sign up regularly.
-
 
 ## Testing
 
@@ -114,7 +118,6 @@ To run frontend tests:
     cd frontend
     npm run test
 
-
 ## Resetting Password
 
 To reset a password directly in the database:
@@ -122,7 +125,6 @@ To reset a password directly in the database:
     UPDATE users
     SET password = crypt('newpassword', gen_salt('bf', 10))
     WHERE username = 'user';
-
 
 ## Deployment
 
@@ -134,7 +136,6 @@ weekly.
 
 **IMPORTANT**: Make sure to change the `ROCKET_SECRET_KEY` variable when
 configuring your deployment!
-
 
 ## License
 
