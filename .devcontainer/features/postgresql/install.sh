@@ -23,9 +23,9 @@ echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.d/devc
 # Add the PostgreSQL APT repository (signed packages)
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
 
-# Install server, client and libpq headers
+# Install server, PostGIS, client and libpq headers
 DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends \
-    "postgresql-${PG_MAJOR_VERSION}" libpq-dev
+    "postgresql-${PG_MAJOR_VERSION}" "postgresql-${PG_MAJOR_VERSION}-postgis-3" libpq-dev
 apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Stable path for the versioned binaries (PATH is set via containerEnv in devcontainer-feature.json)

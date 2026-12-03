@@ -12,7 +12,7 @@
     "--cap-drop=ALL",
     "--cap-add=CHOWN",
     "--cap-add=SETGID",
-    "--security-opt=no-new-privileges",
+    "--security-opt=no-new-privileges"
   ],
 
   // Run as non-root user
@@ -29,7 +29,7 @@
   "initializeCommand": {
     "create-claude-files": "mkdir -p ${HOME}/.config/claude/commands ${HOME}/.config/claude/skills && for f in settings.json .credentials.json .claude.json; do [ -f ${HOME}/.config/claude/$f ] || echo '{}' > ${HOME}/.config/claude/$f; done && touch ${HOME}/.config/claude/CLAUDE.md",
     "create-opencode-config-dir": "mkdir -p ${HOME}/.config/opencode",
-    "create-opencode-auth-file": "mkdir -p ${HOME}/.local/share/opencode && touch ${HOME}/.local/share/opencode/auth.json",
+    "create-opencode-auth-file": "mkdir -p ${HOME}/.local/share/opencode && touch ${HOME}/.local/share/opencode/auth.json"
   },
 
   // Mounts
@@ -52,7 +52,7 @@
     // OpenCode credentials (shared from host, overlays on top of the volume)
     "source=${localEnv:HOME}/.local/share/opencode/auth.json,target=/home/node/.local/share/opencode/auth.json,type=bind,consistency=cached",
     // PostgreSQL data (persisted across container rebuilds)
-    "source=devcontainer--${localWorkspaceFolderBasename}--pgdata,target=/home/node/pgdata,type=volume",
+    "source=devcontainer--${localWorkspaceFolderBasename}--pgdata,target=/home/node/pgdata,type=volume"
   ],
 
   // Container environment variables
@@ -63,7 +63,7 @@
     "CLAUDE_CONFIG_DIR": "/home/node/.config/claude/",
     "DISABLE_TELEMETRY": "1",
     // PostgreSQL
-    "PGDATABASE": "flugbuech",
+    "PGDATABASE": "flugbuech"
   },
 
   // Features to install
@@ -75,18 +75,17 @@
       "version": "latest",
       "binaryType": "glibc"
     },
-    "./features/postgresql": {},
+    "./features/postgresql": {}
   },
 
   // Forward ports
-  "forwardPorts": [8000],
-  "appPort": [8000], // Compat with CLI, see https://github.com/devcontainers/cli/issues/22
+  "forwardPorts": [5173, 8000],
 
   // After creating container
   "postCreateCommand": "echo 'export PATH=\"$PATH:/home/node/.local/bin\"' >> /home/node/.bashrc",
 
   // After first start
-  "postStartCommand": "pg-start.sh",
+  "postStartCommand": "pg-start.sh && .devcontainer/setup-db.sh",
 
   // Customizations
   "customizations": {
@@ -107,7 +106,7 @@
         "[rust]": {
           "editor.defaultFormatter": "rust-lang.rust-analyzer"
         },
-        "rust-analyzer.check.command": "clippy"
+        "rust-analyzer.check.command": "clippy",
         // PostgreSQL
         "pgsql.serverGroups": [
           {
@@ -128,7 +127,7 @@
             "server": "localhost",
             "expiresOn": 0,
             "emptyPasswordInput": true,
-            "user": "node",
+            "user": "flugbuech",
             "database": "flugbuech",
             "profileName": "Flugbuech",
             "password": "",
@@ -150,9 +149,8 @@
         "yoavbls.pretty-ts-errors", // Better TS type errors
         "nick-lvov-dev.typescript-explicit-types", // Generate explicit types from inferred types
         // Playwright
-        "ms-playwright.playwright",
+        "ms-playwright.playwright"
       ]
     }
-  },
-
+  }
 }
