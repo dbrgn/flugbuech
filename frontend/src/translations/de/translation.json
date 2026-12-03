@@ -189,7 +189,8 @@
       "2024-05-14": "Die <1>Standortliste</1> zeigt jetzt eine Übersichtskarte aller Orte, die du besucht hast (Start- oder Landeplätze).",
       "2024-05-25": "Flugbuech ist jetzt auch auf Deutsch verfügbar!",
       "2025-08-23": "Tabellen-Layout für Flüge und Standorte verbessert (v.a. auf Mobilgeräten), Statusnachrichten beim Hinzufügen/Editieren von Standorten gefixt, Datenschutzerklärung mit Kartenprovidern erweitert.",
-      "2025-11-14": "Die Domain dieser Website wurde von flugbuech.bargen.dev auf flugbue.ch geändert."
+      "2025-11-14": "Die Domain dieser Website wurde von flugbuech.bargen.dev auf flugbue.ch geändert.",
+      "2026-12-03": "Flüge können jetzt aus der <1>Flugliste</1> als CSV exportiert werden."
     },
     "prose--intro": "Willkommen bei <1>Flugbuech</1>! Dies ist eine kostenlose, quelloffene und werbefreie Plattform zur Eintragung deiner Gleitschirm- oder Drachenflüge.",
     "prose--screenshots": "Um unverbindlich einen Blick auf die Benutzeroberfläche zu werfen, schau dir <1>die Screenshots</1> an. Die Liste der Funktionen und den aktuellen Projektstatus findest du <2>auf der GitHub-Seite des Projekts</2>.",

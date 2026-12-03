@@ -122,6 +122,16 @@
 
 <h3 class="title is-size-3">{$i18n.t('home.title--news')}</h3>
 
+<h4 class="title is-size-5">2026</h4>
+<ul class="content">
+  <li>
+    <strong>3.12.</strong>
+    <SubstitutableText text={$i18n.t('home.news.2026-12-03')}>
+      <a slot="1" href="/flights/" let:text>{text}</a>
+    </SubstitutableText>
+  </li>
+</ul>
+
 <h4 class="title is-size-5">2025</h4>
 <ul class="content">
   <li>
