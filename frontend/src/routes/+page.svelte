@@ -18,17 +18,6 @@
 
 <Flashes />
 
-<article class="message is-primary">
-  <div class="message-header">
-    <p>{$i18n.t('home.title--update-nov-2025')}</p>
-  </div>
-  <div class="message-body">
-    <SubstitutableText text={$i18n.t('home.news.2025-11-14')}>
-      <a slot="1" href="mailto:flugbuech@bargen.dev" let:text>{text}</a>
-    </SubstitutableText>
-  </div>
-</article>
-
 <h2 class="title is-size-2">{$i18n.t('home.title--overview')}</h2>
 
 <p class="content">
