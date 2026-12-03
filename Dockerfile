@@ -11,7 +11,7 @@ RUN cd /build/flugbuech && npm install && npm run build
 ###### BACKEND ######
 
 # Build server resources in rust container
-FROM docker.io/rust:1-buster AS backend-build
+FROM docker.io/rust:1-trixie AS backend-build
 
 # Build binary
 COPY . /build/flugbuech/
