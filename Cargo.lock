@@ -631,6 +631,8 @@ dependencies = [
  "log",
  "num-traits",
  "postgis_diesel",
+ "rand",
+ "rand_chacha",
  "regex",
  "rocket",
  "rocket_sync_db_pools",

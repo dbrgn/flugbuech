@@ -53,4 +53,12 @@ This includes:
 
 - Choosing between two possible architectural approaches
 - Choosing between two libraries to use
+
 ...and similar situations.
+
+## Specific Hints
+
+### Seed Command
+
+The `seed` binary must be checked and potentially updated when changing the models, schema, or
+anything that could affect the seed data.
