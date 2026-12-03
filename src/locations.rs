@@ -2,7 +2,7 @@
 
 use std::convert::TryFrom;
 
-use diesel_geography::types::GeogPoint;
+use postgis_diesel::types::Point;
 use rocket::{delete, get, http::Status, post, routes, serde::json::Json, Route};
 use serde::{Deserialize, Serialize};
 
@@ -142,7 +142,7 @@ pub async fn add(
         elevation,
         user_id: user.id,
         geog: if let Some(ApiCoordinates { lat, lon }) = coordinates {
-            Some(GeogPoint {
+            Some(Point {
                 x: lon,
                 y: lat,
                 srid: None,
@@ -195,7 +195,7 @@ pub async fn edit(
     location.country = country_code;
     location.elevation = elevation;
     if let Some(ApiCoordinates { lat, lon }) = coordinates {
-        location.geog = Some(GeogPoint {
+        location.geog = Some(Point {
             x: lon,
             y: lat,
             srid: None,
@@ -345,7 +345,7 @@ mod tests {
                 country: "PE".into(),
                 elevation: 2430,
                 user_id: ctx.testuser1.user.id,
-                geog: Some(GeogPoint {
+                geog: Some(Point {
                     x: -72.54525463360524,
                     y: -13.163235172208347,
                     srid: None,
@@ -396,7 +396,7 @@ mod tests {
                 country: "PE".into(),
                 elevation: 2430,
                 user_id: ctx.testuser1.user.id,
-                geog: Some(GeogPoint {
+                geog: Some(Point {
                     x: -72.54525463360524,
                     y: -13.163235172208347,
                     srid: None,
@@ -486,7 +486,7 @@ mod tests {
                 country: "PE".into(),
                 elevation: 2430,
                 user_id: ctx.testuser1.user.id,
-                geog: Some(GeogPoint {
+                geog: Some(Point {
                     x: -72.54525463360524,
                     y: -13.163235172208347,
                     srid: None,
@@ -544,7 +544,7 @@ mod tests {
                 country: "PE".into(),
                 elevation: 2430,
                 user_id: ctx.testuser1.user.id,
-                geog: Some(GeogPoint {
+                geog: Some(Point {
                     x: -72.54525463360524,
                     y: -13.163235172208347,
                     srid: None,

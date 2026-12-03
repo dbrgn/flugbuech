@@ -2,7 +2,7 @@
 
 table! {
     use diesel::sql_types::*;
-    use diesel_geography::sql_types::*;
+    use postgis_diesel::sql_types::*;
 
     flights (id) {
         id -> Int4,
@@ -26,7 +26,7 @@ table! {
 
 table! {
     use diesel::sql_types::*;
-    use diesel_geography::sql_types::*;
+    use postgis_diesel::sql_types::*;
 
     gliders (id) {
         id -> Int4,
@@ -43,7 +43,7 @@ table! {
 
 table! {
     use diesel::sql_types::*;
-    use diesel_geography::sql_types::*;
+    use postgis_diesel::sql_types::*;
 
     igcs (flight_id) {
         flight_id -> Int4,
@@ -53,7 +53,7 @@ table! {
 
 table! {
     use diesel::sql_types::*;
-    use diesel_geography::sql_types::*;
+    use postgis_diesel::sql_types::*;
 
     locations (id) {
         id -> Int4,
@@ -67,7 +67,7 @@ table! {
 
 table! {
     use diesel::sql_types::*;
-    use diesel_geography::sql_types::*;
+    use postgis_diesel::sql_types::*;
 
     spatial_ref_sys (srid) {
         srid -> Int4,
@@ -80,7 +80,7 @@ table! {
 
 table! {
     use diesel::sql_types::*;
-    use diesel_geography::sql_types::*;
+    use postgis_diesel::sql_types::*;
 
     users (id) {
         id -> Int4,
