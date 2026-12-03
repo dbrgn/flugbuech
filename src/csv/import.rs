@@ -1,12 +1,10 @@
-// API types
-
 use std::{collections::HashSet, io::Cursor};
 
 use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use diesel::PgConnection;
 use log::{error, info, warn};
-use rocket::{data::ToByteUnit, post, routes, serde::json::Json, Data, Route};
-use serde::{Deserialize, Serialize};
+use rocket::{data::ToByteUnit, post, serde::json::Json, Data};
+use serde::Serialize;
 
 use crate::{
     auth, data,
@@ -14,6 +12,8 @@ use crate::{
     responders::ApiError,
     xcontest::is_valid_tracktype,
 };
+
+use super::{CsvRecord, NameTable, VALID_HEADERS};
 
 // API types
 
@@ -55,9 +55,9 @@ impl Message {
 #[derive(Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CsvAnalyzeResult {
-    warnings: Vec<Message>,
-    errors: Vec<Message>,
-    flights: Vec<ApiCsvFlightPreview>,
+    pub(super) warnings: Vec<Message>,
+    pub(super) errors: Vec<Message>,
+    pub(super) flights: Vec<ApiCsvFlightPreview>,
 }
 
 #[derive(Debug, Default, PartialEq, Serialize)]
@@ -116,43 +116,6 @@ pub struct ApiCsvFlightPreview {
     pub video_url: Option<String>,
     /// Whether you hiked up to launch
     pub hikeandfly: bool,
-}
-
-// Helper types
-
-static VALID_HEADERS: [&'static str; 14] = [
-    "number",
-    "date",
-    "glider",
-    "launch_site",
-    "launch_time_utc",
-    "landing_site",
-    "landing_time_utc",
-    "track_distance",
-    "hikeandfly",
-    "comment",
-    "xcontest_url",
-    "xcontest_tracktype",
-    "xcontest_scored_distance",
-    "video_url",
-];
-
-#[derive(Debug, Deserialize)]
-struct CsvRecord {
-    number: Option<i32>,
-    date: Option<String>,
-    glider: Option<String>,
-    launch_site: Option<String>,
-    launch_time_utc: Option<String>,
-    landing_site: Option<String>,
-    landing_time_utc: Option<String>,
-    track_distance: Option<f32>,
-    hikeandfly: Option<bool>,
-    comment: Option<String>,
-    xcontest_url: Option<String>,
-    xcontest_tracktype: Option<String>,
-    xcontest_scored_distance: Option<f32>,
-    video_url: Option<String>,
 }
 
 // API endpoints
@@ -228,15 +191,10 @@ pub async fn process_csv(
     }
 }
 
-/// Return vec of all API routes.
-pub fn api_routes() -> Vec<Route> {
-    routes![process_csv]
-}
-
 // Helpers
 
 /// Process, analyze and return (but don't save) flights from CSV
-fn analyze_csv(csv_bytes: Vec<u8>, user: &User, conn: &mut PgConnection) -> CsvAnalyzeResult {
+pub(super) fn analyze_csv(csv_bytes: Vec<u8>, user: &User, conn: &mut PgConnection) -> CsvAnalyzeResult {
     let mut warnings = vec![];
     let mut errors = vec![];
     let mut flights = vec![];
@@ -303,16 +261,10 @@ fn analyze_csv(csv_bytes: Vec<u8>, user: &User, conn: &mut PgConnection) -> CsvA
     };
 
     // Get user's gliders
-    let gliders: Vec<(i32, String)> = data::get_gliders_for_user(conn, user)
-        .into_iter()
-        .map(|glider| (glider.id, format!("{} {}", glider.manufacturer, glider.model)))
-        .collect();
+    let gliders = NameTable::for_gliders(conn, user);
 
     // Get user's locations
-    let locations: Vec<(i32, String)> = data::get_locations_for_user(conn, user)
-        .into_iter()
-        .map(|location| (location.id, location.name))
-        .collect();
+    let locations = NameTable::for_locations(conn, user);
 
     // Parse and validate records
     for (row_number, result) in reader.deserialize().enumerate() {
@@ -383,13 +335,11 @@ fn flight_process_glider(
     record: &CsvRecord,
     row_number1: usize,
     flight: &mut ApiCsvFlightPreview,
-    gliders: &Vec<(i32, String)>,
+    gliders: &NameTable,
     warnings: &mut Vec<Message>,
 ) {
     if let Some(glider) = record.glider.as_ref() {
-        flight.glider_id = gliders
-            .iter()
-            .find_map(|(id, name)| if name == glider { Some(*id) } else { None });
+        flight.glider_id = gliders.id_for_name(glider);
         if flight.glider_id.is_none() {
             warnings.push(Message::for_field(
                 row_number1,
@@ -404,14 +354,12 @@ fn flight_process_locations(
     record: &CsvRecord,
     row_number1: usize,
     flight: &mut ApiCsvFlightPreview,
-    locations: &Vec<(i32, String)>,
+    locations: &NameTable,
     warnings: &mut Vec<Message>,
 ) {
     // Look up launch and landing location
     if let Some(launch_site) = record.launch_site.as_ref() {
-        flight.launch_at = locations
-            .iter()
-            .find_map(|(id, name)| if name == launch_site { Some(*id) } else { None });
+        flight.launch_at = locations.id_for_name(launch_site);
         if flight.launch_at.is_none() {
             warnings.push(Message::for_field(
                 row_number1,
@@ -421,9 +369,7 @@ fn flight_process_locations(
         }
     }
     if let Some(landing_site) = record.landing_site.as_ref() {
-        flight.landing_at = locations
-            .iter()
-            .find_map(|(id, name)| if name == landing_site { Some(*id) } else { None });
+        flight.landing_at = locations.id_for_name(landing_site);
         if flight.landing_at.is_none() {
             warnings.push(Message::for_field(
                 row_number1,
