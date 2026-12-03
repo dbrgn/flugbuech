@@ -25,9 +25,9 @@
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li><a href={resolve('/flights/')}>{$i18n.t('navigation.flights')}</a></li>
     <li class="is-active">
-      <a href={resolve('/flights/add/')} aria-current="page"
-        >{$i18n.t('flights.action--add-flight')}</a
-      >
+      <a href={resolve('/flights/add/')} aria-current="page">
+        {$i18n.t('flights.action--add-flight')}
+      </a>
     </li>
   </ul>
 </nav>

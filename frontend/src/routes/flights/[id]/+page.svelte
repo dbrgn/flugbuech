@@ -58,8 +58,9 @@
     <tbody>
       <tr>
         <th>
-          <span class="icon is-small"><i class="fa-solid fa-list-ol"></i></span
-          >&nbsp;&nbsp;{$i18n.t('flight.title--flight-number')}
+          <span class="icon is-small">
+            <i class="fa-solid fa-list-ol"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('flight.title--flight-number')}
         </th>
         <td>{flight.number || '-'}</td>
       </tr>
@@ -72,8 +73,9 @@
       </tr>
       <tr>
         <th>
-          <span class="icon is-small"><i class="fa-solid fa-calendar-alt"></i></span
-          >&nbsp;&nbsp;{$i18n.t('flight.title--date')}
+          <span class="icon is-small">
+            <i class="fa-solid fa-calendar-alt"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('flight.title--date')}
         </th>
         <td>{flight.launchTime ? formatDate(flight.launchTime) : '-'}</td>
       </tr>
@@ -94,10 +96,11 @@
         </td>
       </tr>
       <tr>
-        <th
-          ><span class="icon is-small"><i class="fa-solid fa-plane-arrival"></i></span
-          >&nbsp;&nbsp;{$i18n.t('flight.title--landing-site')}</th
-        >
+        <th>
+          <span class="icon is-small">
+            <i class="fa-solid fa-plane-arrival"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('flight.title--landing-site')}
+        </th>
         <td>
           {#if landingAt}
             <CountryFlag countryCode={landingAt.countryCode} />
@@ -126,8 +129,9 @@
       </tr>
       <tr>
         <th>
-          <span class="icon is-small"><i class="fa-solid fa-globe-americas"></i></span
-          >&nbsp;&nbsp;{$i18n.t('flight.title--xcontest')}
+          <span class="icon is-small">
+            <i class="fa-solid fa-globe-americas"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('flight.title--xcontest')}
         </th>
         <td>
           <XContestSummary
@@ -139,8 +143,9 @@
       </tr>
       <tr>
         <th>
-          <span class="icon is-small"><i class="fa-solid fa-comment"></i></span
-          >&nbsp;&nbsp;{$i18n.t('flight.title--comment')}
+          <span class="icon is-small">
+            <i class="fa-solid fa-comment"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('flight.title--comment')}
         </th>
         <td class="preserve-newlines">
           {flight.comment || '-'}
@@ -153,8 +158,9 @@
           )}
         </th>
         <td>
-          {#if flight.videoUrl}<a href={flight.videoUrl} rel="external">{flight.videoUrl}</a
-            >{:else}-{/if}
+          {#if flight.videoUrl}<a href={flight.videoUrl} rel="external">
+              {flight.videoUrl}
+            </a>{:else}-{/if}
         </td>
       </tr>
     </tbody>

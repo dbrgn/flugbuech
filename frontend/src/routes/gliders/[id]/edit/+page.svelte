@@ -16,9 +16,10 @@
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li><a href={resolve('/gliders/')}>{$i18n.t('navigation.gliders')}</a></li>
     <li class="is-active">
-      <a href={resolve(`/gliders/${data.glider.id}/edit/`)} aria-current="page"
-        >{data.glider.manufacturer} {data.glider.model}</a
-      >
+      <a href={resolve(`/gliders/${data.glider.id}/edit/`)} aria-current="page">
+        {data.glider.manufacturer}
+        {data.glider.model}
+      </a>
     </li>
   </ul>
 </nav>

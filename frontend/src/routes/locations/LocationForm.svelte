@@ -171,8 +171,10 @@
         href={getLoginUrl(
           location === undefined ? '/locations/' : `/locations/${location.id}/edit/`,
         )}
-        class="button is-warning">{$i18n.t('navigation.login')}</a
+        class="button is-warning"
       >
+        {$i18n.t('navigation.login')}
+      </a>
     </section>
   </MessageModal>
 {:else if submitError?.type === 'api-error'}
@@ -247,9 +249,9 @@
       </div>
     {/if}
 
-    <label class="label" for="elevation"
-      >{$i18n.t('location.title--elevation')} ({$i18n.t('common.unit--m-asl')}) *</label
-    >
+    <label class="label" for="elevation">
+      {$i18n.t('location.title--elevation')} ({$i18n.t('common.unit--m-asl')}) *
+    </label>
     <div class="field">
       <div class="control has-icons-left">
         <input

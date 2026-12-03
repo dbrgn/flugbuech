@@ -732,8 +732,7 @@
           class="textarea"
           id="comment"
           placeholder={$i18n.t('flight.prose--describe-flight')}
-          bind:value={comment}
-        ></textarea>
+          bind:value={comment}></textarea>
       </div>
     </div>
 

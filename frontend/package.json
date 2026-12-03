@@ -49,7 +49,7 @@
     "i18next-cli": "^1.96.1",
     "i18next-cli-plugin-svelte": "^2.5.0",
     "prettier": "^3.1.1",
-    "prettier-plugin-svelte": "^3.2.0",
+    "prettier-plugin-svelte": "^4.2.0",
     "svelte": "^5.38.2",
     "svelte-check": "^4.0.0",
     "tslib": "^2.4.1",

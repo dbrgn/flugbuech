@@ -100,9 +100,9 @@
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li><a href={resolve('/flights/')}>{$i18n.t('navigation.flights')}</a></li>
     <li class="is-active">
-      <a href={resolve('/flights/import/csv/')} aria-current="page"
-        >{$i18n.t('flights.action--import-csv')}</a
-      >
+      <a href={resolve('/flights/import/csv/')} aria-current="page">
+        {$i18n.t('flights.action--import-csv')}
+      </a>
     </li>
   </ul>
 </nav>
@@ -115,9 +115,9 @@
     showClose={false}
   >
     <section slot="buttons">
-      <a href={getLoginUrl('/flights/import/csv/')} class="button is-warning"
-        >{$i18n.t('navigation.login')}</a
-      >
+      <a href={getLoginUrl('/flights/import/csv/')} class="button is-warning">
+        {$i18n.t('navigation.login')}
+      </a>
     </section>
   </MessageModal>
 {:else if submitError?.type === 'api-error'}
@@ -208,8 +208,9 @@
               <td>String</td>
               <td>
                 The name of the launch site<br />
-                <small>Must match the name of a location you have already added to Flugbuech.</small
-                >
+                <small>
+                  Must match the name of a location you have already added to Flugbuech.
+                </small>
               </td>
               <td class="example"><code>Ebenalp</code></td>
             </tr>
@@ -224,8 +225,9 @@
               <td>String</td>
               <td>
                 The name of the landing site<br />
-                <small>Must match the name of a location you have already added to Flugbuech.</small
-                >
+                <small>
+                  Must match the name of a location you have already added to Flugbuech.
+                </small>
               </td>
               <td class="example"><code>Wasserauen</code></td>
             </tr>

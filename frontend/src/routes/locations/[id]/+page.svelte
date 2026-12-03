@@ -98,8 +98,9 @@
       </tr>
       <tr>
         <th>
-          <span class="icon is-small"><i class="fas fa-map-marked-alt"></i></span
-          >&nbsp;&nbsp;{$i18n.t('location.title--coordinates')} (WGS 84)
+          <span class="icon is-small">
+            <i class="fas fa-map-marked-alt"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('location.title--coordinates')} (WGS 84)
         </th>
         <td>
           {#if location.coordinates}{location.coordinates.lat}, {location.coordinates.lon}{/if}
@@ -107,8 +108,9 @@
       </tr>
       <tr>
         <th>
-          <span class="icon is-small"><i class="fas fa-parachute-box"></i></span
-          >&nbsp;&nbsp;{$i18n.t('location.title--associated-flights')}
+          <span class="icon is-small">
+            <i class="fas fa-parachute-box"></i>
+          </span>&nbsp;&nbsp;{$i18n.t('location.title--associated-flights')}
         </th>
         <td>{location.flightCount}</td>
       </tr>

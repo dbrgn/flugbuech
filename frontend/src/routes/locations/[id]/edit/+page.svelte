@@ -16,9 +16,9 @@
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li><a href={resolve('/locations/')}>{$i18n.t('navigation.locations')}</a></li>
     <li class="is-active">
-      <a href={resolve(`/locations/${data.location.id}/edit/`)} aria-current="page"
-        >{data.location.name}</a
-      >
+      <a href={resolve(`/locations/${data.location.id}/edit/`)} aria-current="page">
+        {data.location.name}
+      </a>
     </li>
   </ul>
 </nav>

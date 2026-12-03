@@ -47,18 +47,18 @@
       <td class="is-italic">178.197.222.0</td>
       <td>
         IP addresses are anonymized (by discarding the last octet) and stored in web server access
-        logs for 14 days. After this period, the access logs are deleted.</td
-      >
+        logs for 14 days. After this period, the access logs are deleted.
+      </td>
     </tr>
     <tr>
       <td>HTTP user agent</td>
       <td class="is-italic">
-        Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0</td
-      >
+        Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0
+      </td>
       <td>
         The browser's HTTP user agent is stored in web server access logs for 14 days. After this
-        period, the access logs are deleted.</td
-      >
+        period, the access logs are deleted.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -100,15 +100,15 @@
   <tbody>
     <tr>
       <td>Information about flight</td>
-      <td
-        >Launch location, landing location, glider, flight duration, distance, etc. This information
+      <td>
+        Launch location, landing location, glider, flight duration, distance, etc. This information
         is manually entered or imported from an IGC file.
       </td>
     </tr>
     <tr>
       <td>IGC flight recording</td>
-      <td
-        >The IGC file (optional) includes timestamps and location information from the flight. It
+      <td>
+        The IGC file (optional) includes timestamps and location information from the flight. It
         might also include the pilot's name.
       </td>
     </tr>
@@ -116,11 +116,11 @@
 </table>
 
 <p class="content">
-  For keeping track of usage statistics, a self-hosted instance of <a href="https://plausible.io/"
-    >Plausible</a
-  > is being used. The data is only used because I am curious how Flugbuech is being used, and want to
-  be able to optimize the website. It is not being shared with any third party. Plausible does not collect
-  any personal data or personal identifiable information.
+  For keeping track of usage statistics, a self-hosted instance of <a href="https://plausible.io/">
+    Plausible
+  </a> is being used. The data is only used because I am curious how Flugbuech is being used, and want
+  to be able to optimize the website. It is not being shared with any third party. Plausible does not
+  collect any personal data or personal identifiable information.
 </p>
 
 <p class="content">
@@ -142,16 +142,16 @@
       <td class="is-italic">https://flugbue.ch/stats/</td>
       <td>
         We track the page URL of each page view on our website, in order to determine how many times
-        a specific pages has been viewed.</td
-      >
+        a specific pages has been viewed.
+      </td>
     </tr>
     <tr>
       <td>HTTP referer</td>
       <td class="is-italic">https://duckduckgo.com/</td>
       <td>
         We use the referrer string to find the number of visitors referred to our website from links
-        on other sites.</td
-      >
+        on other sites.
+      </td>
     </tr>
     <tr>
       <td>Browser</td>
@@ -159,8 +159,8 @@
       <td>
         We use this to find out what browsers and browser version numbers people use when visiting
         our website. This is derived from the User-Agent HTTP header. The full User-Agent is
-        discarded.</td
-      >
+        discarded.
+      </td>
     </tr>
     <tr>
       <td>Operating system</td>
@@ -168,8 +168,8 @@
       <td>
         We use this to find out what operating systems people use when visiting our website. We
         store the brand of the operating system and the version number. This is derived from the
-        User-Agent HTTP header. The full User-Agent is discarded.</td
-      >
+        User-Agent HTTP header. The full User-Agent is discarded.
+      </td>
     </tr>
     <tr>
       <td>Device type</td>
@@ -177,16 +177,16 @@
       <td>
         We use this to find out what devices people use when visiting your website. Devices are
         categorized into desktop, mobile or tablet. This is derived from the User-Agent HTTP header.
-        The full User-Agent is discarded.</td
-      >
+        The full User-Agent is discarded.
+      </td>
     </tr>
     <tr>
       <td>Country, region, city</td>
       <td class="is-italic">Switzerland, St. Gallen, Rapperswil</td>
       <td>
         We look up the visitor's location using their IP address. We do not track anything more
-        granular than the city level and the IP address of the visitor is discarded.</td
-      >
+        granular than the city level and the IP address of the visitor is discarded.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -195,8 +195,9 @@
   More information about Plausible can be found at
   <a
     href="https://plausible.io/data-policy#first-thing-first-what-we-collect-and-what-we-use-it-for"
-    >plausible.io/data-policy</a
-  >.
+  >
+    plausible.io/data-policy
+  </a>.
 </p>
 
 <h4 class="title is-size-4">Third Party Map Services</h4>
@@ -227,9 +228,9 @@
 
 <p class="content">
   For more information about Mapbox's data handling, please see their privacy policy at
-  <a href="https://www.mapbox.com/legal/privacy" target="_blank" rel="noopener noreferrer"
-    >mapbox.com/legal/privacy</a
-  >.
+  <a href="https://www.mapbox.com/legal/privacy" target="_blank" rel="noopener noreferrer">
+    mapbox.com/legal/privacy
+  </a>.
 </p>
 
 <h5 class="title is-size-5">Swisstopo</h5>
@@ -255,8 +256,10 @@
   <a
     href="https://www.admin.ch/gov/en/start/terms-and-conditions.html"
     target="_blank"
-    rel="noopener noreferrer">admin.ch Terms and Conditions</a
-  >.
+    rel="noopener noreferrer"
+  >
+    admin.ch Terms and Conditions
+  </a>.
 </p>
 
 <h3 class="title is-size-3">Cookies</h3>
@@ -280,8 +283,10 @@
 
 <p class="content">
   The data is stored on a virtual server located in Germany hosted by <a
-    href="https://www.netcup.de/">Netcup</a
-  > and operated by us.
+    href="https://www.netcup.de/"
+  >
+    Netcup
+  </a> and operated by us.
 </p>
 
 <h3 class="title is-size-3">Your Rights</h3>

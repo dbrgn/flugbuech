@@ -139,12 +139,12 @@
       {$i18n.t('flights.action--add-flight')}
     </a>
     <span class="buttons">
-      <a href={resolve('/flights/import/csv/')} class="button is-light"
-        >{$i18n.t('flights.action--import-csv')}</a
-      >
-      <a href="/api/v1/flights/export_csv" class="button is-light" rel="external"
-        >{$i18n.t('flights.action--export-csv')}</a
-      >
+      <a href={resolve('/flights/import/csv/')} class="button is-light">
+        {$i18n.t('flights.action--import-csv')}
+      </a>
+      <a href="/api/v1/flights/export_csv" class="button is-light" rel="external">
+        {$i18n.t('flights.action--export-csv')}
+      </a>
     </span>
   </p>
 
@@ -176,9 +176,11 @@
             <td title={launchAt !== undefined ? `${launchAt.elevation} mASL` : ''}>
               {#if launchAt}
                 <CountryFlag countryCode={launchAt.countryCode} />
-                <a class="subtle-link" href={resolve(`/locations/${launchAt.id}/`)}
-                  >{launchAt.name}</a
-                >{#if flight.hikeandfly}&nbsp;<i class="fa-solid fa-hiking" title="Hike &amp; Fly"
+                <a class="subtle-link" href={resolve(`/locations/${launchAt.id}/`)}>
+                  {launchAt.name}
+                </a>{#if flight.hikeandfly}&nbsp;<i
+                    class="fa-solid fa-hiking"
+                    title="Hike &amp; Fly"
                   ></i>{/if}
               {:else}
                 -
@@ -187,9 +189,9 @@
             <td title={landingAt !== undefined ? `${landingAt.elevation} mASL` : ''}>
               {#if landingAt}
                 <CountryFlag countryCode={landingAt.countryCode} />
-                <a class="subtle-link" href={resolve(`/locations/${landingAt.id}/`)}
-                  >{landingAt.name}</a
-                >
+                <a class="subtle-link" href={resolve(`/locations/${landingAt.id}/`)}>
+                  {landingAt.name}
+                </a>
               {:else}
                 -
               {/if}
