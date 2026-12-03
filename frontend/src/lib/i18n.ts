@@ -27,7 +27,7 @@ const translationEn: BaseTranslation = translationEnJson;
 // key that does not exist in the base translation, a type error is raised here when typechecking.
 const translationDe: StrictPartial<typeof translationDeJson, BaseTranslation> = translationDeJson;
 
-// Consider keeping the locales in sync in the i18next-parser.config.js file.
+// Consider keeping the locales in sync in the i18next.config.js file.
 export const resources = {
     de: {translation: translationDe},
     en: {translation: translationEn},
