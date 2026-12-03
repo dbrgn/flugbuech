@@ -1,0 +1,22 @@
+{
+  "id": "postgresql",
+  "version": "1.0.0",
+  "name": "PostgreSQL",
+  "description": "Installs PostgreSQL from the official APT repository, run by a non-root user without need for sudo",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "18",
+      "description": "Major version of PostgreSQL to install (e.g., '18')"
+    }
+  },
+  "containerEnv": {
+    "PATH": "/usr/local/pgsql/bin:${PATH}"
+  },
+  "installsAfter": ["ghcr.io/devcontainers/features/common-utils"],
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-ossdata.vscode-pgsql"]
+    }
+  }
+}
