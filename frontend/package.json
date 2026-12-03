@@ -30,7 +30,7 @@
     "i18next-icu": "^2.3.0",
     "maplibre-gl": "^1.15.1",
     "vite": "^5.4.21",
-    "zod": "^3.22.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
