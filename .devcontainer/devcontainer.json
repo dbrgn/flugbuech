@@ -86,7 +86,7 @@
   "postCreateCommand": "echo 'export PATH=\"$PATH:/home/node/.local/bin\"' >> /home/node/.bashrc",
 
   // After first start
-  "postStartCommand": "pg-start.sh",
+  "postStartCommand": "pg-start.sh && .devcontainer/setup-db.sh",
 
   // Customizations
   "customizations": {
@@ -128,7 +128,7 @@
             "server": "localhost",
             "expiresOn": 0,
             "emptyPasswordInput": true,
-            "user": "node",
+            "user": "flugbuech",
             "database": "flugbuech",
             "profileName": "Flugbuech",
             "password": "",
