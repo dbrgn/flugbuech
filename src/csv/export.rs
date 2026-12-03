@@ -41,6 +41,12 @@ pub async fn export_csv(user: auth::AuthUser, database: data::Database) -> Resul
     ))
 }
 
+// Rank 1 instead of the usual 2, to avoid colliding with `GET /flights/<id>` (rank 2)
+#[get("/flights/export_csv", rank = 1)]
+pub fn export_csv_nologin() -> ApiError {
+    ApiError::MissingAuthentication
+}
+
 // Helpers
 
 /// Serialize the given flights into CSV bytes matching the import format.
@@ -87,16 +93,64 @@ fn flights_to_csv(
 
 #[cfg(test)]
 mod tests {
+    use rocket::{http::Status, local::blocking::Client};
+
     use crate::{
         csv::import::{analyze_csv, ApiCsvFlightPreview, Message},
+        flights,
         models::{NewFlight, NewGlider, NewLocation},
-        test_utils::{utc_datetime, DbTestContext},
+        test_utils::{make_test_config, utc_datetime, DbTestContext},
     };
 
     use super::*;
 
+    /// Create a new test client with the CSV and flight routes mounted (like in
+    /// production, where they share the `/flights` prefix). Cookie tracking is disabled.
+    fn make_client() -> Client {
+        let app = rocket::custom(make_test_config())
+            .attach(data::Database::fairing())
+            .mount("/", crate::csv::api_routes())
+            .mount("/", flights::api_routes());
+        Client::untracked(app).expect("valid rocket instance")
+    }
+
     fn empty_vec() -> Vec<Message> {
         vec![]
+    }
+
+    #[test]
+    fn export_csv_requires_login() {
+        let client = make_client();
+
+        let response = client.get("/flights/export_csv").dispatch();
+
+        assert_eq!(response.status(), Status::Unauthorized);
+        assert!(response.into_string().unwrap().contains("MissingAuthentication"));
+    }
+
+    #[test]
+    fn export_csv_logged_in() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                number: Some(1),
+                ..Default::default()
+            },
+            None,
+        );
+
+        let response = client
+            .get("/flights/export_csv")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+
+        assert_eq!(response.status(), Status::Ok);
+        assert_eq!(response.content_type(), Some(ContentType::new("text", "csv")));
+        assert!(response.into_string().unwrap().starts_with("number,date,glider,"));
     }
 
     /// Export a user's flights, then re-import the resulting CSV into a *different*

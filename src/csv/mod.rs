@@ -14,7 +14,11 @@ mod import;
 
 /// Return vec of all API routes.
 pub fn api_routes() -> Vec<Route> {
-    routes![import::process_csv, export::export_csv]
+    routes![
+        import::process_csv,
+        export::export_csv,
+        export::export_csv_nologin
+    ]
 }
 
 // Helpers
