@@ -7,9 +7,9 @@ use diesel::{
     sql_types::{BigInt, Bool, Double, Integer, Nullable, SmallInt, Text},
     {sql_function, sql_query, PgConnection},
 };
-use diesel_geography::{sql_types::Geography, types::GeogPoint};
 use diesel_migrations::{embed_migrations, EmbeddedMigrations, HarnessWithOutput, MigrationHarness};
 use log::error;
+use postgis_diesel::{sql_types::Geography, types::Point};
 use regex::Regex;
 use rocket_sync_db_pools::database;
 use serde::Serialize;
@@ -450,7 +450,7 @@ pub fn get_locations_around_point(
     lng: f64,
     max_distance_meters: f64,
 ) -> Vec<LocationWithDistance> {
-    let point = GeogPoint {
+    let point = Point {
         x: lng,
         y: lat,
         srid: None,

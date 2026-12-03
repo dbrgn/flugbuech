@@ -3,7 +3,7 @@ use std::fmt::{self, Display};
 use chrono::{DateTime, NaiveDate, Utc};
 use diesel::sql_types::{BigInt, Bool, Date, Double, Integer, Nullable, Text};
 use diesel::{Associations, Identifiable, Queryable};
-use diesel_geography::{sql_types::Geography, types::GeogPoint};
+use postgis_diesel::{sql_types::Geography, types::Point};
 use serde::Serialize;
 
 use crate::schema::{flights, gliders, igcs, locations, users};
@@ -108,7 +108,7 @@ pub struct Location {
     pub country: String,
     pub elevation: i32,
     pub user_id: i32,
-    pub geog: Option<GeogPoint>,
+    pub geog: Option<Point>,
 }
 
 #[derive(Insertable, Default)]
@@ -118,7 +118,7 @@ pub struct NewLocation {
     pub country: String,
     pub elevation: i32,
     pub user_id: i32,
-    pub geog: Option<GeogPoint>,
+    pub geog: Option<Point>,
 }
 
 #[derive(QueryableByName, PartialEq, Debug, Clone)]
@@ -134,7 +134,7 @@ pub struct LocationWithDistance {
     #[diesel(sql_type = Integer)]
     pub user_id: i32,
     #[diesel(sql_type = Geography)]
-    pub geog: GeogPoint,
+    pub geog: Point,
     #[diesel(sql_type = Double)]
     pub distance: f64,
 }
@@ -153,7 +153,7 @@ pub struct LocationWithCount {
     #[diesel(sql_type = Integer)]
     pub user_id: i32,
     #[diesel(sql_type = Nullable<Geography>)]
-    pub geog: Option<GeogPoint>,
+    pub geog: Option<Point>,
     #[diesel(sql_type = BigInt)]
     pub count: i64,
 }

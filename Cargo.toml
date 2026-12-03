@@ -12,7 +12,7 @@ chrono = { version = "0.4", features = ["serde"] }
 clap = "4"
 csv = "1.3.0"
 diesel = { version = "2.1.4", features = ["postgres", "chrono"] }
-diesel-geography = { version = "0.2", features = ["serde"], git = "https://github.com/oshinop/diesel-geography", rev = "381d2f7" }
+postgis_diesel = { version = "3.1", features = ["serde"] }
 diesel_migrations = { version = "2", features = ["postgres"] }
 dotenvy = "0.15.7"
 flat_projection = "0.4"
