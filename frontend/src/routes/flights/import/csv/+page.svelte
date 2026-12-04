@@ -327,8 +327,10 @@
         <i class="fa-solid fa-danger"></i>&ensp;<strong>Errors:</strong>
         <ul>
           {#each state.result.errors as error, i (i)}<li>
-              {#if error.csvRow !== undefined}Row {error.csvRow}:
-              {/if}{error.message}
+              {#if error.csvRow !== undefined}
+                Row {error.csvRow}:
+              {/if}
+              {error.message}
             </li>{/each}
         </ul>
       </div>
@@ -340,8 +342,10 @@
         <i class="fa-solid fa-warning"></i>&ensp;<strong>Warnings:</strong>
         <ul>
           {#each state.result.warnings as warning, i (i)}<li>
-              {#if warning.csvRow !== undefined}Row {warning.csvRow}:
-              {/if}{warning.message}
+              {#if warning.csvRow !== undefined}
+                Row {warning.csvRow}:
+              {/if}
+              {warning.message}
             </li>{/each}
         </ul>
       </div>
