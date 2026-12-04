@@ -18,6 +18,12 @@ export default defineConfig({
                 strict: true,
             }),
 
+            // Disable polling for new app versions (enabled by default in SvelteKit 3).
+            // See https://github.com/dbrgn/flugbuech/issues/274
+            version: {
+                pollInterval: 0,
+            },
+
             // TODO: CSP rules
         }),
     ],
