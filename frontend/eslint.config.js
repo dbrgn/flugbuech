@@ -38,7 +38,7 @@ export default [
                 // typed as `ResolvedPathname` (e.g. from `getLoginUrl()`)
                 projectService: {
                     // Files not covered by tsconfig.json
-                    allowDefaultProject: ['*.js', 'playwright.config.ts', 'static/js/*.js'],
+                    allowDefaultProject: ['*.js', 'static/js/*.js'],
                 },
                 tsconfigRootDir: import.meta.dirname,
             },
@@ -77,6 +77,10 @@ export default [
                         'index',
                         'object',
                     ],
+                    // Keep all `$app/*` imports in one group. Some of them (e.g. `$app/types`)
+                    // resolve to node_modules and would otherwise be classified as external.
+                    'pathGroups': [{pattern: '$app/**', group: 'unknown'}],
+                    'pathGroupsExcludedImportTypes': ['builtin'],
                 },
             ],
         },
