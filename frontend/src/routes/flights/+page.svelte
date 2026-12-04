@@ -10,7 +10,7 @@
   import {i18n} from '$lib/i18n';
   import {addFlash} from '$lib/stores';
 
-  import {goto, invalidateAll} from '$app/navigation';
+  import {goto, refreshAll} from '$app/navigation';
   import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
@@ -73,7 +73,7 @@
       deleting = false;
 
       // Reload data
-      invalidateAll();
+      refreshAll();
     }
   }
 </script>

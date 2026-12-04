@@ -9,7 +9,7 @@
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
-  import {page} from '$app/stores';
+  import {page} from '$app/state';
 
   import {apiLogin} from './api';
 
@@ -53,7 +53,7 @@
 
       // Redirect to home or to requested page
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- Redirect target is a runtime path from the query string
-      goto(sanitizeRedirectPath($page.url.searchParams.get('redirect'), '/'));
+      goto(sanitizeRedirectPath(page.url.searchParams.get('redirect'), '/'));
     } else {
       // Login failed
       addFlash({
