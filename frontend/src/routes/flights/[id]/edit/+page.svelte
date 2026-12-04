@@ -3,6 +3,8 @@
   import {flightName} from '$lib/flights';
   import {i18n} from '$lib/i18n';
 
+  import {resolve} from '$app/paths';
+
   import FlightForm from '../../FlightForm.svelte';
 
   import type {Data} from './+page';
@@ -16,10 +18,10 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li><a href="/flights/">{$i18n.t('navigation.flights')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li><a href={resolve('/flights/')}>{$i18n.t('navigation.flights')}</a></li>
     <li class="is-active">
-      <a href="./" aria-current="page">
+      <a href={resolve(`/flights/${data.flight.id}/edit/`)} aria-current="page">
         {$i18n.t('flight.title--flight')}
         {#if flight.number}#{flight.number}{:else}{flight.id}{/if}
       </a>

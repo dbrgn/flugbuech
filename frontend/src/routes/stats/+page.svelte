@@ -4,6 +4,8 @@
   import {formatDuration} from '$lib/formatters';
   import {i18n} from '$lib/i18n';
 
+  import {resolve} from '$app/paths';
+
   import type {Data} from './+page';
 
   export let data: Data;
@@ -15,8 +17,10 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li class="is-active"><a href="./" aria-current="page">{$i18n.t('navigation.stats')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li class="is-active">
+      <a href={resolve('/stats/')} aria-current="page">{$i18n.t('navigation.stats')}</a>
+    </li>
   </ul>
 </nav>
 
@@ -42,7 +46,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each sortedStats as stats}
+            {#each sortedStats as stats (stats.year)}
               <tr>
                 <td>{stats.year}</td>
                 <td>{stats.flightCount}</td>
@@ -51,22 +55,23 @@
                   {#if stats.flightSeconds}{formatDuration(stats.flightSeconds)} h{:else}?{/if}
                 </td>
                 <td>
-                  {stats.distance.track} km{#if stats.distanceTrackIncomplete}&nbsp;<sup
-                      >{#if data.flightsWithoutLaunchTime > 0}2{:else}1{/if}</sup
-                    >{/if}
+                  {stats.distance.track} km{#if stats.distanceTrackIncomplete}&nbsp;<sup>
+                      {#if data.flightsWithoutLaunchTime > 0}2{:else}1{/if}
+                    </sup>{/if}
                 </td>
-                <td
-                  >{stats.distance.scored} km{#if stats.distanceScoredIncomplete}&nbsp;<sup
-                      >{#if data.flightsWithoutLaunchTime > 0}2{:else}1{/if}</sup
-                    >{/if}</td
-                >
+                <td>
+                  {stats.distance.scored} km{#if stats.distanceScoredIncomplete}&nbsp;<sup>
+                      {#if data.flightsWithoutLaunchTime > 0}2{:else}1{/if}
+                    </sup>{/if}
+                </td>
               </tr>
             {/each}
             <tr class="has-text-weight-medium">
               <td>
-                {$i18n.t('stats.column--total', 'Total')}{#if data.flightsWithoutLaunchTime > 0}<sup
-                    >1</sup
-                  >{/if}
+                {$i18n.t(
+                  'stats.column--total',
+                  'Total',
+                )}{#if data.flightsWithoutLaunchTime > 0}<sup>1</sup>{/if}
               </td>
               <td>{data.flightCountTotal}</td>
               <td>{data.hikeandflyCountTotal}</td>
@@ -108,11 +113,11 @@
             </tr>
           </thead>
           <tbody>
-            {#each data.launchLocations as location}
+            {#each data.launchLocations as location (location.id)}
               <tr>
                 <td>
                   <CountryFlag countryCode={location.countryCode} />
-                  <a href="/locations/{location.id}">{location.name}</a>
+                  <a href={resolve(`/locations/${location.id}/`)}>{location.name}</a>
                 </td>
                 <td>{location.flightCount}</td>
               </tr>
@@ -133,11 +138,11 @@
             </tr>
           </thead>
           <tbody>
-            {#each data.landingLocations as location}
+            {#each data.landingLocations as location (location.id)}
               <tr>
                 <td>
                   <CountryFlag countryCode={location.countryCode} />
-                  <a href="/locations/{location.id}">{location.name}</a>
+                  <a href={resolve(`/locations/${location.id}/`)}>{location.name}</a>
                 </td>
                 <td>{location.flightCount}</td>
               </tr>

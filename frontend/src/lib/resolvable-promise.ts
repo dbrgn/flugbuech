@@ -73,7 +73,6 @@ export class ResolvablePromise<V, E extends Error = Error>
      */
     public static override resolve<E extends Error = Error>(): ResolvablePromise<void, E>;
     public static override resolve<V, E extends Error = Error>(value: V): ResolvablePromise<V, E>;
-    // eslint-disable-next-line @typescript-eslint/promise-function-async
     public static override resolve<V, E extends Error = Error>(value?: V): ResolvablePromise<V, E> {
         const promise = new ResolvablePromise<V, E>();
         promise.resolve(value as V);
@@ -83,7 +82,6 @@ export class ResolvablePromise<V, E extends Error = Error>
     /**
      * Wraps a normal promise with a resolvable promise.
      */
-    // eslint-disable-next-line @typescript-eslint/promise-function-async
     public static wrap<V>(inner: Promise<V>): ResolvablePromise<V> {
         const promise = new ResolvablePromise<V>();
         inner

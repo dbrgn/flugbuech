@@ -19,7 +19,7 @@
 
 {#if loadedFlashes.length > 0}
   <div class="container flash-container">
-    {#each loadedFlashes as flash}
+    {#each loadedFlashes as flash, i (i)}
       <article
         class="message"
         class:is-info={flash.severity === 'info'}

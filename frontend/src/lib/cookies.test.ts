@@ -4,7 +4,7 @@ import {getCookiesMap} from './cookies';
 
 describe('cookies', () => {
     it('can deal with empty cookies', () => {
-        expect(getCookiesMap('')).to.be.empty;
+        expect(getCookiesMap('')).toEqual({});
     });
 
     it('can parse a single cookie', () => {

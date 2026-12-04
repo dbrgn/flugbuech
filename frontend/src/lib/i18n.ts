@@ -43,7 +43,7 @@ export const LOCALES = keys(resources);
  *
  * Can be used for language switchers.
  */
-export const LOCALE_NAMES: {[Locale in keyof typeof resources]: string} = {
+export const LOCALE_NAMES: {[L in keyof typeof resources]: string} = {
     de: 'Deutsch',
     en: 'English',
 };
@@ -93,7 +93,7 @@ function getClosestAvailableLocale(locale: string): Locale | undefined {
         if (isLocale(minimizedLocale)) {
             return minimizedLocale;
         }
-    } catch (error) {
+    } catch {
         // Unable to create an Intl.Locale object from locale.
         // Ignoring error.
     }
@@ -138,6 +138,9 @@ async function initialize(localeStore: Readable<Locale>): Promise<void> {
             fallbackLng: FALLBACK_LOCALE,
             debug: import.meta.env.DEBUG,
             returnNull: false,
+            // Some translations are intentionally empty (e.g. the English
+            // `screenshots.language-hint`), so don't treat them as missing.
+            returnEmptyString: true,
         });
 
     console.info('i18n initialization complete', {

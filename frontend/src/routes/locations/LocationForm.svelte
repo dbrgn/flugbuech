@@ -2,6 +2,7 @@
   import {onMount} from 'svelte';
 
   import {apiPost, extractResponseError} from '$lib/api';
+  import {getLoginUrl} from '$lib/auth';
   import MessageModal from '$lib/components/MessageModal.svelte';
   import SingleMap from '$lib/components/SingleMap.svelte';
   import {i18n} from '$lib/i18n';
@@ -9,6 +10,7 @@
   import {reactive} from '$lib/svelte';
 
   import {goto} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import type {Location} from './api';
 
@@ -131,7 +133,7 @@
             severity: 'success',
             icon: 'fa-circle-check',
           });
-          goto('/locations/');
+          goto(resolve('/locations/'));
           break;
         case 401:
           submitError = {type: 'authentication'};
@@ -166,9 +168,13 @@
   >
     <section slot="buttons">
       <a
-        href="/auth/login/?redirect=/locations/{location == undefined ? '' : `${location.id}/edit`}"
-        class="button is-warning">{$i18n.t('navigation.login')}</a
+        href={getLoginUrl(
+          location === undefined ? '/locations/' : `/locations/${location.id}/edit/`,
+        )}
+        class="button is-warning"
       >
+        {$i18n.t('navigation.login')}
+      </a>
     </section>
   </MessageModal>
 {:else if submitError?.type === 'api-error'}
@@ -243,9 +249,9 @@
       </div>
     {/if}
 
-    <label class="label" for="elevation"
-      >{$i18n.t('location.title--elevation')} ({$i18n.t('common.unit--m-asl')}) *</label
-    >
+    <label class="label" for="elevation">
+      {$i18n.t('location.title--elevation')} ({$i18n.t('common.unit--m-asl')}) *
+    </label>
     <div class="field">
       <div class="control has-icons-left">
         <input

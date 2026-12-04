@@ -6,6 +6,8 @@
   import {changeLanguage, i18n, initializeI18n} from '$lib/i18n';
   import {loginState, refreshLoginState} from '$lib/stores';
 
+  import {resolve} from '$app/paths';
+
   let menuOpened = false;
 
   function toggleMenu(): void {
@@ -54,40 +56,46 @@
   </div>
   <div id="navbar-contents" class="navbar-menu" class:is-active={menuOpened}>
     <div class="navbar-start">
-      <NavbarItem text={$i18n.t('navigation.home', 'Home')} href="/" {closeMenu} />
+      <NavbarItem text={$i18n.t('navigation.home', 'Home')} href={resolve('/')} {closeMenu} />
       {#if $loginState?.username}
         <NavbarItem
           text={$i18n.t('navigation.gliders', 'My Gliders')}
-          href="/gliders/"
+          href={resolve('/gliders/')}
           {closeMenu}
         />
         <NavbarItem
           text={$i18n.t('navigation.locations', 'My Locations')}
-          href="/locations/"
+          href={resolve('/locations/')}
           {closeMenu}
         />
         <NavbarItem
           text={$i18n.t('navigation.flights', 'My Flights')}
-          href="/flights/"
+          href={resolve('/flights/')}
           {closeMenu}
         />
-        <NavbarItem text={$i18n.t('navigation.stats', 'Stats')} href="/stats/" {closeMenu} />
+        <NavbarItem
+          text={$i18n.t('navigation.stats', 'Stats')}
+          href={resolve('/stats/')}
+          {closeMenu}
+        />
         <NavbarItem
           text={$i18n.t('navigation.submit', 'Submit flight')}
-          href="/flights/add/"
+          href={resolve('/flights/add/')}
           {closeMenu}
         />
       {:else}
         <NavbarItem
           text={$i18n.t('navigation.screenshots', 'Screenshots')}
-          href="/screenshots/"
+          href={resolve('/screenshots/')}
           {closeMenu}
         />
       {/if}
     </div>
     <div class="navbar-end">
       <div class="navbar-item language-switcher">
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
         <a href="." on:click={() => changeLanguage('de')}><CountryFlag countryCode="de" /></a>
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
         <a href="." on:click={() => changeLanguage('en')}><CountryFlag countryCode="gb" /></a>
       </div>
       <div class="navbar-item">
@@ -95,13 +103,13 @@
           {#if $loginState?.username}
             <NavbarItem
               text={$i18n.t('navigation.profile', 'Profile')}
-              href="/profile/"
+              href={resolve('/profile/')}
               type="button"
               {closeMenu}
             />
             <NavbarItem
               text={$i18n.t('navigation.logout', 'Logout')}
-              href="/auth/logout/"
+              href={resolve('/auth/logout/')}
               type="button"
               reload={true}
               {closeMenu}
@@ -109,13 +117,13 @@
           {:else}
             <NavbarItem
               text={$i18n.t('navigation.login', 'Login')}
-              href="/auth/login/"
+              href={resolve('/auth/login/')}
               type="button"
               {closeMenu}
             />
             <NavbarItem
               text={$i18n.t('navigation.register', 'Register')}
-              href="/auth/registration/"
+              href={resolve('/auth/registration/')}
               type="button"
               {closeMenu}
             />
@@ -156,7 +164,7 @@
       {$i18n.t('layout.issue-tracker', 'Issue Tracker')}
     </a>
     |
-    <a href="/privacy-policy/">
+    <a href={resolve('/privacy-policy/')}>
       {$i18n.t('layout.privacy-policy', 'Privacy Policy')}
     </a>
     |

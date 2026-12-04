@@ -8,6 +8,7 @@
   import {sanitizeRedirectPath} from '$lib/urls';
 
   import {goto} from '$app/navigation';
+  import {resolve} from '$app/paths';
   import {page} from '$app/stores';
 
   import {apiLogin} from './api';
@@ -51,6 +52,7 @@
       refreshLoginState();
 
       // Redirect to home or to requested page
+      // eslint-disable-next-line svelte/no-navigation-without-resolve -- Redirect target is a runtime path from the query string
       goto(sanitizeRedirectPath($page.url.searchParams.get('redirect'), '/'));
     } else {
       // Login failed
@@ -132,7 +134,7 @@
 
   <p>
     <SubstitutableText text={$i18n.t('auth.prose--register-now')}>
-      <a slot="1" href="/auth/registration/" let:text>{text}</a>
+      <a slot="1" href={resolve('/auth/registration/')} let:text>{text}</a>
     </SubstitutableText>
   </p>
 </form>

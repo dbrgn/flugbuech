@@ -2,6 +2,8 @@
   import Flashes from '$lib/components/Flashes.svelte';
   import {i18n} from '$lib/i18n';
 
+  import {resolve} from '$app/paths';
+
   import GliderForm from '../../GliderForm.svelte';
 
   import type {Data} from './+page';
@@ -11,10 +13,13 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li><a href="/gliders/">{$i18n.t('navigation.gliders')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li><a href={resolve('/gliders/')}>{$i18n.t('navigation.gliders')}</a></li>
     <li class="is-active">
-      <a href="./" aria-current="page">{data.glider.manufacturer} {data.glider.model}</a>
+      <a href={resolve(`/gliders/${data.glider.id}/edit/`)} aria-current="page">
+        {data.glider.manufacturer}
+        {data.glider.model}
+      </a>
     </li>
   </ul>
 </nav>

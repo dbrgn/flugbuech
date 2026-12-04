@@ -5,6 +5,7 @@
   import {i18n} from '$lib/i18n';
 
   import {invalidateAll} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
   import {apiUpdateProfile} from './api';
@@ -50,8 +51,10 @@
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
-    <li><a href="/">{$i18n.t('navigation.home')}</a></li>
-    <li class="is-active"><a href="./" aria-current="page">{$i18n.t('navigation.profile')}</a></li>
+    <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
+    <li class="is-active">
+      <a href={resolve('/profile/')} aria-current="page">{$i18n.t('navigation.profile')}</a>
+    </li>
   </ul>
 </nav>
 
@@ -67,7 +70,7 @@
 
 <p class="block">
   <SubstitutableText text={$i18n.t('profile.prose--change-password')}>
-    <a slot="1" href="/auth/password/change/" let:text>{text}</a>
+    <a slot="1" href={resolve('/auth/password/change/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 

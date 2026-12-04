@@ -11,6 +11,7 @@
   import {reactive} from '$lib/svelte';
 
   import {goto} from '$app/navigation';
+  import {resolve} from '$app/paths';
 
   import {apiRegister} from './api';
 
@@ -123,7 +124,7 @@
       refreshLoginState();
 
       // Redirect to home
-      goto('/');
+      goto(resolve('/'));
     } else {
       // Registration failed
       addFlash({
@@ -161,7 +162,7 @@
 
 <p class="content">
   <SubstitutableText text={$i18n.t('auth.prose--already-have-an-account')}>
-    <a slot="1" href="/auth/login/" let:text>{text}</a>
+    <a slot="1" href={resolve('/auth/login/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 
@@ -267,7 +268,7 @@
 
   <p class="content privacy-policy-hint">
     <SubstitutableText text={$i18n.t('auth.prose--privacy-policy-acknowledge')}>
-      <a slot="1" href="/privacy-policy/" target="_blank" let:text>{text}</a>
+      <a slot="1" href={resolve('/privacy-policy/')} target="_blank" let:text>{text}</a>
     </SubstitutableText>
   </p>
   <div class="field">

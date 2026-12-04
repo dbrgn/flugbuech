@@ -32,7 +32,7 @@ Render a XContest flight summary, with icon, distance and link.
 {#if tracktype === undefined && distance === undefined && url === undefined}
   -
 {:else if url}
-  <a class:subtle-link={subtleLink} href={url}>
+  <a class:subtle-link={subtleLink} href={url} rel="external">
     {#if tracktype}
       <XContestTracktypeIcon {tracktype} />
     {/if}
