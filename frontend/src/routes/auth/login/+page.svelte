@@ -51,9 +51,12 @@
       // Refresh login state
       refreshLoginState();
 
-      // Redirect to home or to requested page
+      // Redirect to home or to requested page. If the requested page is not an app route,
+      // goto() rejects, so fall back to home.
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- Redirect target is a runtime path from the query string
-      goto(sanitizeRedirectPath(page.url.searchParams.get('redirect'), '/'));
+      goto(sanitizeRedirectPath(page.url.searchParams.get('redirect'), '/')).catch(() =>
+        goto(resolve('/')),
+      );
     } else {
       // Login failed
       addFlash({
