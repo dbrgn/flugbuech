@@ -1,11 +1,11 @@
 <script lang="ts">
-  import {ensureError} from '$lib/assert';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import SubstitutableText from '$lib/components/SubstitutableText.svelte';
-  import {i18n} from '$lib/i18n';
-  import {addFlash, refreshLoginState} from '$lib/stores';
-  import {sanitizeRedirectPath} from '$lib/urls';
+  import {ensureError} from '#lib/assert.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import SubstitutableText from '#lib/components/SubstitutableText.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash, refreshLoginState} from '#lib/stores.ts';
+  import {sanitizeRedirectPath} from '#lib/urls.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';

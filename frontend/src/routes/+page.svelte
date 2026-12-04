@@ -1,10 +1,10 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import Flashes from '$lib/components/Flashes.svelte';
-  import SubstitutableText from '$lib/components/SubstitutableText.svelte';
-  import {i18n} from '$lib/i18n';
-  import {ResolvablePromise} from '$lib/resolvable-promise';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import SubstitutableText from '#lib/components/SubstitutableText.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {ResolvablePromise} from '#lib/resolvable-promise.ts';
 
   import {resolve} from '$app/paths';
 

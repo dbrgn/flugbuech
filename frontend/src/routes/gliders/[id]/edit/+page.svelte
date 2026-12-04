@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Flashes from '$lib/components/Flashes.svelte';
-  import {i18n} from '$lib/i18n';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
 

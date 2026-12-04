@@ -1,6 +1,6 @@
 import {redirect, type NumericRange} from '@sveltejs/kit';
 
-import {getLoginUrl} from '$lib/auth';
+import {getLoginUrl} from '#lib/auth.ts';
 
 export class AuthenticationError extends Error {
     public readonly redirectUrl;

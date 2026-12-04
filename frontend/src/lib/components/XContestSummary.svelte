@@ -2,9 +2,9 @@
 Render a XContest flight summary, with icon, distance and link.
 -->
 <script lang="ts">
-  import {formatDistance} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
-  import {tracktypeName, type XContestTracktype} from '$lib/xcontest';
+  import {formatDistance} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {tracktypeName, type XContestTracktype} from '#lib/xcontest.ts';
 
   import XContestTracktypeIcon from './XContestTracktypeIcon.svelte';
 

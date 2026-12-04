@@ -2,9 +2,9 @@
   import {Map, NavigationControl, Marker, type LngLatLike} from 'maplibre-gl';
   import {onMount, tick} from 'svelte';
 
-  import {unreachable} from '$lib/assert';
-  import {MapDoubleClickDetector} from '$lib/map-helpers';
-  import {reactive} from '$lib/svelte';
+  import {unreachable} from '#lib/assert.ts';
+  import {MapDoubleClickDetector} from '#lib/map-helpers.ts';
+  import {reactive} from '#lib/svelte.ts';
 
   import {
     DEFAULT_MAP_CENTER,

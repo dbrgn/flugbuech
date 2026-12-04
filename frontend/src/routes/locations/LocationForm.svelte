@@ -1,13 +1,13 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {apiPost, extractResponseError} from '$lib/api';
-  import {getLoginUrl} from '$lib/auth';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import SingleMap from '$lib/components/SingleMap.svelte';
-  import {i18n} from '$lib/i18n';
-  import {addFlash} from '$lib/stores';
-  import {reactive} from '$lib/svelte';
+  import {apiPost, extractResponseError} from '#lib/api.ts';
+  import {getLoginUrl} from '#lib/auth.ts';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import SingleMap from '#lib/components/SingleMap.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash} from '#lib/stores.ts';
+  import {reactive} from '#lib/svelte.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';

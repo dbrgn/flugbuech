@@ -1,13 +1,13 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {getLoginUrl} from '$lib/auth';
-  import {u8aToBase64} from '$lib/base64';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import {i18n} from '$lib/i18n';
-  import {addFlash} from '$lib/stores';
-  import {reactive} from '$lib/svelte';
-  import type {XContestTracktype} from '$lib/xcontest';
+  import {getLoginUrl} from '#lib/auth.ts';
+  import {u8aToBase64} from '#lib/base64.ts';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash} from '#lib/stores.ts';
+  import {reactive} from '#lib/svelte.ts';
+  import type {XContestTracktype} from '#lib/xcontest.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';

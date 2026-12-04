@@ -1,10 +1,10 @@
 <script lang="ts">
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import XContestSummary from '$lib/components/XContestSummary.svelte';
-  import {flightName} from '$lib/flights';
-  import {formatDate, formatDistance, formatDuration, formatTime} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import XContestSummary from '#lib/components/XContestSummary.svelte';
+  import {flightName} from '#lib/flights.ts';
+  import {formatDate, formatDistance, formatDuration, formatTime} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
 

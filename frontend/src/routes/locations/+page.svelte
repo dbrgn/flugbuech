@@ -1,13 +1,13 @@
 <script lang="ts">
-  import {notUndefined} from '$lib';
-  import {apiDelete, extractResponseError} from '$lib/api';
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import DialogModal from '$lib/components/DialogModal.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import MultiMap from '$lib/components/MultiMap.svelte';
-  import {i18n} from '$lib/i18n';
-  import {addFlash} from '$lib/stores';
+  import {notUndefined} from '#lib';
+  import {apiDelete, extractResponseError} from '#lib/api.ts';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import DialogModal from '#lib/components/DialogModal.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import MultiMap from '#lib/components/MultiMap.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash} from '#lib/stores.ts';
 
   import {goto, refreshAll} from '$app/navigation';
   import {resolve} from '$app/paths';

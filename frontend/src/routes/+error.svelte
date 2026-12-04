@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Flashes from '$lib/components/Flashes.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
 
   import {page} from '$app/state';
 </script>

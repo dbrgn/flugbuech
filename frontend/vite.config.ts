@@ -18,10 +18,6 @@ export default defineConfig({
                 strict: true,
             }),
 
-            alias: {
-                $translations: 'src/translations',
-            },
-
             // TODO: CSP rules
         }),
     ],

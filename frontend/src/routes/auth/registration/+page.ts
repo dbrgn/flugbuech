@@ -1,7 +1,7 @@
 import {redirect} from '@sveltejs/kit';
 
-import {getCookiesMap} from '$lib/cookies';
-import {sanitizeRedirectPath} from '$lib/urls';
+import {getCookiesMap} from '#lib/cookies.ts';
+import {sanitizeRedirectPath} from '#lib/urls.ts';
 
 export async function load({url}): Promise<void> {
     const cookies = getCookiesMap(document.cookie);

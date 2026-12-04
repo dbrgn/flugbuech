@@ -1,5 +1,5 @@
-import {initializeI18n} from '$lib/i18n';
-import {addFlash, refreshLoginState} from '$lib/stores';
+import {initializeI18n} from '#lib/i18n.ts';
+import {addFlash, refreshLoginState} from '#lib/stores.ts';
 
 import {goto} from '$app/navigation';
 import {resolve} from '$app/paths';

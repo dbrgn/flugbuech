@@ -55,5 +55,10 @@
     "tslib": "^2.4.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "imports": {
+    "#lib": "./src/lib/index.ts",
+    "#lib/*": "./src/lib/*",
+    "#translations/*": "./src/translations/*"
   }
 }

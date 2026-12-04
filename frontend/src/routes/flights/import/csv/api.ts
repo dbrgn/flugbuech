@@ -1,8 +1,8 @@
 import {z} from 'zod';
 
-import {apiPostBlob, extractResponseError} from '$lib/api';
-import {AuthenticationError} from '$lib/errors';
-import {ensureXContestTracktype} from '$lib/xcontest';
+import {apiPostBlob, extractResponseError} from '#lib/api.ts';
+import {AuthenticationError} from '#lib/errors.ts';
+import {ensureXContestTracktype} from '#lib/xcontest.ts';
 
 /**
  * List of all possible CSV validation message fields.

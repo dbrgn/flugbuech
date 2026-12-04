@@ -1,8 +1,8 @@
 import {error} from '@sveltejs/kit';
 
-import type {SvelteKitFetch} from '$lib';
-import {apiPost, extractResponseError} from '$lib/api';
-import {ensureClientOrServerErrorCode} from '$lib/errors';
+import type {SvelteKitFetch} from '#lib';
+import {apiPost, extractResponseError} from '#lib/api.ts';
+import {ensureClientOrServerErrorCode} from '#lib/errors.ts';
 
 /**
  * Log out via API.

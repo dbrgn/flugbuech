@@ -1,12 +1,12 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {getLoginUrl, requireLogin} from '$lib/auth';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import {formatDateTime} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
-  import {loginState} from '$lib/stores';
+  import {getLoginUrl, requireLogin} from '#lib/auth.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import {formatDateTime} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {loginState} from '#lib/stores.ts';
 
   import {asset, resolve} from '$app/paths';
 

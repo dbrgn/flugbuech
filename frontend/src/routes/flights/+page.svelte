@@ -1,14 +1,14 @@
 <script lang="ts">
-  import {apiDelete, extractResponseError} from '$lib/api';
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import DialogModal from '$lib/components/DialogModal.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import XContestSummary from '$lib/components/XContestSummary.svelte';
-  import {flightName} from '$lib/flights';
-  import {formatDate, formatDistance, formatDuration} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
-  import {addFlash} from '$lib/stores';
+  import {apiDelete, extractResponseError} from '#lib/api.ts';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import DialogModal from '#lib/components/DialogModal.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import XContestSummary from '#lib/components/XContestSummary.svelte';
+  import {flightName} from '#lib/flights.ts';
+  import {formatDate, formatDistance, formatDuration} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash} from '#lib/stores.ts';
 
   import {goto, refreshAll} from '$app/navigation';
   import {resolve} from '$app/paths';

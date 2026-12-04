@@ -1,8 +1,8 @@
 <script lang="ts">
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import SingleMap from '$lib/components/SingleMap.svelte';
-  import {i18n} from '$lib/i18n';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import SingleMap from '#lib/components/SingleMap.svelte';
+  import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
 

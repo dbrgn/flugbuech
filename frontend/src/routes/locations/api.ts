@@ -1,9 +1,9 @@
 import {error} from '@sveltejs/kit';
 import {z} from 'zod';
 
-import type {SvelteKitFetch} from '$lib';
-import {extractResponseError} from '$lib/api';
-import {AuthenticationError, ensureClientOrServerErrorCode} from '$lib/errors';
+import type {SvelteKitFetch} from '#lib';
+import {extractResponseError} from '#lib/api.ts';
+import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
 
 export const SCHEMA_API_LOCATION = z.object({
     id: z.number(),

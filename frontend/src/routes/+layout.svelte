@@ -1,10 +1,10 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import NavbarItem from '$lib/components/NavbarItem.svelte';
-  import {changeLanguage, i18n, initializeI18n} from '$lib/i18n';
-  import {loginState, refreshLoginState} from '$lib/stores';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import NavbarItem from '#lib/components/NavbarItem.svelte';
+  import {changeLanguage, i18n, initializeI18n} from '#lib/i18n.ts';
+  import {loginState, refreshLoginState} from '#lib/stores.ts';
 
   import {resolve} from '$app/paths';
 

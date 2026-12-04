@@ -1,10 +1,10 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {requireLogin} from '$lib/auth';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import {i18n} from '$lib/i18n';
-  import {loginState} from '$lib/stores';
+  import {requireLogin} from '#lib/auth.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {loginState} from '#lib/stores.ts';
 
   import {resolve} from '$app/paths';
 
