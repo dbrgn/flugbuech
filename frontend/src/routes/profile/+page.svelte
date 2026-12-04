@@ -4,7 +4,7 @@
   import SubstitutableText from '$lib/components/SubstitutableText.svelte';
   import {i18n} from '$lib/i18n';
 
-  import {invalidateAll} from '$app/navigation';
+  import {refreshAll} from '$app/navigation';
   import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
@@ -21,7 +21,7 @@
     apiUpdateProfile({newsOptIn: optIn})
       .then((result) => {
         if (result.success) {
-          invalidateAll();
+          refreshAll();
         } else {
           errorModal = {
             type: 'api-error',
