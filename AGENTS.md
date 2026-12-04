@@ -39,6 +39,14 @@ Located in the `frontend/` directory.
 - Frontend: Apply Prettier code style using `npm run format`
 - Avoid deeply nested logic by using early returns for error cases
 - Write clean, high-quality code with concise comments and clear variable names
+- Frontend: Import from `src/lib` via `#lib/...` with an explicit file extension
+  (e.g. `#lib/auth.ts`), since subpath imports don't resolve extensions
+
+## Commits
+
+- Subject line: imperative, at most 72 characters, no trailing period
+- Blank line between subject and body
+- Wrap the body at 72 columns, indenting continuation lines of bullet points
 
 ## Security
 
