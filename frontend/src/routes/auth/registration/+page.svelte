@@ -162,7 +162,7 @@
 
 <p class="content">
   <SubstitutableText text={$i18n.t('auth.prose--already-have-an-account')}>
-    <a slot="1" href={resolve('/auth/login/')} let:text>{text}</a>
+    <a slot="1" href={resolve('auth/login/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 
@@ -268,7 +268,7 @@
 
   <p class="content privacy-policy-hint">
     <SubstitutableText text={$i18n.t('auth.prose--privacy-policy-acknowledge')}>
-      <a slot="1" href={resolve('/privacy-policy/')} target="_blank" let:text>{text}</a>
+      <a slot="1" href={resolve('privacy-policy/')} target="_blank" let:text>{text}</a>
     </SubstitutableText>
   </p>
   <div class="field">

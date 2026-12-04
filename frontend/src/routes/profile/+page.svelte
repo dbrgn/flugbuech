@@ -53,7 +53,7 @@
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li class="is-active">
-      <a href={resolve('/profile/')} aria-current="page">{$i18n.t('navigation.profile')}</a>
+      <a href={resolve('profile/')} aria-current="page">{$i18n.t('navigation.profile')}</a>
     </li>
   </ul>
 </nav>
@@ -70,7 +70,7 @@
 
 <p class="block">
   <SubstitutableText text={$i18n.t('profile.prose--change-password')}>
-    <a slot="1" href={resolve('/auth/password/change/')} let:text>{text}</a>
+    <a slot="1" href={resolve('auth/password/change/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 

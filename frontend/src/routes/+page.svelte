@@ -63,7 +63,7 @@
 
 <p class="content">
   <SubstitutableText text={$i18n.t('home.prose--screenshots')}>
-    <a slot="1" href={resolve('/screenshots/')} let:text>{text}</a>
+    <a slot="1" href={resolve('screenshots/')} let:text>{text}</a>
     <a slot="2" href="https://github.com/dbrgn/flugbuech#status" let:text>{text}</a>
   </SubstitutableText>
 </p>
@@ -78,7 +78,7 @@
 <h4 class="title is-size-5">{$i18n.t('home.faq.signup')}</h4>
 <p class="content">
   <SubstitutableText text={$i18n.t('home.faq.signup--answer-1')}>
-    <a slot="1" href={resolve('/auth/registration/')} let:text>{text}</a>
+    <a slot="1" href={resolve('auth/registration/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 <p class="content">
@@ -90,7 +90,7 @@
 <h4 class="title is-size-5">{$i18n.t('home.faq.import')}</h4>
 <p class="content">
   <SubstitutableText text={$i18n.t('home.faq.import--answer-1')}>
-    <a slot="1" href={resolve('/flights/import/csv/')} let:text>{text}</a>
+    <a slot="1" href={resolve('flights/import/csv/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 
@@ -118,7 +118,7 @@
   <li>
     <strong>3.12.</strong>
     <SubstitutableText text={$i18n.t('home.news.2026-12-03')}>
-      <a slot="1" href={resolve('/flights/')} let:text>{text}</a>
+      <a slot="1" href={resolve('flights/')} let:text>{text}</a>
     </SubstitutableText>
   </li>
 </ul>
@@ -144,19 +144,19 @@
   <li>
     <strong>14.5.</strong>
     <SubstitutableText text={$i18n.t('home.news.2024-05-14')}>
-      <a slot="1" href={resolve('/locations/')} let:text>{text}</a>
+      <a slot="1" href={resolve('locations/')} let:text>{text}</a>
     </SubstitutableText>
   </li>
   <li>
     <strong>1.4.</strong>
     <SubstitutableText text={$i18n.t('home.news.2024-04-01')}>
-      <a slot="1" href={resolve('/flights/import/csv/')} let:text>{text}</a>
+      <a slot="1" href={resolve('flights/import/csv/')} let:text>{text}</a>
     </SubstitutableText>
   </li>
   <li>
     <strong>19.3.</strong>
     <SubstitutableText text={$i18n.t('home.news.2024-03-19')}>
-      <a slot="1" href={resolve('/profile/')} let:text>{text}</a>
+      <a slot="1" href={resolve('profile/')} let:text>{text}</a>
     </SubstitutableText>
   </li>
   <li>

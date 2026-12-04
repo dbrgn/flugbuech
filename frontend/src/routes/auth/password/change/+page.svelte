@@ -137,9 +137,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/profile/')}>{$i18n.t('navigation.profile')}</a></li>
+    <li><a href={resolve('profile/')}>{$i18n.t('navigation.profile')}</a></li>
     <li class="is-active">
-      <a href={resolve('/auth/password/change/')} aria-current="page">
+      <a href={resolve('auth/password/change/')} aria-current="page">
         {$i18n.t('auth.title--change-password')}
       </a>
     </li>

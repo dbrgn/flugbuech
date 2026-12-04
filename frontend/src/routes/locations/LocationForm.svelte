@@ -133,7 +133,7 @@
             severity: 'success',
             icon: 'fa-circle-check',
           });
-          goto(resolve('/locations/'));
+          goto(resolve('locations/'));
           break;
         case 401:
           submitError = {type: 'authentication'};

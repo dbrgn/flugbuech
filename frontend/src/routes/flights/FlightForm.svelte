@@ -226,7 +226,7 @@
         severity: 'success',
         icon: 'fa-circle-check',
       });
-      goto(resolve('/flights/'));
+      goto(resolve('flights/'));
     } catch (error) {
       if (error instanceof SubmitError) {
         submitError = error.data;

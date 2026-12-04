@@ -111,7 +111,7 @@
             severity: 'success',
             icon: 'fa-circle-check',
           });
-          goto(resolve('/gliders/'));
+          goto(resolve('gliders/'));
           break;
         case 401:
           submitError = {type: 'authentication'};

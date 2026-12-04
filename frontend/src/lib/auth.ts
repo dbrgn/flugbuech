@@ -6,8 +6,8 @@ import type {LoginState} from './stores';
 
 export function getLoginUrl(redirectUrl?: string): ResolvedPathname {
     return redirectUrl !== undefined
-        ? resolve(`/auth/login/?redirect=${encodeURI(redirectUrl)}`)
-        : resolve('/auth/login/');
+        ? resolve(`auth/login/?redirect=${encodeURI(redirectUrl)}`)
+        : resolve('auth/login/');
 }
 
 export function requireLogin(loginState: LoginState | undefined, redirectUrl: string): void {

@@ -20,9 +20,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/flights/')}>{$i18n.t('navigation.flights')}</a></li>
+    <li><a href={resolve('flights/')}>{$i18n.t('navigation.flights')}</a></li>
     <li class="is-active">
-      <a href={resolve(`/flights/${flight.id}/`)} aria-current="page">
+      <a href={resolve(`flights/${flight.id}/`)} aria-current="page">
         {$i18n.t('flight.title--flight')}
         {#if flight.number}#{flight.number}{:else}{flight.id}{/if}
       </a>
@@ -38,7 +38,7 @@
 
 <div class="is-flex is-justify-content-space-between mb-5">
   <div class="left">
-    <a href={resolve(`/flights/${flight.id}/edit/`)} class="button is-light">
+    <a href={resolve(`flights/${flight.id}/edit/`)} class="button is-light">
       {$i18n.t('flight.action--edit-this-flight')}
     </a>
   </div>
@@ -87,7 +87,7 @@
         <td>
           {#if launchAt}
             <CountryFlag countryCode={launchAt.countryCode} />
-            <a href={resolve(`/locations/${launchAt.id}/`)}>{launchAt.name}</a>,
+            <a href={resolve(`locations/${launchAt.id}/`)}>{launchAt.name}</a>,
             {launchAt.elevation} mASL{:else}{$i18n.t(
               'flight.prose--unknown-site',
             )}{/if}{#if flight.launchTime}, {formatTime(flight.launchTime)} UTC{/if}
@@ -104,7 +104,7 @@
         <td>
           {#if landingAt}
             <CountryFlag countryCode={landingAt.countryCode} />
-            <a href={resolve(`/locations/${landingAt.id}/`)}>{landingAt.name}</a>,
+            <a href={resolve(`locations/${landingAt.id}/`)}>{landingAt.name}</a>,
             {landingAt.elevation} mASL{:else}{$i18n.t(
               'flight.prose--unknown-site',
             )}{/if}{#if flight.landingTime}, {formatTime(flight.landingTime)} UTC{/if}

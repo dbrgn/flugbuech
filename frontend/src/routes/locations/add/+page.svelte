@@ -18,9 +18,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/locations/')}>{$i18n.t('navigation.locations')}</a></li>
+    <li><a href={resolve('locations/')}>{$i18n.t('navigation.locations')}</a></li>
     <li class="is-active">
-      <a href={resolve('/locations/add/')} aria-current="page">Add Location</a>
+      <a href={resolve('locations/add/')} aria-current="page">Add Location</a>
     </li>
   </ul>
 </nav>

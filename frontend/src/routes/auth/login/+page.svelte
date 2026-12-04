@@ -134,7 +134,7 @@
 
   <p>
     <SubstitutableText text={$i18n.t('auth.prose--register-now')}>
-      <a slot="1" href={resolve('/auth/registration/')} let:text>{text}</a>
+      <a slot="1" href={resolve('auth/registration/')} let:text>{text}</a>
     </SubstitutableText>
   </p>
 </form>
