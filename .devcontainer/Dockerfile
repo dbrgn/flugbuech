@@ -1,4 +1,4 @@
-FROM docker.io/node:24-trixie-slim
+FROM docker.io/node:26-trixie-slim
 
 # Install development dependencies
 RUN apt-get update \
