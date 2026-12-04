@@ -22,5 +22,5 @@ export async function load({fetch}): Promise<void> {
     refreshLoginState();
 
     // Redirect to home
-    await goto(resolve('/'), {invalidateAll: true, replaceState: true});
+    await goto(resolve('/'), {refreshAll: true, replace: true});
 }
