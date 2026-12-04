@@ -1,11 +1,11 @@
 <script lang="ts">
-  import {apiDelete, extractResponseError} from '$lib/api';
-  import DialogModal from '$lib/components/DialogModal.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import {formatDuration} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
-  import {addFlash} from '$lib/stores';
+  import {apiDelete, extractResponseError} from '#lib/api.ts';
+  import DialogModal from '#lib/components/DialogModal.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import {formatDuration} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash} from '#lib/stores.ts';
 
   import {goto, refreshAll} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -38,7 +38,7 @@
             severity: 'success',
             icon: 'fa-trash-can',
           });
-          goto(resolve('/gliders/'));
+          goto(resolve('gliders/'));
           break;
         case 401:
           deleteError = {type: 'authentication'};
@@ -73,7 +73,7 @@
     showClose={false}
   >
     <section slot="buttons">
-      <a href={resolve('/auth/login/')} class="button is-warning">{$i18n.t('navigation.login')}</a>
+      <a href={resolve('auth/login/')} class="button is-warning">{$i18n.t('navigation.login')}</a>
     </section>
   </MessageModal>
 {:else if deleteError?.type === 'api-error'}
@@ -112,7 +112,7 @@
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li class="is-active">
-      <a href={resolve('/gliders/')} aria-current="page">{$i18n.t('navigation.gliders')}</a>
+      <a href={resolve('gliders/')} aria-current="page">{$i18n.t('navigation.gliders')}</a>
     </li>
   </ul>
 </nav>
@@ -126,7 +126,7 @@
     {$i18n.t('gliders.prose--glider-count', {count: data.gliders.length})}
   </p>
   <p class="content">
-    <a href={resolve('/gliders/add/')} class="button is-primary">
+    <a href={resolve('gliders/add/')} class="button is-primary">
       {$i18n.t('gliders.action--add-glider')}
     </a>
   </p>
@@ -167,7 +167,7 @@
                 class="icon"
                 title={$i18n.t('gliders.action--edit-glider')}
                 aria-label={$i18n.t('gliders.action--edit-glider')}
-                href={resolve(`/gliders/${glider.id}/edit/`)}
+                href={resolve(`gliders/${glider.id}/edit/`)}
                 data-sveltekit-preload-data="tap"
               >
                 <i class="fas fa-pen-square"></i>

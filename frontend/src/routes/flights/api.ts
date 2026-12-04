@@ -1,11 +1,11 @@
 import {error} from '@sveltejs/kit';
 import {z} from 'zod';
 
-import type {SvelteKitFetch} from '$lib';
-import {apiPost, apiPostBlob, extractResponseError} from '$lib/api';
-import {AuthenticationError, ensureClientOrServerErrorCode} from '$lib/errors';
-import {ensureXContestTracktype, type XContestTracktype} from '$lib/xcontest';
-import {SCHEMA_DATETIME_STRING} from '$lib/zod-helpers';
+import type {SvelteKitFetch} from '#lib';
+import {apiPost, apiPostBlob, extractResponseError} from '#lib/api.ts';
+import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
+import {ensureXContestTracktype, type XContestTracktype} from '#lib/xcontest.ts';
+import {SCHEMA_DATETIME_STRING} from '#lib/zod-helpers.ts';
 
 const SCHEMA_API_FLIGHT_LOCATION = z.object({
     id: z.number(),

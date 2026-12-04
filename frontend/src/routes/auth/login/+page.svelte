@@ -1,11 +1,11 @@
 <script lang="ts">
-  import {ensureError} from '$lib/assert';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import SubstitutableText from '$lib/components/SubstitutableText.svelte';
-  import {i18n} from '$lib/i18n';
-  import {addFlash, refreshLoginState} from '$lib/stores';
-  import {sanitizeRedirectPath} from '$lib/urls';
+  import {ensureError} from '#lib/assert.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import SubstitutableText from '#lib/components/SubstitutableText.svelte';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash, refreshLoginState} from '#lib/stores.ts';
+  import {sanitizeRedirectPath} from '#lib/urls.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -51,9 +51,12 @@
       // Refresh login state
       refreshLoginState();
 
-      // Redirect to home or to requested page
+      // Redirect to home or to requested page. If the requested page is not an app route,
+      // goto() rejects, so fall back to home.
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- Redirect target is a runtime path from the query string
-      goto(sanitizeRedirectPath(page.url.searchParams.get('redirect'), '/'));
+      goto(sanitizeRedirectPath(page.url.searchParams.get('redirect'), '/')).catch(() =>
+        goto(resolve('/')),
+      );
     } else {
       // Login failed
       addFlash({
@@ -134,7 +137,7 @@
 
   <p>
     <SubstitutableText text={$i18n.t('auth.prose--register-now')}>
-      <a slot="1" href={resolve('/auth/registration/')} let:text>{text}</a>
+      <a slot="1" href={resolve('auth/registration/')} let:text>{text}</a>
     </SubstitutableText>
   </p>
 </form>

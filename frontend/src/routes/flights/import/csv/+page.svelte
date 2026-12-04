@@ -1,12 +1,12 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {getLoginUrl, requireLogin} from '$lib/auth';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import {formatDateTime} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
-  import {loginState} from '$lib/stores';
+  import {getLoginUrl, requireLogin} from '#lib/auth.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import {formatDateTime} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {loginState} from '#lib/stores.ts';
 
   import {asset, resolve} from '$app/paths';
 
@@ -98,9 +98,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/flights/')}>{$i18n.t('navigation.flights')}</a></li>
+    <li><a href={resolve('flights/')}>{$i18n.t('navigation.flights')}</a></li>
     <li class="is-active">
-      <a href={resolve('/flights/import/csv/')} aria-current="page">
+      <a href={resolve('flights/import/csv/')} aria-current="page">
         {$i18n.t('flights.action--import-csv')}
       </a>
     </li>
@@ -145,8 +145,8 @@
 <article class="message is-info">
   <div class="message-body">
     <strong>Note:</strong> The CSV import can import flights, but not gliders or locations. You
-    should make sure to add <a href={resolve('/locations/')}>locations</a> or
-    <a href={resolve('/gliders/')}>gliders</a>
+    should make sure to add <a href={resolve('locations/')}>locations</a> or
+    <a href={resolve('gliders/')}>gliders</a>
     before you import your flights CSV, otherwise this information will be lost.
   </div>
 </article>
@@ -289,7 +289,7 @@
             </tr>
           </tbody>
         </table>
-        <p>You can find an example CSV file <a href={asset('/example.csv')}>here</a>.</p>
+        <p>You can find an example CSV file <a href={asset('example.csv')}>here</a>.</p>
       </details>
     </div>
     <form
@@ -327,8 +327,10 @@
         <i class="fa-solid fa-danger"></i>&ensp;<strong>Errors:</strong>
         <ul>
           {#each state.result.errors as error, i (i)}<li>
-              {#if error.csvRow !== undefined}Row {error.csvRow}:
-              {/if}{error.message}
+              {#if error.csvRow !== undefined}
+                Row {error.csvRow}:
+              {/if}
+              {error.message}
             </li>{/each}
         </ul>
       </div>
@@ -340,8 +342,10 @@
         <i class="fa-solid fa-warning"></i>&ensp;<strong>Warnings:</strong>
         <ul>
           {#each state.result.warnings as warning, i (i)}<li>
-              {#if warning.csvRow !== undefined}Row {warning.csvRow}:
-              {/if}{warning.message}
+              {#if warning.csvRow !== undefined}
+                Row {warning.csvRow}:
+              {/if}
+              {warning.message}
             </li>{/each}
         </ul>
       </div>
@@ -442,7 +446,7 @@
                   -
                 {/if}
               {:else}
-                <a href={resolve(`/gliders/${flight.gliderId}/edit/`)} target="_blank">
+                <a href={resolve(`gliders/${flight.gliderId}/edit/`)} target="_blank">
                   {flight.gliderId}
                 </a>
               {/if}
@@ -482,7 +486,7 @@
                   -
                 {/if}
               {:else}
-                <a href={resolve(`/locations/${flight.launchAt}/`)} target="_blank">
+                <a href={resolve(`locations/${flight.launchAt}/`)} target="_blank">
                   {flight.launchAt}
                 </a>
               {/if}
@@ -522,7 +526,7 @@
                   -
                 {/if}
               {:else}
-                <a href={resolve(`/locations/${flight.landingAt}/`)} target="_blank">
+                <a href={resolve(`locations/${flight.landingAt}/`)} target="_blank">
                   {flight.landingAt}
                 </a>
               {/if}
@@ -601,7 +605,7 @@
     <div class="message-body">
       {#if state.result.success}
         <i class="fa-solid fa-circle-check"></i>&nbsp;Successfully imported flights from CSV! Go to
-        your <a href={resolve('/flights/')}>flight list</a> to see them.
+        your <a href={resolve('flights/')}>flight list</a> to see them.
       {:else}
         <strong>Error: </strong>Failed to import flights from CSV.
       {/if}

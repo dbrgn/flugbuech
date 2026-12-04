@@ -18,7 +18,7 @@
     AGPLv3 license.
 -->
 <script lang="ts">
-  import {assertUnreachable, unreachable, unwrap} from '$lib/assert';
+  import {assertUnreachable, unreachable, unwrap} from '#lib/assert.ts';
 
   export let text: string | undefined;
 

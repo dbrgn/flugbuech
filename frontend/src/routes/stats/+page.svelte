@@ -1,8 +1,8 @@
 <script lang="ts">
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import {formatDuration} from '$lib/formatters';
-  import {i18n} from '$lib/i18n';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import {formatDuration} from '#lib/formatters.ts';
+  import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
 
@@ -19,7 +19,7 @@
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
     <li class="is-active">
-      <a href={resolve('/stats/')} aria-current="page">{$i18n.t('navigation.stats')}</a>
+      <a href={resolve('stats/')} aria-current="page">{$i18n.t('navigation.stats')}</a>
     </li>
   </ul>
 </nav>
@@ -117,7 +117,7 @@
               <tr>
                 <td>
                   <CountryFlag countryCode={location.countryCode} />
-                  <a href={resolve(`/locations/${location.id}/`)}>{location.name}</a>
+                  <a href={resolve(`locations/${location.id}/`)}>{location.name}</a>
                 </td>
                 <td>{location.flightCount}</td>
               </tr>
@@ -142,7 +142,7 @@
               <tr>
                 <td>
                   <CountryFlag countryCode={location.countryCode} />
-                  <a href={resolve(`/locations/${location.id}/`)}>{location.name}</a>
+                  <a href={resolve(`locations/${location.id}/`)}>{location.name}</a>
                 </td>
                 <td>{location.flightCount}</td>
               </tr>

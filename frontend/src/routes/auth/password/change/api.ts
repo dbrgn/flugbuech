@@ -1,7 +1,7 @@
 import {error} from '@sveltejs/kit';
 
-import {apiPost, extractApiError, extractResponseError, type ApiSuccessOrError} from '$lib/api';
-import {ensureClientOrServerErrorCode} from '$lib/errors';
+import {apiPost, extractApiError, extractResponseError, type ApiSuccessOrError} from '#lib/api.ts';
+import {ensureClientOrServerErrorCode} from '#lib/errors.ts';
 
 /**
  * Change password via API.

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Flashes from '$lib/components/Flashes.svelte';
-  import {i18n} from '$lib/i18n';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
 
@@ -14,9 +14,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/locations/')}>{$i18n.t('navigation.locations')}</a></li>
+    <li><a href={resolve('locations/')}>{$i18n.t('navigation.locations')}</a></li>
     <li class="is-active">
-      <a href={resolve(`/locations/${data.location.id}/edit/`)} aria-current="page">
+      <a href={resolve(`locations/${data.location.id}/edit/`)} aria-current="page">
         {data.location.name}
       </a>
     </li>

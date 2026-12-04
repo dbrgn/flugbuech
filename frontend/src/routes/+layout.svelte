@@ -1,10 +1,10 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import NavbarItem from '$lib/components/NavbarItem.svelte';
-  import {changeLanguage, i18n, initializeI18n} from '$lib/i18n';
-  import {loginState, refreshLoginState} from '$lib/stores';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import NavbarItem from '#lib/components/NavbarItem.svelte';
+  import {changeLanguage, i18n, initializeI18n} from '#lib/i18n.ts';
+  import {loginState, refreshLoginState} from '#lib/stores.ts';
 
   import {resolve} from '$app/paths';
 
@@ -60,33 +60,33 @@
       {#if $loginState?.username}
         <NavbarItem
           text={$i18n.t('navigation.gliders', 'My Gliders')}
-          href={resolve('/gliders/')}
+          href={resolve('gliders/')}
           {closeMenu}
         />
         <NavbarItem
           text={$i18n.t('navigation.locations', 'My Locations')}
-          href={resolve('/locations/')}
+          href={resolve('locations/')}
           {closeMenu}
         />
         <NavbarItem
           text={$i18n.t('navigation.flights', 'My Flights')}
-          href={resolve('/flights/')}
+          href={resolve('flights/')}
           {closeMenu}
         />
         <NavbarItem
           text={$i18n.t('navigation.stats', 'Stats')}
-          href={resolve('/stats/')}
+          href={resolve('stats/')}
           {closeMenu}
         />
         <NavbarItem
           text={$i18n.t('navigation.submit', 'Submit flight')}
-          href={resolve('/flights/add/')}
+          href={resolve('flights/add/')}
           {closeMenu}
         />
       {:else}
         <NavbarItem
           text={$i18n.t('navigation.screenshots', 'Screenshots')}
-          href={resolve('/screenshots/')}
+          href={resolve('screenshots/')}
           {closeMenu}
         />
       {/if}
@@ -103,13 +103,13 @@
           {#if $loginState?.username}
             <NavbarItem
               text={$i18n.t('navigation.profile', 'Profile')}
-              href={resolve('/profile/')}
+              href={resolve('profile/')}
               type="button"
               {closeMenu}
             />
             <NavbarItem
               text={$i18n.t('navigation.logout', 'Logout')}
-              href={resolve('/auth/logout/')}
+              href={resolve('auth/logout/')}
               type="button"
               reload={true}
               {closeMenu}
@@ -117,13 +117,13 @@
           {:else}
             <NavbarItem
               text={$i18n.t('navigation.login', 'Login')}
-              href={resolve('/auth/login/')}
+              href={resolve('auth/login/')}
               type="button"
               {closeMenu}
             />
             <NavbarItem
               text={$i18n.t('navigation.register', 'Register')}
-              href={resolve('/auth/registration/')}
+              href={resolve('auth/registration/')}
               type="button"
               {closeMenu}
             />
@@ -164,7 +164,7 @@
       {$i18n.t('layout.issue-tracker', 'Issue Tracker')}
     </a>
     |
-    <a href={resolve('/privacy-policy/')}>
+    <a href={resolve('privacy-policy/')}>
       {$i18n.t('layout.privacy-policy', 'Privacy Policy')}
     </a>
     |

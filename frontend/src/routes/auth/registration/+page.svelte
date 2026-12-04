@@ -1,14 +1,14 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {ensureError} from '$lib/assert';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import SubstitutableText from '$lib/components/SubstitutableText.svelte';
-  import {MIN_PASSWORD_LENGTH} from '$lib/constants';
-  import {i18n} from '$lib/i18n';
-  import {addFlash, refreshLoginState} from '$lib/stores';
-  import {reactive} from '$lib/svelte';
+  import {ensureError} from '#lib/assert.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import SubstitutableText from '#lib/components/SubstitutableText.svelte';
+  import {MIN_PASSWORD_LENGTH} from '#lib/constants.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash, refreshLoginState} from '#lib/stores.ts';
+  import {reactive} from '#lib/svelte.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -162,7 +162,7 @@
 
 <p class="content">
   <SubstitutableText text={$i18n.t('auth.prose--already-have-an-account')}>
-    <a slot="1" href={resolve('/auth/login/')} let:text>{text}</a>
+    <a slot="1" href={resolve('auth/login/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 
@@ -268,7 +268,7 @@
 
   <p class="content privacy-policy-hint">
     <SubstitutableText text={$i18n.t('auth.prose--privacy-policy-acknowledge')}>
-      <a slot="1" href={resolve('/privacy-policy/')} target="_blank" let:text>{text}</a>
+      <a slot="1" href={resolve('privacy-policy/')} target="_blank" let:text>{text}</a>
     </SubstitutableText>
   </p>
   <div class="field">

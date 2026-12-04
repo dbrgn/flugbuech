@@ -1,9 +1,9 @@
 import {error} from '@sveltejs/kit';
 import {z} from 'zod';
 
-import type {SvelteKitFetch} from '$lib';
-import {apiPost, extractResponseError, type ApiSuccessOrError, extractApiError} from '$lib/api';
-import {AuthenticationError, ensureClientOrServerErrorCode} from '$lib/errors';
+import type {SvelteKitFetch} from '#lib';
+import {apiPost, extractResponseError, type ApiSuccessOrError, extractApiError} from '#lib/api.ts';
+import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
 
 const SCHEMA_API_PROFILE = z.object({
     username: z.string(),

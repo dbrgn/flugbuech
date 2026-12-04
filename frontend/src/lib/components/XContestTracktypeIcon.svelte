@@ -2,7 +2,7 @@
 Render the XContest track type.
 -->
 <script lang="ts">
-  import type {XContestTracktype} from '$lib/xcontest';
+  import type {XContestTracktype} from '#lib/xcontest.ts';
 
   /**
    * The track type.

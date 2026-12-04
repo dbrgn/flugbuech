@@ -1,8 +1,8 @@
 <script lang="ts">
-  import CountryFlag from '$lib/components/CountryFlag.svelte';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import SingleMap from '$lib/components/SingleMap.svelte';
-  import {i18n} from '$lib/i18n';
+  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import SingleMap from '#lib/components/SingleMap.svelte';
+  import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
 
@@ -16,9 +16,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/locations/')}>{$i18n.t('navigation.locations')}</a></li>
+    <li><a href={resolve('locations/')}>{$i18n.t('navigation.locations')}</a></li>
     <li class="is-active">
-      <a href={resolve(`/locations/${location.id}/`)} aria-current="page">{location.name}</a>
+      <a href={resolve(`locations/${location.id}/`)} aria-current="page">{location.name}</a>
     </li>
   </ul>
 </nav>
@@ -31,7 +31,7 @@
 
 <div class="is-flex is-justify-content-space-between mb-5">
   <div class="left">
-    <a href={resolve(`/locations/${location.id}/edit/`)} class="button is-light">
+    <a href={resolve(`locations/${location.id}/edit/`)} class="button is-light">
       {$i18n.t('location.action--edit')}
     </a>
   </div>

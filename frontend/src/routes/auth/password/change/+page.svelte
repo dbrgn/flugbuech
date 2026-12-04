@@ -1,14 +1,14 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {ensureError} from '$lib/assert';
-  import {requireLogin} from '$lib/auth';
-  import Flashes from '$lib/components/Flashes.svelte';
-  import MessageModal from '$lib/components/MessageModal.svelte';
-  import {MIN_PASSWORD_LENGTH} from '$lib/constants';
-  import {i18n} from '$lib/i18n';
-  import {addFlash, loginState} from '$lib/stores';
-  import {reactive} from '$lib/svelte';
+  import {ensureError} from '#lib/assert.ts';
+  import {requireLogin} from '#lib/auth.ts';
+  import Flashes from '#lib/components/Flashes.svelte';
+  import MessageModal from '#lib/components/MessageModal.svelte';
+  import {MIN_PASSWORD_LENGTH} from '#lib/constants.ts';
+  import {i18n} from '#lib/i18n.ts';
+  import {addFlash, loginState} from '#lib/stores.ts';
+  import {reactive} from '#lib/svelte.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -137,9 +137,9 @@
 <nav class="breadcrumb" aria-label="breadcrumbs">
   <ul>
     <li><a href={resolve('/')}>{$i18n.t('navigation.home')}</a></li>
-    <li><a href={resolve('/profile/')}>{$i18n.t('navigation.profile')}</a></li>
+    <li><a href={resolve('profile/')}>{$i18n.t('navigation.profile')}</a></li>
     <li class="is-active">
-      <a href={resolve('/auth/password/change/')} aria-current="page">
+      <a href={resolve('auth/password/change/')} aria-current="page">
         {$i18n.t('auth.title--change-password')}
       </a>
     </li>

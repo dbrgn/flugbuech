@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {unreachable} from '$lib/assert';
+  import {unreachable} from '#lib/assert.ts';
 
   import type {ResolvedPathname} from '$app/types';
 

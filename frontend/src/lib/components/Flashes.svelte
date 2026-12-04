@@ -1,7 +1,7 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import {flashes, type Flash} from '$lib/stores';
+  import {flashes, type Flash} from '#lib/stores.ts';
 
   let loadedFlashes: Flash[] = [];
 

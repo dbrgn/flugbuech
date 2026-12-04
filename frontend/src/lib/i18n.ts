@@ -5,10 +5,10 @@ import i18next, {type i18n as I18nextType} from 'i18next';
 import ICU from 'i18next-icu';
 import {derived, get, writable, type Readable, type Writable} from 'svelte/store';
 
-import {keys} from '$lib/object';
-import type {StrictPartial} from '$lib/types';
-import translationDeJson from '$translations/de/translation.json';
-import translationEnJson from '$translations/en/translation.json';
+import {keys} from '#lib/object.ts';
+import type {StrictPartial} from '#lib/types.ts';
+import translationDeJson from '#translations/de/translation.json';
+import translationEnJson from '#translations/en/translation.json';
 
 const LOCALSTORAGE_KEY_LANGUAGE = 'language';
 
