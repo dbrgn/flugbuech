@@ -24,6 +24,10 @@ const SCHEMA_API_CSV_FLIGHT_PREVIEW = z.object({
     gliderId: z.number().optional(),
     launchAt: z.number().optional(),
     landingAt: z.number().optional(),
+    launchDate: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/u)
+        .optional(),
     launchTime: z
         .string()
         .transform((datetime) => new Date(datetime))
