@@ -179,6 +179,8 @@ pub struct Flight {
     pub launch_at: Option<i32>,
     /// Landing location
     pub landing_at: Option<i32>,
+    /// Date of launch (UTC). Always set if a launch or landing time is set.
+    pub launch_date: Option<NaiveDate>,
     /// Time of launch
     pub launch_time: Option<DateTime<Utc>>,
     /// Time of landing
@@ -215,6 +217,8 @@ pub struct NewFlight {
     pub launch_at: Option<i32>,
     /// Landing location
     pub landing_at: Option<i32>,
+    /// Date of launch (UTC). Always set if a launch or landing time is set.
+    pub launch_date: Option<NaiveDate>,
     /// Time of launch
     pub launch_time: Option<DateTime<Utc>>,
     /// Time of landing

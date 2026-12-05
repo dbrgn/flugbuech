@@ -96,6 +96,7 @@ fn flights_to_csv(
 
 #[cfg(test)]
 mod tests {
+    use chrono::NaiveDate;
     use rocket::{http::Status, local::blocking::Client};
 
     use crate::{
@@ -245,6 +246,7 @@ mod tests {
                 glider_id: Some(glider1.id),
                 launch_at: Some(züri1.id),
                 landing_at: Some(rappi1.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -265,6 +267,7 @@ mod tests {
                 glider_id: Some(glider1.id),
                 launch_at: Some(rappi1.id),
                 landing_at: Some(züri1.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),
@@ -332,6 +335,7 @@ mod tests {
                 glider_id: Some(glider2.id),
                 launch_at: Some(rappi2.id),
                 landing_at: Some(züri2.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),
@@ -348,6 +352,7 @@ mod tests {
                 glider_id: Some(glider2.id),
                 launch_at: Some(züri2.id),
                 landing_at: Some(rappi2.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),

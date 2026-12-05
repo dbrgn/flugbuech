@@ -652,6 +652,8 @@ pub fn get_flight_distance_per_year_for_user(conn: &mut PgConnection, user: &Use
 mod tests {
     use rstest::rstest;
 
+    use chrono::NaiveDate;
+
     use crate::{models::NewGlider, test_utils};
 
     use super::*;
@@ -981,5 +983,74 @@ mod tests {
         // One IGC file for user 2
         let result = get_flight_ids_with_igc_for_user(&mut ctx.force_get_conn(), &ctx.testuser2.user);
         assert_eq!(result, vec![flights[3].id]);
+    }
+
+    #[test]
+    fn flight_date_time_constraints() {
+        let ctx = test_utils::DbTestContext::new();
+        let date = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let utc = |y, m, d, h, min| test_utils::utc_datetime(y, m, d, h, min, 0);
+        let insert = |launch_date, launch_time, landing_time| {
+            create_flights(
+                &mut ctx.force_get_conn(),
+                &[NewFlight {
+                    user_id: ctx.testuser1.user.id,
+                    launch_date,
+                    launch_time,
+                    landing_time,
+                    ..Default::default()
+                }],
+            )
+        };
+
+        // Valid combinations
+        assert!(insert(None, None, None).is_ok());
+        assert!(insert(Some(date(2024, 5, 1)), None, None).is_ok());
+        assert!(insert(Some(date(2024, 5, 1)), Some(utc(2024, 5, 1, 10, 0)), None).is_ok());
+        assert!(insert(Some(date(2024, 5, 1)), None, Some(utc(2024, 5, 1, 0, 30))).is_ok());
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 1, 11, 0))
+        )
+        .is_ok());
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 23, 30)),
+            Some(utc(2024, 5, 2, 0, 15))
+        )
+        .is_ok());
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 1, 10, 0))
+        )
+        .is_ok());
+
+        // Time without date
+        assert!(insert(None, Some(utc(2024, 5, 1, 10, 0)), None).is_err());
+        assert!(insert(None, None, Some(utc(2024, 5, 1, 10, 0))).is_err());
+
+        // Launch time not on launch date
+        assert!(insert(Some(date(2024, 5, 2)), Some(utc(2024, 5, 1, 10, 0)), None).is_err());
+
+        // Landing time without launch time must be on launch date
+        assert!(insert(Some(date(2024, 5, 1)), None, Some(utc(2024, 5, 2, 0, 30))).is_err());
+
+        // Landing before launch
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 1, 9, 0))
+        )
+        .is_err());
+
+        // Landing 24h or more after launch
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 2, 10, 0))
+        )
+        .is_err());
     }
 }

@@ -473,6 +473,7 @@ impl FlightAddUpdateForm {
             glider_id: self.glider,
             launch_at: self.launch_site,
             landing_at: self.landing_site,
+            launch_date: self.launch_date,
             launch_time,
             landing_time,
             hikeandfly: self.hikeandfly.unwrap_or_default(),
@@ -589,6 +590,7 @@ pub async fn edit(
     flight.glider_id = new_flight.glider_id;
     flight.launch_at = new_flight.launch_at;
     flight.landing_at = new_flight.landing_at;
+    flight.launch_date = new_flight.launch_date;
     flight.launch_time = new_flight.launch_time;
     flight.landing_time = new_flight.landing_time;
     flight.hikeandfly = new_flight.hikeandfly;

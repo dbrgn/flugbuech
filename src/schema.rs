@@ -21,6 +21,7 @@ table! {
         video_url -> Nullable<Text>,
         created_at -> Timestamptz,
         hikeandfly -> Bool,
+        launch_date -> Nullable<Date>,
     }
 }
 

@@ -90,6 +90,9 @@ pub struct ApiCsvFlightPreview {
     /// Landing location
     #[serde(skip_serializing_if = "Option::is_none")]
     pub landing_at: Option<i32>,
+    /// Date of launch (UTC)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launch_date: Option<NaiveDate>,
     /// Time of launch
     #[serde(skip_serializing_if = "Option::is_none")]
     pub launch_time: Option<DateTime<Utc>>,
@@ -433,6 +436,7 @@ fn flight_process_date_time(
                 .ok()
         }),
     ) {
+        flight.launch_date = Some(date);
         flight.launch_time = Some(DateTime::from_naive_utc_and_offset(
             NaiveDateTime::new(date, launch_time),
             Utc,
@@ -491,6 +495,7 @@ fn import_flights(
             glider_id: flight.glider_id,
             launch_at: flight.launch_at,
             landing_at: flight.landing_at,
+            launch_date: flight.launch_date,
             launch_time: flight.launch_time,
             landing_time: flight.landing_time,
             track_distance: flight.track_distance,
@@ -949,6 +954,7 @@ mod tests {
                 glider_id: Some(glider.id),
                 launch_at: Some(züri.id),
                 landing_at: Some(rappi.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -968,6 +974,7 @@ mod tests {
                 glider_id: Some(glider.id),
                 launch_at: Some(rappi.id),
                 landing_at: Some(züri.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),

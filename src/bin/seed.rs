@@ -428,6 +428,7 @@ fn generate_flight(
         glider_id,
         launch_at: Some(location_ids[launch.site]),
         landing_at,
+        launch_date: Some(launch_time.date_naive()),
         launch_time: has_times.then_some(launch_time),
         landing_time: has_times.then(|| launch_time + Duration::minutes(minutes)),
         track_distance: has_track.then_some(track_distance as f32),
