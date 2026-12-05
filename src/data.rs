@@ -258,6 +258,7 @@ pub fn create_flight(conn: &mut PgConnection, flight: &NewFlight, igc: Option<Ve
         // Create flight
         let flight: Flight = diesel::insert_into(flights::table)
             .values(flight)
+            .returning(Flight::as_returning())
             .get_result(conn)?;
 
         // Store IGC data
@@ -306,6 +307,7 @@ pub fn get_flight_count(conn: &mut PgConnection) -> i64 {
 /// Retrieve all flights of a specific user.
 pub fn get_flights_for_user(conn: &mut PgConnection, user: &User) -> Vec<Flight> {
     Flight::belonging_to(user)
+        .select(Flight::as_select())
         .order((flights::number.desc(), flights::launch_time.desc()))
         .load(conn)
         .expect("Error loading flights")
@@ -324,6 +326,7 @@ pub fn get_flight_numbers_for_user(conn: &mut PgConnection, user: &User) -> Quer
 pub fn get_flight_with_id(conn: &mut PgConnection, id: i32) -> Option<Flight> {
     flights::table
         .find(id)
+        .select(Flight::as_select())
         .first(conn)
         .optional()
         .expect("Error loading flight by id")
@@ -955,7 +958,8 @@ mod tests {
                     ..Default::default()
                 },
             ])
-            .get_results::<Flight>(&mut *ctx.force_get_conn())
+            .returning(Flight::as_returning())
+            .get_results(&mut *ctx.force_get_conn())
             .expect("Could not create flights");
 
         // Still no flights with IGC
