@@ -42,6 +42,12 @@ describe('sanitizeRedirectPath', () => {
         expect(sanitizeRedirectPath('\\\\evil.example', fallback)).toBe(fallback);
     });
 
+    it('rejects paths that normalize to protocol-relative URLs', () => {
+        expect(sanitizeRedirectPath('/.//evil.example', fallback)).toBe(fallback);
+        expect(sanitizeRedirectPath('/a/..//evil.example', fallback)).toBe(fallback);
+        expect(sanitizeRedirectPath('/%2e//evil.example', fallback)).toBe(fallback);
+    });
+
     it('rejects protocol-relative URLs hidden by tabs or newlines', () => {
         expect(sanitizeRedirectPath('/\t/evil.example', fallback)).toBe(fallback);
         expect(sanitizeRedirectPath('/\n/evil.example', fallback)).toBe(fallback);

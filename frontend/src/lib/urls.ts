@@ -29,5 +29,10 @@ export function sanitizeRedirectPath(
         return fallback;
     }
 
+    // Dot segments can collapse into a protocol-relative path (e.g. `/.//evil.example` -> `//evil.example`)
+    if (url.pathname.startsWith('//')) {
+        return fallback;
+    }
+
     return `${url.pathname}${url.search}${url.hash}`;
 }
