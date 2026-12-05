@@ -64,6 +64,9 @@ struct ApiFlightListItem {
     /// Inlined landing location
     #[serde(skip_serializing_if = "Option::is_none")]
     landing_at: Option<i32>,
+    /// Date of launch (UTC)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    launch_date: Option<NaiveDate>,
     /// Time of launch
     #[serde(skip_serializing_if = "Option::is_none")]
     launch_time: Option<DateTime<Utc>>,
@@ -124,6 +127,9 @@ pub struct ApiFlight {
     /// Landing location
     #[serde(skip_serializing_if = "Option::is_none")]
     landing_at: Option<ApiFlightLocation>,
+    /// Date of launch (UTC)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    launch_date: Option<NaiveDate>,
     /// Time of launch
     #[serde(skip_serializing_if = "Option::is_none")]
     launch_time: Option<DateTime<Utc>>,
@@ -155,6 +161,31 @@ pub struct ApiFlight {
     hikeandfly: bool,
     /// Whether an IGC file is present for this flight
     has_igc: bool,
+}
+
+// Date and time handling
+
+/// Combine a UTC date and optional UTC times into launch and landing timestamps.
+///
+/// If both times are given and the landing time is earlier than the launch
+/// time, the landing is on the next day. Without a launch time, the landing
+/// is always on the given date.
+pub(crate) fn combine_date_and_times(
+    date: NaiveDate,
+    launch: Option<NaiveTime>,
+    landing: Option<NaiveTime>,
+) -> (Option<DateTime<Utc>>, Option<DateTime<Utc>>) {
+    let launch_time = launch.map(|time| NaiveDateTime::new(date, time).and_utc());
+    let landing_time = landing.map(|time| {
+        let crosses_midnight = launch.is_some_and(|launch| time < launch);
+        let landing_date = if crosses_midnight {
+            date.succ_opt().expect("date out of range")
+        } else {
+            date
+        };
+        NaiveDateTime::new(landing_date, time).and_utc()
+    });
+    (launch_time, landing_time)
 }
 
 // Forms
@@ -271,6 +302,7 @@ pub async fn list(database: data::Database, user: auth::AuthUser) -> Json<ApiFli
                 glider_name,
                 launch_at: flight.launch_at,
                 landing_at: flight.landing_at,
+                launch_date: flight.launch_date,
                 launch_time: flight.launch_time,
                 landing_time: flight.landing_time,
                 duration_seconds,
@@ -366,6 +398,7 @@ pub async fn get(id: i32, database: data::Database, user: auth::AuthUser) -> Res
         glider_id: flight.glider_id,
         launch_at,
         landing_at,
+        launch_date: flight.launch_date,
         launch_time: flight.launch_time,
         landing_time: flight.landing_time,
         duration_seconds,
@@ -448,23 +481,14 @@ impl FlightAddUpdateForm {
             }
         }
 
-        // Validate and combine date and time
-        let date_parts = self.launch_date.map(|_| 1).unwrap_or_default()
-            + self.launch_time.map(|_| 1).unwrap_or_default()
-            + self.landing_time.map(|_| 1).unwrap_or_default();
-        if date_parts > 0 && date_parts < 3 {
-            return Err("If you specify launch date, launch time or landing time, \
-                        then the other two values must be provided as well"
-                .into());
-        }
-        let launch_time = self.launch_time.map(|time| {
-            let ndt = NaiveDateTime::new(self.launch_date.unwrap(), time);
-            DateTime::from_naive_utc_and_offset(ndt, Utc) // TODO: Timezone?
-        });
-        let landing_time = self.landing_time.map(|time| {
-            let ndt = NaiveDateTime::new(self.launch_date.unwrap(), time);
-            DateTime::from_naive_utc_and_offset(ndt, Utc) // TODO: Timezone?
-        });
+        // Validate and combine date and times
+        let (launch_time, landing_time) = match self.launch_date {
+            Some(date) => combine_date_and_times(date, self.launch_time, self.landing_time),
+            None if self.launch_time.is_some() || self.landing_time.is_some() => {
+                return Err("Launch or landing time requires a date".into());
+            }
+            None => (None, None),
+        };
 
         // Create model
         Ok(NewFlight {
@@ -761,10 +785,76 @@ mod tests {
 
     use crate::{
         models::NewFlight,
-        test_utils::{make_test_config, DbTestContext},
+        test_utils::{make_test_config, utc_datetime, DbTestContext},
     };
 
     use super::*;
+
+    mod date_time_combination {
+        use super::*;
+
+        fn date() -> NaiveDate {
+            NaiveDate::from_ymd_opt(2024, 5, 1).unwrap()
+        }
+
+        fn time(hour: u32, min: u32) -> NaiveTime {
+            NaiveTime::from_hms_opt(hour, min, 0).unwrap()
+        }
+
+        #[test]
+        fn no_times() {
+            assert_eq!(combine_date_and_times(date(), None, None), (None, None));
+        }
+
+        #[test]
+        fn launch_only() {
+            assert_eq!(
+                combine_date_and_times(date(), Some(time(10, 0)), None),
+                (Some(utc_datetime(2024, 5, 1, 10, 0, 0)), None)
+            );
+        }
+
+        #[test]
+        fn landing_only_same_day() {
+            assert_eq!(
+                combine_date_and_times(date(), None, Some(time(0, 30))),
+                (None, Some(utc_datetime(2024, 5, 1, 0, 30, 0)))
+            );
+        }
+
+        #[test]
+        fn both_same_day() {
+            assert_eq!(
+                combine_date_and_times(date(), Some(time(10, 0)), Some(time(11, 0))),
+                (
+                    Some(utc_datetime(2024, 5, 1, 10, 0, 0)),
+                    Some(utc_datetime(2024, 5, 1, 11, 0, 0))
+                )
+            );
+        }
+
+        #[test]
+        fn both_midnight_crossing() {
+            assert_eq!(
+                combine_date_and_times(date(), Some(time(23, 30)), Some(time(0, 15))),
+                (
+                    Some(utc_datetime(2024, 5, 1, 23, 30, 0)),
+                    Some(utc_datetime(2024, 5, 2, 0, 15, 0))
+                )
+            );
+        }
+
+        #[test]
+        fn both_equal() {
+            assert_eq!(
+                combine_date_and_times(date(), Some(time(10, 0)), Some(time(10, 0))),
+                (
+                    Some(utc_datetime(2024, 5, 1, 10, 0, 0)),
+                    Some(utc_datetime(2024, 5, 1, 10, 0, 0))
+                )
+            );
+        }
+    }
 
     /// Create a new test client. Cookie tracking is disabled.
     fn make_client() -> Client {
@@ -772,6 +862,165 @@ mod tests {
             .attach(data::Database::fairing())
             .mount("/", api_routes());
         Client::untracked(app).expect("valid rocket instance")
+    }
+
+    /// Return the single flight of test user 1.
+    fn only_flight_of_user1(ctx: &DbTestContext) -> crate::models::Flight {
+        let flights = data::get_flights_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        assert_eq!(flights.len(), 1);
+        flights.into_iter().next().unwrap()
+    }
+
+    #[test]
+    fn add_flight_date_combinations() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let post = |body: &str| {
+            client
+                .post("/flights")
+                .header(ContentType::JSON)
+                .body(body)
+                .private_cookie(ctx.auth_cookie_user1())
+                .cookie(ctx.username_cookie())
+                .dispatch()
+                .status()
+        };
+        let date = NaiveDate::from_ymd_opt(2024, 5, 1);
+
+        // Date only
+        assert_eq!(post(r#"{"launchDate":"2024-05-01"}"#), Status::Created);
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.launch_date, date);
+        assert_eq!(flight.launch_time, None);
+        assert_eq!(flight.landing_time, None);
+        data::delete_flight(&mut ctx.force_get_conn(), flight).unwrap();
+
+        // Date and launch time
+        assert_eq!(
+            post(r#"{"launchDate":"2024-05-01","launchTime":"10:00:00"}"#),
+            Status::Created
+        );
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.launch_date, date);
+        assert_eq!(flight.launch_time, Some(utc_datetime(2024, 5, 1, 10, 0, 0)));
+        assert_eq!(flight.landing_time, None);
+        data::delete_flight(&mut ctx.force_get_conn(), flight).unwrap();
+
+        // Date and landing time
+        assert_eq!(
+            post(r#"{"launchDate":"2024-05-01","landingTime":"11:00:00"}"#),
+            Status::Created
+        );
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.launch_date, date);
+        assert_eq!(flight.launch_time, None);
+        assert_eq!(flight.landing_time, Some(utc_datetime(2024, 5, 1, 11, 0, 0)));
+        data::delete_flight(&mut ctx.force_get_conn(), flight).unwrap();
+
+        // Time without date
+        assert_eq!(post(r#"{"launchTime":"10:00:00"}"#), Status::BadRequest);
+        assert_eq!(post(r#"{"landingTime":"11:00:00"}"#), Status::BadRequest);
+        assert!(data::get_flights_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user).is_empty());
+    }
+
+    #[test]
+    fn edit_midnight_flight_roundtrip() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let body = r#"{"launchDate":"2024-05-01","launchTime":"23:30:00","landingTime":"00:15:00"}"#;
+
+        // Create flight crossing midnight
+        let resp = client
+            .post("/flights")
+            .header(ContentType::JSON)
+            .body(body)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Created);
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.landing_time, Some(utc_datetime(2024, 5, 2, 0, 15, 0)));
+
+        // Save it again with the same values, as the form does
+        let resp = client
+            .post(format!("/flights/{}", flight.id))
+            .header(ContentType::JSON)
+            .body(body)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::NoContent);
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.launch_date, NaiveDate::from_ymd_opt(2024, 5, 1));
+        assert_eq!(flight.launch_time, Some(utc_datetime(2024, 5, 1, 23, 30, 0)));
+        assert_eq!(flight.landing_time, Some(utc_datetime(2024, 5, 2, 0, 15, 0)));
+    }
+
+    #[test]
+    fn edit_clear_date_and_times() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let flight = data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                launch_date: NaiveDate::from_ymd_opt(2024, 5, 1),
+                launch_time: Some(utc_datetime(2024, 5, 1, 10, 0, 0)),
+                landing_time: Some(utc_datetime(2024, 5, 1, 11, 0, 0)),
+                ..Default::default()
+            },
+            None,
+        );
+
+        let resp = client
+            .post(format!("/flights/{}", flight.id))
+            .header(ContentType::JSON)
+            .body("{}")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::NoContent);
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.launch_date, None);
+        assert_eq!(flight.launch_time, None);
+        assert_eq!(flight.landing_time, None);
+    }
+
+    #[test]
+    fn api_returns_launch_date() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let flight = data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                launch_date: NaiveDate::from_ymd_opt(2024, 5, 1),
+                ..Default::default()
+            },
+            None,
+        );
+
+        // Flight details
+        let resp = client
+            .get(format!("/flights/{}", flight.id))
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Ok);
+        let json: rocket::serde::json::Value = resp.into_json().unwrap();
+        assert_eq!(json["launchDate"], "2024-05-01");
+        assert!(json.get("launchTime").is_none());
+
+        // Flight list
+        let resp = client
+            .get("/flights")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Ok);
+        let json: rocket::serde::json::Value = resp.into_json().unwrap();
+        assert_eq!(json["flights"][0]["launchDate"], "2024-05-01");
+        assert!(json["flights"][0].get("launchTime").is_none());
     }
 
     #[test]
