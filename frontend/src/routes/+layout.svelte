@@ -6,9 +6,20 @@
   import {changeLanguage, i18n, initializeI18n} from '#lib/i18n.ts';
   import {loginState, refreshLoginState} from '#lib/stores.ts';
 
+  import {beforeNavigate} from '$app/navigation';
   import {resolve} from '$app/paths';
+  import {updated} from '$app/state';
 
   let menuOpened = false;
+
+  // If a new deployment was detected, turn the next navigation into a full page load, so that
+  // the user gets the new frontend code. Programmatic navigations (`goto`) are excluded, because
+  // they usually follow a form submission and a reload would discard the pending flash messages.
+  beforeNavigate(({willUnload, to, type}) => {
+    if (updated.current && !willUnload && to?.url && type !== 'goto') {
+      location.href = to.url.href;
+    }
+  });
 
   function toggleMenu(): void {
     menuOpened = !menuOpened;
@@ -146,6 +157,21 @@
   </header>
 </section>
 
+<!-- New version notice -->
+{#if updated.current}
+  <div class="container update-notice">
+    <div class="notification is-info is-light">
+      <span>
+        <i class="fa-solid fa-circle-info"></i>&nbsp;
+        {$i18n.t('layout.update-available', 'A new version of Flugbuech is available.')}
+      </span>
+      <button class="button is-small is-info" on:click={() => location.reload()}>
+        {$i18n.t('layout.update-reload', 'Reload')}
+      </button>
+    </div>
+  </div>
+{/if}
+
 <!-- Content -->
 <div class="section">
   <div class="container">
@@ -189,6 +215,18 @@
 
   .main-header .subtitle {
     color: #eee;
+  }
+
+  .update-notice {
+    margin-top: 1.5rem;
+  }
+
+  .update-notice .notification {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .language-switcher {
