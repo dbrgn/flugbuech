@@ -298,7 +298,7 @@
     "column--track-distance": "Track Distance",
     "column--year": "Year",
     "prose--warning-data-incomplete": "Data is incomplete (some flights don't contain this information).",
-    "prose--warning-flights-without-time": "Warning: There are {count} flights without launch date/time in your flight book, these will not contribute towards the yearly stats.",
+    "prose--warning-flights-without-date": "Warning: There are {count} flights without date in your flight book, these will not contribute towards the yearly stats.",
     "title--stats": "Stats",
     "title--top-landing-sites": "Top Landing Sites",
     "title--top-launch-sites": "Top Launch Sites",

@@ -45,7 +45,7 @@ pub struct ApiStats {
     hikeandfly_count_total: u32,
     flight_time_total: u64,
     flight_distance_total: ApiDistance,
-    flights_without_launch_time: u64,
+    flights_without_date: u64,
 }
 
 #[derive(Serialize)]
@@ -79,7 +79,7 @@ pub async fn stats(database: data::Database, user: auth::AuthUser) -> Json<ApiSt
             let mut yearly_stats: BTreeMap<u16, ApiYearStats> = BTreeMap::new();
 
             // Determine data completeness
-            let flights_without_launch_time = data::get_flight_count_without_launch_time(db, &user) as u64;
+            let flights_without_date = data::get_flight_count_without_date(db, &user) as u64;
 
             // Get flight count per year
             for count in data::get_flight_count_per_year_for_user(db, &user) {
@@ -140,7 +140,7 @@ pub async fn stats(database: data::Database, user: auth::AuthUser) -> Json<ApiSt
                 hikeandfly_count_total,
                 flight_time_total,
                 flight_distance_total,
-                flights_without_launch_time,
+                flights_without_date,
             }
         })
         .await;

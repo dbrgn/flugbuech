@@ -30,7 +30,7 @@ const SCHEMA_API_STATS = z.object({
     hikeandflyCountTotal: z.number().nonnegative(),
     flightTimeTotal: z.number().nonnegative(),
     flightDistanceTotal: SCHEMA_API_DISTANCE,
-    flightsWithoutLaunchTime: z.number().nonnegative(),
+    flightsWithoutDate: z.number().nonnegative(),
 });
 
 export type Stats = z.infer<typeof SCHEMA_API_STATS>;

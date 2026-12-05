@@ -298,7 +298,7 @@
     "column--track-distance": "Tracklänge",
     "column--year": "Jahr",
     "prose--warning-data-incomplete": "Daten sind unvollständig (einige Flüge enthalten diese Information nicht).",
-    "prose--warning-flights-without-time": "Achtung: Es gibt {count} Flüge ohne Startzeitpunkt in deinem Flugbuch, diese werden nicht in deine Statistik eingerechnet.",
+    "prose--warning-flights-without-date": "Achtung: Es gibt {count} Flüge ohne Datum in deinem Flugbuch, diese werden nicht in deine Statistik eingerechnet.",
     "title--stats": "Statistiken",
     "title--top-landing-sites": "Top Landeplätze",
     "title--top-launch-sites": "Top Startplätze",
