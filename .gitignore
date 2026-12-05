@@ -11,3 +11,6 @@ static/js/*.map
 static/js/maplibre-gl.*
 static/css/maplibre-gl.*
 node_modules/
+
+# Ignore implementation plans
+/docs/superpowers/plans/
