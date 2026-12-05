@@ -18,10 +18,11 @@ export default defineConfig({
                 strict: true,
             }),
 
-            // Disable polling for new app versions (enabled by default in SvelteKit 3).
+            // Poll for new app versions, so that long-lived tabs notice a new deployment.
+            // SvelteKit additionally checks when the tab regains focus or becomes visible.
             // See https://github.com/dbrgn/flugbuech/issues/274
             version: {
-                pollInterval: 0,
+                pollInterval: 5 * 60 * 1000,
             },
 
             // TODO: CSP rules
