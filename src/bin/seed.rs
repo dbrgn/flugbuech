@@ -322,9 +322,9 @@ fn generate_flights(
         let mut launch_time = day.and_time(first_launch).and_utc() - Duration::hours(utc_offset_hours);
 
         for _ in 0..flights_today {
-            let flight = generate_flight(rng, user_id, day, launch, launch_time, gliders, location_ids);
-            launch_time =
-                flight.landing_time.unwrap_or(launch_time) + Duration::minutes(rng.random_range(30..=90));
+            let (flight, landing_time) =
+                generate_flight(rng, user_id, day, launch, launch_time, gliders, location_ids);
+            launch_time = landing_time + Duration::minutes(rng.random_range(30..=90));
             flights.push(flight);
         }
     }
@@ -348,7 +348,7 @@ fn generate_flight(
     launch_time: DateTime<Utc>,
     gliders: &[(i32, NaiveDate, Option<NaiveDate>, bool)],
     location_ids: &HashMap<&str, i32>,
-) -> NewFlight {
+) -> (NewFlight, DateTime<Utc>) {
     let early_years = day.year() <= 2016;
 
     // Duration and distance: mostly short flights, some long cross-country flights
@@ -410,9 +410,26 @@ fn generate_flight(
             (None, None, None)
         };
 
-    // Some flights were logged without times or GPS data
-    let has_times = !rng.random_bool(if early_years { 0.1 } else { 0.04 });
+    // Some flights were logged without times (or with only one of them) or
+    // without GPS data. Weights per 300 flights: 10% (early years) or 4% (later)
+    // have incomplete times, split evenly between date only, launch only and
+    // landing only.
+    let partial_weight = if early_years { 10 } else { 4 };
+    let (has_launch_time, has_landing_time) = *weighted(
+        rng,
+        &[
+            ((true, true), 300 - 3 * partial_weight),
+            ((false, false), partial_weight),
+            ((true, false), partial_weight),
+            ((false, true), partial_weight),
+        ],
+    );
     let has_track = !rng.random_bool(if early_years { 0.15 } else { 0.05 });
+
+    // Without a launch time, the landing must be on the launch date (UTC)
+    let landing_time = launch_time + Duration::minutes(minutes);
+    let has_landing_time =
+        has_landing_time && (has_launch_time || landing_time.date_naive() == launch_time.date_naive());
 
     let comment = if outlanding {
         Some("Aussenlandung auf einer Wiese.".to_string())
@@ -422,15 +439,15 @@ fn generate_flight(
         None
     };
 
-    NewFlight {
+    let flight = NewFlight {
         number: None,
         user_id,
         glider_id,
         launch_at: Some(location_ids[launch.site]),
         landing_at,
         launch_date: Some(launch_time.date_naive()),
-        launch_time: has_times.then_some(launch_time),
-        landing_time: has_times.then(|| launch_time + Duration::minutes(minutes)),
+        launch_time: has_launch_time.then_some(launch_time),
+        landing_time: has_landing_time.then_some(landing_time),
         track_distance: has_track.then_some(track_distance as f32),
         xcontest_tracktype,
         xcontest_distance: xcontest_distance.map(|d| d as f32),
@@ -440,7 +457,8 @@ fn generate_flight(
             .random_bool(0.03)
             .then(|| format!("https://example.com/videos/{}.mp4", day.format("%Y-%m-%d"))),
         hikeandfly: launch.hikeandfly,
-    }
+    };
+    (flight, landing_time)
 }
 
 /// Random day within the seed period, weighted towards later years and summer.
