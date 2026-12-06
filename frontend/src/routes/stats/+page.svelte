@@ -52,7 +52,9 @@
                 <td>{stats.flightCount}</td>
                 <td>{stats.hikeandflyCount}</td>
                 <td>
-                  {#if stats.flightSeconds}{formatDuration(stats.flightSeconds)} h{:else}?{/if}
+                  {#if stats.flightSeconds}{formatDuration(stats.flightSeconds)} h{:else}?{/if}{#if stats.flightSecondsIncomplete}&nbsp;<sup>
+                      {#if data.flightsWithoutDate > 0}2{:else}1{/if}
+                    </sup>{/if}
                 </td>
                 <td>
                   {stats.distance.track} km{#if stats.distanceTrackIncomplete}&nbsp;<sup>
@@ -74,7 +76,13 @@
               </td>
               <td>{data.flightCountTotal}</td>
               <td>{data.hikeandflyCountTotal}</td>
-              <td>{formatDuration(data.flightTimeTotal)}</td>
+              <td>
+                {formatDuration(
+                  data.flightTimeTotal,
+                )}{#if data.flightTimeTotalIncomplete}&nbsp;<sup>
+                    {#if data.flightsWithoutDate > 0}2{:else}1{/if}
+                  </sup>{/if}
+              </td>
               <td>{data.flightDistanceTotal.track} km</td>
               <td>{data.flightDistanceTotal.scored} km</td>
             </tr>

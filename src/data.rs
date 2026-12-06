@@ -597,13 +597,18 @@ pub struct FlightTime {
     pub year: i16,
     #[diesel(sql_type = BigInt)]
     pub seconds: i64,
+    /// Whether some flights lack a launch or landing time (and thus don't
+    /// contribute to the flight time).
+    #[diesel(sql_type = Bool)]
+    pub seconds_incomplete: bool,
 }
 
 /// Get flight hours per year for the specified user.
 pub fn get_flight_time_per_year_for_user(conn: &mut PgConnection, user: &User) -> Vec<FlightTime> {
     sql_query(
         "SELECT date_part('year', launch_date)::smallint as year,
-                coalesce(extract(epoch from sum(landing_time - launch_time))::bigint, 0) as seconds
+                coalesce(extract(epoch from sum(landing_time - launch_time))::bigint, 0) as seconds,
+                count(*) - count(landing_time - launch_time) > 0 as seconds_incomplete
            FROM flights
           WHERE user_id = $1
             AND launch_date IS NOT NULL
@@ -1097,6 +1102,14 @@ mod tests {
                     user_id: user.id,
                     ..Default::default()
                 },
+                // Complete flight in 2022
+                NewFlight {
+                    user_id: user.id,
+                    launch_date: date(2022, 8, 1),
+                    launch_time: utc(2022, 8, 1, 10),
+                    landing_time: utc(2022, 8, 1, 12),
+                    ..Default::default()
+                },
             ],
         )
         .unwrap();
@@ -1105,13 +1118,18 @@ mod tests {
             .into_iter()
             .map(|c| (c.year, c.count))
             .collect();
-        assert_eq!(counts, vec![(2024, 1), (2023, 2)]);
+        assert_eq!(counts, vec![(2024, 1), (2023, 2), (2022, 1)]);
 
-        let times: Vec<(i16, i64)> = get_flight_time_per_year_for_user(&mut ctx.force_get_conn(), user)
+        // Flight time only includes flights with both times, so it is incomplete
+        // in years with flights that lack a launch or landing time.
+        let times: Vec<(i16, i64, bool)> = get_flight_time_per_year_for_user(&mut ctx.force_get_conn(), user)
             .into_iter()
-            .map(|t| (t.year, t.seconds))
+            .map(|t| (t.year, t.seconds, t.seconds_incomplete))
             .collect();
-        assert_eq!(times, vec![(2024, 0), (2023, 3600)]);
+        assert_eq!(
+            times,
+            vec![(2024, 0, true), (2023, 3600, true), (2022, 7200, false)]
+        );
 
         assert_eq!(get_flight_count_without_date(&mut ctx.force_get_conn(), user), 1);
 
@@ -1122,7 +1140,13 @@ mod tests {
             .collect();
         assert_eq!(
             dates,
-            vec![None, date(2024, 1, 5), date(2023, 7, 1), date(2023, 6, 1)]
+            vec![
+                None,
+                date(2024, 1, 5),
+                date(2023, 7, 1),
+                date(2023, 6, 1),
+                date(2022, 8, 1)
+            ]
         );
     }
 }
