@@ -10,8 +10,10 @@ UPDATE flights
 
 -- Previously, launch and landing time were always stored on the same date.
 -- A landing before launch therefore means that the landing was on the next day.
+-- Shift by exactly 24 hours: Adding '1 day' to a timestamptz depends on the
+-- session time zone and may add 23 or 25 hours across a DST change.
 UPDATE flights
-   SET landing_time = landing_time + interval '1 day'
+   SET landing_time = landing_time + interval '24 hours'
  WHERE launch_time IS NOT NULL
    AND landing_time IS NOT NULL
    AND landing_time < launch_time;

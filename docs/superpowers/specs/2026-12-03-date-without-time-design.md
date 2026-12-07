@@ -90,7 +90,7 @@ New migration (e.g. `migrations/2026-12-03-000000_flight-launch-date/`).
    (`COALESCE` covers legacy flights with only a landing time.)
 3. Fix existing midnight crossings (the old code stored both times on the same
    date, so `landing_time < launch_time` means the landing was the next day):
-   `UPDATE flights SET landing_time = landing_time + interval '1 day' WHERE launch_time IS NOT NULL AND landing_time IS NOT NULL AND landing_time < launch_time;`
+   `UPDATE flights SET landing_time = landing_time + interval '24 hours' WHERE launch_time IS NOT NULL AND landing_time IS NOT NULL AND landing_time < launch_time;`
 4. Add the constraints:
 
 ```sql
@@ -136,7 +136,7 @@ will touch, so the shifted landings can be eyeballed before and after:
 
 ```sql
 SELECT id, user_id, launch_time, landing_time,
-       landing_time + interval '1 day' - launch_time AS new_duration
+       landing_time + interval '24 hours' - launch_time AS new_duration
   FROM flights
  WHERE launch_time IS NOT NULL
    AND landing_time IS NOT NULL
