@@ -5,7 +5,7 @@ import type {SvelteKitFetch} from '#lib';
 import {apiPost, apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
 import {ensureXContestTracktype, type XContestTracktype} from '#lib/xcontest.ts';
-import {SCHEMA_DATETIME_STRING} from '#lib/zod-helpers.ts';
+import {SCHEMA_DATE_STRING, SCHEMA_DATETIME_STRING} from '#lib/zod-helpers.ts';
 
 const SCHEMA_API_FLIGHT_LOCATION = z.object({
     id: z.number(),
@@ -22,6 +22,7 @@ const SCHEMA_API_FLIGHT_LIST_ITEM = z.object({
     gliderName: z.string().optional(),
     launchAt: z.number().optional(),
     landingAt: z.number().optional(),
+    launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: SCHEMA_DATETIME_STRING.optional(),
     landingTime: SCHEMA_DATETIME_STRING.optional(),
     durationSeconds: z.number().optional(),
@@ -70,6 +71,7 @@ const SCHEMA_API_FLIGHT = z.object({
     gliderId: z.number().optional(),
     launchAt: SCHEMA_API_FLIGHT_LOCATION.optional(),
     landingAt: SCHEMA_API_FLIGHT_LOCATION.optional(),
+    launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: SCHEMA_DATETIME_STRING.optional(),
     landingTime: SCHEMA_DATETIME_STRING.optional(),
     durationSeconds: z.number().optional(),

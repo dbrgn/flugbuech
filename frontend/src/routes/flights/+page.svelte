@@ -6,7 +6,7 @@
   import MessageModal from '#lib/components/MessageModal.svelte';
   import XContestSummary from '#lib/components/XContestSummary.svelte';
   import {flightName} from '#lib/flights.ts';
-  import {formatDate, formatDistance, formatDuration} from '#lib/formatters.ts';
+  import {formatDistance, formatDuration} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
 
@@ -170,7 +170,7 @@
           <tr>
             <td class="no-wrap">{flight.number ?? '-'}</td>
             <td class="no-wrap">
-              {#if flight.launchTime !== undefined}{formatDate(flight.launchTime)}{:else}-{/if}
+              {flight.launchDate ?? '-'}
             </td>
             <td class="no-wrap">{flight.gliderName ?? '-'}</td>
             <td title={launchAt !== undefined ? `${launchAt.elevation} mASL` : ''}>

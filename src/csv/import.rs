@@ -1,6 +1,6 @@
 use std::{collections::HashSet, io::Cursor};
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
 use diesel::PgConnection;
 use log::{error, info, warn};
 use rocket::{data::ToByteUnit, post, serde::json::Json, Data};
@@ -8,6 +8,7 @@ use serde::Serialize;
 
 use crate::{
     auth, data,
+    flights::combine_date_and_times,
     models::{NewFlight, User},
     responders::ApiError,
     xcontest::is_valid_tracktype,
@@ -90,6 +91,9 @@ pub struct ApiCsvFlightPreview {
     /// Landing location
     #[serde(skip_serializing_if = "Option::is_none")]
     pub landing_at: Option<i32>,
+    /// Date of launch (UTC)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub launch_date: Option<NaiveDate>,
     /// Time of launch
     #[serde(skip_serializing_if = "Option::is_none")]
     pub launch_time: Option<DateTime<Utc>>,
@@ -386,62 +390,55 @@ fn flight_process_date_time(
     flight: &mut ApiCsvFlightPreview,
     warnings: &mut Vec<Message>,
 ) {
-    let date_parts = record.date.as_ref().map(|_| 1).unwrap_or_default()
-        + record.launch_time_utc.as_ref().map(|_| 1).unwrap_or_default()
-        + record.landing_time_utc.as_ref().map(|_| 1).unwrap_or_default();
-    if date_parts > 0 && date_parts < 3 {
-        warnings.push(
-            Message::for_row(
-                row_number1,
-                "If you specify date, launch time or landing time, then the other two values must be provided as well",
+    let date = record.date.as_ref().and_then(|date_str| {
+        NaiveDate::parse_from_str(date_str, "%Y-%m-%d")
+            .map_err(|_| {
+                warnings.push(Message::for_row(
+                    row_number1,
+                    format!("Invalid ISO date: {} (expected \"yyyy-mm-dd\" format)", date_str),
+                ))
+            })
+            .ok()
+    });
+    let mut parse_time = |time_str: Option<&String>, field: &'static str, name: &str| {
+        let Some(time_str) = time_str else {
+            return Ok(None);
+        };
+        NaiveTime::parse_from_str(time_str, "%H:%M:%S")
+            .map(Some)
+            .map_err(|_| {
+                warnings.push(Message::for_field(
+                    row_number1,
+                    field,
+                    format!(
+                        "Invalid {} time: {} (expected \"hh:mm:ss\" format)",
+                        name, time_str
+                    ),
+                ))
+            })
+    };
+    let launch_time = parse_time(record.launch_time_utc.as_ref(), "launch-time", "launch");
+    let landing_time = parse_time(record.landing_time_utc.as_ref(), "landing-time", "landing");
+
+    // A time without a date cannot be stored
+    if record.date.is_none() && (record.launch_time_utc.is_some() || record.landing_time_utc.is_some()) {
+        warnings.push(Message::for_row(
+            row_number1,
+            "Launch or landing time requires a date",
         ));
+        return;
     }
-    if let (Some(date), Some(launch_time), Some(landing_time)) = (
-        record.date.as_ref().and_then(|date_str| {
-            NaiveDate::parse_from_str(date_str, "%Y-%m-%d")
-                .map_err(|_| {
-                    warnings.push(Message::for_row(
-                        row_number1,
-                        format!("Invalid ISO date: {} (expected \"yyyy-mm-dd\" format)", date_str),
-                    ))
-                })
-                .ok()
-        }),
-        record.launch_time_utc.as_ref().and_then(|time_str| {
-            NaiveTime::parse_from_str(time_str, "%H:%M:%S")
-                .map_err(|_| {
-                    warnings.push(Message::for_field(
-                        row_number1,
-                        "launch-time",
-                        format!("Invalid launch time: {} (expected \"hh:mm:ss\" format)", time_str),
-                    ))
-                })
-                .ok()
-        }),
-        record.landing_time_utc.as_ref().and_then(|time_str| {
-            NaiveTime::parse_from_str(time_str, "%H:%M:%S")
-                .map_err(|_| {
-                    warnings.push(Message::for_field(
-                        row_number1,
-                        "landing-time",
-                        format!(
-                            "Invalid landing time: {} (expected \"hh:mm:ss\" format)",
-                            time_str
-                        ),
-                    ))
-                })
-                .ok()
-        }),
-    ) {
-        flight.launch_time = Some(DateTime::from_naive_utc_and_offset(
-            NaiveDateTime::new(date, launch_time),
-            Utc,
-        ));
-        flight.landing_time = Some(DateTime::from_naive_utc_and_offset(
-            NaiveDateTime::new(date, landing_time),
-            Utc,
-        ));
-    }
+    let Some(date) = date else {
+        return;
+    };
+    flight.launch_date = Some(date);
+
+    // If a time is invalid, drop both times: A landing time without its launch
+    // time could otherwise end up on the wrong day.
+    let (Ok(launch_time), Ok(landing_time)) = (launch_time, landing_time) else {
+        return;
+    };
+    (flight.launch_time, flight.landing_time) = combine_date_and_times(date, launch_time, landing_time);
 }
 
 fn flight_process_xcontest_info(
@@ -491,6 +488,7 @@ fn import_flights(
             glider_id: flight.glider_id,
             launch_at: flight.launch_at,
             landing_at: flight.landing_at,
+            launch_date: flight.launch_date,
             launch_time: flight.launch_time,
             landing_time: flight.landing_time,
             track_distance: flight.track_distance,
@@ -789,21 +787,102 @@ mod tests {
     }
 
     #[test]
-    fn analyze_csv_partial_date_time() {
+    fn analyze_csv_date_only() {
         let result = analyze("number,date\n42,2023-12-12", None);
-        assert_eq!(
-            result.warnings,
-            vec![
-                Message::for_row(
-                    1,
-                    "If you specify date, launch time or landing time, then the other two values must be provided as well",
-                ),
-            ]
-        );
+        assert_eq!(result.warnings, empty_vec());
         assert_eq!(result.errors, empty_vec());
         assert_eq!(result.flights[0].number, Some(42));
-        assert_eq!(result.flights[0].launch_at, None);
-        assert_eq!(result.flights[0].landing_at, None);
+        assert_eq!(
+            result.flights[0].launch_date,
+            NaiveDate::from_ymd_opt(2023, 12, 12)
+        );
+        assert_eq!(result.flights[0].launch_time, None);
+        assert_eq!(result.flights[0].landing_time, None);
+    }
+
+    #[test]
+    fn analyze_csv_one_time() {
+        let result = analyze(
+            "number,date,launch_time_utc,landing_time_utc\n1,2023-12-12,10:00:00,\n2,2023-12-12,,00:30:00",
+            None,
+        );
+        assert_eq!(result.warnings, empty_vec());
+        assert_eq!(result.errors, empty_vec());
+        let launch_only = result.flights.iter().find(|f| f.number == Some(1)).unwrap();
+        assert_eq!(launch_only.launch_date, NaiveDate::from_ymd_opt(2023, 12, 12));
+        assert_eq!(
+            launch_only.launch_time,
+            Some(utc_datetime(2023, 12, 12, 10, 0, 0))
+        );
+        assert_eq!(launch_only.landing_time, None);
+        let landing_only = result.flights.iter().find(|f| f.number == Some(2)).unwrap();
+        assert_eq!(landing_only.launch_date, NaiveDate::from_ymd_opt(2023, 12, 12));
+        assert_eq!(landing_only.launch_time, None);
+        assert_eq!(
+            landing_only.landing_time,
+            Some(utc_datetime(2023, 12, 12, 0, 30, 0))
+        );
+    }
+
+    #[test]
+    fn analyze_csv_time_without_date() {
+        let result = analyze(
+            "number,launch_time_utc,landing_time_utc\n42,10:00:00,11:00:00",
+            None,
+        );
+        assert_eq!(
+            result.warnings,
+            vec![Message::for_row(1, "Launch or landing time requires a date")]
+        );
+        assert_eq!(result.errors, empty_vec());
+        assert_eq!(result.flights[0].launch_date, None);
+        assert_eq!(result.flights[0].launch_time, None);
+        assert_eq!(result.flights[0].landing_time, None);
+    }
+
+    #[test]
+    fn analyze_csv_midnight_crossing() {
+        let result = analyze(
+            "number,date,launch_time_utc,landing_time_utc\n42,2023-12-12,23:30:00,00:15:00",
+            None,
+        );
+        assert_eq!(result.warnings, empty_vec());
+        assert_eq!(
+            result.flights[0].launch_date,
+            NaiveDate::from_ymd_opt(2023, 12, 12)
+        );
+        assert_eq!(
+            result.flights[0].launch_time,
+            Some(utc_datetime(2023, 12, 12, 23, 30, 0))
+        );
+        assert_eq!(
+            result.flights[0].landing_time,
+            Some(utc_datetime(2023, 12, 13, 0, 15, 0))
+        );
+    }
+
+    #[test]
+    fn analyze_csv_invalid_time_keeps_date() {
+        let result = analyze(
+            "number,date,launch_time_utc,landing_time_utc\n42,2023-12-12,asdf,00:15:00",
+            None,
+        );
+        assert_eq!(
+            result.warnings,
+            vec![Message::for_field(
+                1,
+                "launch-time",
+                "Invalid launch time: asdf (expected \"hh:mm:ss\" format)"
+            )]
+        );
+        // The date is kept, but both times are dropped: A landing time
+        // without its launch time could end up on the wrong day.
+        assert_eq!(
+            result.flights[0].launch_date,
+            NaiveDate::from_ymd_opt(2023, 12, 12)
+        );
+        assert_eq!(result.flights[0].launch_time, None);
+        assert_eq!(result.flights[0].landing_time, None);
     }
 
     #[test]
@@ -949,6 +1028,7 @@ mod tests {
                 glider_id: Some(glider.id),
                 launch_at: Some(züri.id),
                 landing_at: Some(rappi.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -968,6 +1048,7 @@ mod tests {
                 glider_id: Some(glider.id),
                 launch_at: Some(rappi.id),
                 landing_at: Some(züri.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),

@@ -468,6 +468,7 @@ mod tests {
                 &NewFlight {
                     user_id: ctx.testuser1.user.id,
                     glider_id: Some(gliders[0].id),
+                    launch_date: Some((t1 + Duration::from_secs(i * 600)).date_naive()),
                     launch_time: Some(t1 + Duration::from_secs(i * 600)),
                     landing_time: Some(t1 + Duration::from_secs(i * 600 + 400)),
                     ..Default::default()

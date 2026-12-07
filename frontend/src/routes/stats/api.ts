@@ -21,6 +21,7 @@ const SCHEMA_API_STATS = z.object({
             flightCount: z.number().nonnegative(),
             hikeandflyCount: z.number().nonnegative(),
             flightSeconds: z.number().nonnegative(),
+            flightSecondsIncomplete: z.boolean(),
             distance: SCHEMA_API_DISTANCE,
             distanceTrackIncomplete: z.boolean(),
             distanceScoredIncomplete: z.boolean(),
@@ -29,8 +30,9 @@ const SCHEMA_API_STATS = z.object({
     flightCountTotal: z.number().nonnegative(),
     hikeandflyCountTotal: z.number().nonnegative(),
     flightTimeTotal: z.number().nonnegative(),
+    flightTimeTotalIncomplete: z.boolean(),
     flightDistanceTotal: SCHEMA_API_DISTANCE,
-    flightsWithoutLaunchTime: z.number().nonnegative(),
+    flightsWithoutDate: z.number().nonnegative(),
 });
 
 export type Stats = z.infer<typeof SCHEMA_API_STATS>;

@@ -258,6 +258,7 @@ pub fn create_flight(conn: &mut PgConnection, flight: &NewFlight, igc: Option<Ve
         // Create flight
         let flight: Flight = diesel::insert_into(flights::table)
             .values(flight)
+            .returning(Flight::as_returning())
             .get_result(conn)?;
 
         // Store IGC data
@@ -306,7 +307,12 @@ pub fn get_flight_count(conn: &mut PgConnection) -> i64 {
 /// Retrieve all flights of a specific user.
 pub fn get_flights_for_user(conn: &mut PgConnection, user: &User) -> Vec<Flight> {
     Flight::belonging_to(user)
-        .order((flights::number.desc(), flights::launch_time.desc()))
+        .select(Flight::as_select())
+        .order((
+            flights::number.desc(),
+            flights::launch_date.desc(),
+            flights::launch_time.desc(),
+        ))
         .load(conn)
         .expect("Error loading flights")
 }
@@ -315,7 +321,11 @@ pub fn get_flights_for_user(conn: &mut PgConnection, user: &User) -> Vec<Flight>
 pub fn get_flight_numbers_for_user(conn: &mut PgConnection, user: &User) -> QueryResult<Vec<i32>> {
     let numbers: Vec<Option<i32>> = Flight::belonging_to(user)
         .select(flights::number)
-        .order((flights::number.desc(), flights::launch_time.desc()))
+        .order((
+            flights::number.desc(),
+            flights::launch_date.desc(),
+            flights::launch_time.desc(),
+        ))
         .load(conn)?;
     Ok(numbers.into_iter().flatten().collect())
 }
@@ -324,6 +334,7 @@ pub fn get_flight_numbers_for_user(conn: &mut PgConnection, user: &User) -> Quer
 pub fn get_flight_with_id(conn: &mut PgConnection, id: i32) -> Option<Flight> {
     flights::table
         .find(id)
+        .select(Flight::as_select())
         .first(conn)
         .optional()
         .expect("Error loading flight by id")
@@ -550,11 +561,11 @@ pub struct FlightCount {
 /// Get flight count per year for the specified user.
 pub fn get_flight_count_per_year_for_user(conn: &mut PgConnection, user: &User) -> Vec<FlightCount> {
     sql_query(
-        "SELECT date_part('year', launch_time)::smallint as year,
+        "SELECT date_part('year', launch_date)::smallint as year,
                 count(*) as count
            FROM flights
           WHERE user_id = $1
-            AND launch_time IS NOT NULL
+            AND launch_date IS NOT NULL
           GROUP BY year
           ORDER BY year DESC",
     )
@@ -566,11 +577,11 @@ pub fn get_flight_count_per_year_for_user(conn: &mut PgConnection, user: &User) 
 /// Get hike&fly count per year for the specified user.
 pub fn get_hikeandfly_count_per_year_for_user(conn: &mut PgConnection, user: &User) -> Vec<FlightCount> {
     sql_query(
-        "SELECT date_part('year', launch_time)::smallint as year,
+        "SELECT date_part('year', launch_date)::smallint as year,
                 count(*) as count
            FROM flights
           WHERE user_id = $1
-            AND launch_time IS NOT NULL
+            AND launch_date IS NOT NULL
             AND hikeandfly = true
           GROUP BY year
           ORDER BY year DESC",
@@ -586,16 +597,21 @@ pub struct FlightTime {
     pub year: i16,
     #[diesel(sql_type = BigInt)]
     pub seconds: i64,
+    /// Whether some flights lack a launch or landing time (and thus don't
+    /// contribute to the flight time).
+    #[diesel(sql_type = Bool)]
+    pub seconds_incomplete: bool,
 }
 
 /// Get flight hours per year for the specified user.
 pub fn get_flight_time_per_year_for_user(conn: &mut PgConnection, user: &User) -> Vec<FlightTime> {
     sql_query(
-        "SELECT date_part('year', launch_time)::smallint as year,
-                extract(epoch from sum(landing_time - launch_time))::bigint as seconds
+        "SELECT date_part('year', launch_date)::smallint as year,
+                coalesce(extract(epoch from sum(landing_time - launch_time))::bigint, 0) as seconds,
+                count(*) - count(landing_time - launch_time) > 0 as seconds_incomplete
            FROM flights
           WHERE user_id = $1
-            AND launch_time IS NOT NULL
+            AND launch_date IS NOT NULL
           GROUP BY year
           ORDER BY year DESC",
     )
@@ -604,12 +620,12 @@ pub fn get_flight_time_per_year_for_user(conn: &mut PgConnection, user: &User) -
     .expect("Error loading flight time stats")
 }
 
-pub fn get_flight_count_without_launch_time(conn: &mut PgConnection, user: &User) -> i64 {
+pub fn get_flight_count_without_date(conn: &mut PgConnection, user: &User) -> i64 {
     Flight::belonging_to(user)
-        .filter(flights::launch_time.is_null())
+        .filter(flights::launch_date.is_null())
         .select(count(flights::id))
         .first::<i64>(conn)
-        .expect("Error loading flight count without launch time")
+        .expect("Error loading flight count without date")
 }
 
 #[derive(Debug, QueryableByName, Serialize)]
@@ -629,14 +645,14 @@ pub struct FlightDistance {
 /// Get flight distance per year for the specified user.
 pub fn get_flight_distance_per_year_for_user(conn: &mut PgConnection, user: &User) -> Vec<FlightDistance> {
     sql_query(
-        "SELECT date_part('year', launch_time)::smallint as year,
+        "SELECT date_part('year', launch_date)::smallint as year,
                 sum(track_distance)::int as track,
                 count(*) - count(track_distance) > 0 as track_incomplete,
                 sum(xcontest_distance)::int as scored,
                 count(*) - count(xcontest_distance) > 0 as scored_incomplete
            FROM flights
           WHERE user_id = $1
-            AND launch_time IS NOT NULL
+            AND launch_date IS NOT NULL
           GROUP BY year
           ORDER BY year DESC",
     )
@@ -648,6 +664,8 @@ pub fn get_flight_distance_per_year_for_user(conn: &mut PgConnection, user: &Use
 #[cfg(test)]
 mod tests {
     use rstest::rstest;
+
+    use chrono::NaiveDate;
 
     use crate::{models::NewGlider, test_utils};
 
@@ -955,7 +973,8 @@ mod tests {
                     ..Default::default()
                 },
             ])
-            .get_results::<Flight>(&mut *ctx.force_get_conn())
+            .returning(Flight::as_returning())
+            .get_results(&mut *ctx.force_get_conn())
             .expect("Could not create flights");
 
         // Still no flights with IGC
@@ -977,5 +996,157 @@ mod tests {
         // One IGC file for user 2
         let result = get_flight_ids_with_igc_for_user(&mut ctx.force_get_conn(), &ctx.testuser2.user);
         assert_eq!(result, vec![flights[3].id]);
+    }
+
+    #[test]
+    fn flight_date_time_constraints() {
+        let ctx = test_utils::DbTestContext::new();
+        let date = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let utc = |y, m, d, h, min| test_utils::utc_datetime(y, m, d, h, min, 0);
+        let insert = |launch_date, launch_time, landing_time| {
+            create_flights(
+                &mut ctx.force_get_conn(),
+                &[NewFlight {
+                    user_id: ctx.testuser1.user.id,
+                    launch_date,
+                    launch_time,
+                    landing_time,
+                    ..Default::default()
+                }],
+            )
+        };
+
+        // Valid combinations
+        assert!(insert(None, None, None).is_ok());
+        assert!(insert(Some(date(2024, 5, 1)), None, None).is_ok());
+        assert!(insert(Some(date(2024, 5, 1)), Some(utc(2024, 5, 1, 10, 0)), None).is_ok());
+        assert!(insert(Some(date(2024, 5, 1)), None, Some(utc(2024, 5, 1, 0, 30))).is_ok());
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 1, 11, 0))
+        )
+        .is_ok());
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 23, 30)),
+            Some(utc(2024, 5, 2, 0, 15))
+        )
+        .is_ok());
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 1, 10, 0))
+        )
+        .is_ok());
+
+        // Time without date
+        assert!(insert(None, Some(utc(2024, 5, 1, 10, 0)), None).is_err());
+        assert!(insert(None, None, Some(utc(2024, 5, 1, 10, 0))).is_err());
+
+        // Launch time not on launch date
+        assert!(insert(Some(date(2024, 5, 2)), Some(utc(2024, 5, 1, 10, 0)), None).is_err());
+
+        // Landing time without launch time must be on launch date
+        assert!(insert(Some(date(2024, 5, 1)), None, Some(utc(2024, 5, 2, 0, 30))).is_err());
+
+        // Landing before launch
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 1, 9, 0))
+        )
+        .is_err());
+
+        // Landing 24h or more after launch
+        assert!(insert(
+            Some(date(2024, 5, 1)),
+            Some(utc(2024, 5, 1, 10, 0)),
+            Some(utc(2024, 5, 2, 10, 0))
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn stats_include_date_only_flights() {
+        let ctx = test_utils::DbTestContext::new();
+        let user = &ctx.testuser1.user;
+        let date = |y, m, d| NaiveDate::from_ymd_opt(y, m, d);
+        let utc = |y, m, d, h| Some(test_utils::utc_datetime(y, m, d, h, 0, 0));
+        create_flights(
+            &mut ctx.force_get_conn(),
+            &[
+                // Complete flight in 2023
+                NewFlight {
+                    user_id: user.id,
+                    launch_date: date(2023, 6, 1),
+                    launch_time: utc(2023, 6, 1, 10),
+                    landing_time: utc(2023, 6, 1, 11),
+                    ..Default::default()
+                },
+                // Date only in 2023
+                NewFlight {
+                    user_id: user.id,
+                    launch_date: date(2023, 7, 1),
+                    ..Default::default()
+                },
+                // Date and launch time only in 2024
+                NewFlight {
+                    user_id: user.id,
+                    launch_date: date(2024, 1, 5),
+                    launch_time: utc(2024, 1, 5, 10),
+                    ..Default::default()
+                },
+                // No date
+                NewFlight {
+                    user_id: user.id,
+                    ..Default::default()
+                },
+                // Complete flight in 2022
+                NewFlight {
+                    user_id: user.id,
+                    launch_date: date(2022, 8, 1),
+                    launch_time: utc(2022, 8, 1, 10),
+                    landing_time: utc(2022, 8, 1, 12),
+                    ..Default::default()
+                },
+            ],
+        )
+        .unwrap();
+
+        let counts: Vec<(i16, i64)> = get_flight_count_per_year_for_user(&mut ctx.force_get_conn(), user)
+            .into_iter()
+            .map(|c| (c.year, c.count))
+            .collect();
+        assert_eq!(counts, vec![(2024, 1), (2023, 2), (2022, 1)]);
+
+        // Flight time only includes flights with both times, so it is incomplete
+        // in years with flights that lack a launch or landing time.
+        let times: Vec<(i16, i64, bool)> = get_flight_time_per_year_for_user(&mut ctx.force_get_conn(), user)
+            .into_iter()
+            .map(|t| (t.year, t.seconds, t.seconds_incomplete))
+            .collect();
+        assert_eq!(
+            times,
+            vec![(2024, 0, true), (2023, 3600, true), (2022, 7200, false)]
+        );
+
+        assert_eq!(get_flight_count_without_date(&mut ctx.force_get_conn(), user), 1);
+
+        // Unnumbered flights are sorted by date descending, flights without date first
+        let dates: Vec<Option<NaiveDate>> = get_flights_for_user(&mut ctx.force_get_conn(), user)
+            .into_iter()
+            .map(|f| f.launch_date)
+            .collect();
+        assert_eq!(
+            dates,
+            vec![
+                None,
+                date(2024, 1, 5),
+                date(2023, 7, 1),
+                date(2023, 6, 1),
+                date(2022, 8, 1)
+            ]
+        );
     }
 }

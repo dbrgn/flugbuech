@@ -188,7 +188,10 @@
             <tr>
               <td><code>date</code></td>
               <td>ISO&nbsp;String</td>
-              <td>The date as ISO string</td>
+              <td>
+                The flight date (UTC!) as ISO string<br />
+                <small>Required if a launch or landing time is set.</small>
+              </td>
               <td class="example"><code>2024-03-17</code></td>
             </tr>
             <tr>
@@ -217,7 +220,10 @@
             <tr>
               <td><code>launch_time_utc</code></td>
               <td>ISO&nbsp;String</td>
-              <td>The launch time (UTC!) as ISO time string (including seconds)</td>
+              <td>
+                The launch time (UTC!) as ISO time string (including seconds)<br />
+                <small>Optional, requires a date.</small>
+              </td>
               <td class="example"><code>13:37:00</code></td>
             </tr>
             <tr>
@@ -234,7 +240,13 @@
             <tr>
               <td><code>landing_time_utc</code></td>
               <td>ISO&nbsp;String</td>
-              <td>The landing time (UTC!) as ISO time string (including seconds)</td>
+              <td>
+                The landing time (UTC!) as ISO time string (including seconds)<br />
+                <small>
+                  Optional, requires a date. If it is earlier than the launch time, the landing is
+                  assumed to be on the next day.
+                </small>
+              </td>
               <td class="example"><code>15:42:23</code></td>
             </tr>
             <tr>
@@ -463,6 +475,8 @@
                   <i class="fa-solid fa-danger"></i>
                 {:else if launchTimeMessages.warnings.length > 0}
                   <i class="fa-solid fa-warning"></i>
+                {:else if flight.launchDate !== undefined}
+                  {flight.launchDate}
                 {:else}
                   -
                 {/if}

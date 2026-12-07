@@ -72,7 +72,7 @@ fn flights_to_csv(
     for flight in flights {
         let record = CsvRecord {
             number: flight.number,
-            date: flight.launch_time.map(|dt| dt.format("%Y-%m-%d").to_string()),
+            date: flight.launch_date.map(|date| date.format("%Y-%m-%d").to_string()),
             glider: flight.glider_id.and_then(|id| lookup(gliders, id)),
             launch_site: flight.launch_at.and_then(|id| lookup(locations, id)),
             launch_time_utc: flight.launch_time.map(|dt| dt.format("%H:%M:%S").to_string()),
@@ -96,6 +96,7 @@ fn flights_to_csv(
 
 #[cfg(test)]
 mod tests {
+    use chrono::NaiveDate;
     use rocket::{http::Status, local::blocking::Client};
 
     use crate::{
@@ -245,6 +246,7 @@ mod tests {
                 glider_id: Some(glider1.id),
                 launch_at: Some(züri1.id),
                 landing_at: Some(rappi1.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -265,6 +267,7 @@ mod tests {
                 glider_id: Some(glider1.id),
                 launch_at: Some(rappi1.id),
                 landing_at: Some(züri1.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),
@@ -332,6 +335,7 @@ mod tests {
                 glider_id: Some(glider2.id),
                 launch_at: Some(rappi2.id),
                 landing_at: Some(züri2.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),
@@ -348,6 +352,7 @@ mod tests {
                 glider_id: Some(glider2.id),
                 launch_at: Some(züri2.id),
                 landing_at: Some(rappi2.id),
+                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -358,6 +363,73 @@ mod tests {
                 video_url: Some("https://youtube.com/myvid".into()),
                 hikeandfly: false,
             }
+        );
+    }
+
+    /// Export the flights of test user 1 as CSV text.
+    fn export_user1(ctx: &DbTestContext) -> String {
+        let client = make_client();
+        let response = client
+            .get("/flights/export_csv")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(response.status(), Status::Ok);
+        response.into_string().unwrap()
+    }
+
+    #[test]
+    fn export_csv_date_only() {
+        let ctx = DbTestContext::new();
+        data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                number: Some(1),
+                launch_date: NaiveDate::from_ymd_opt(2020, 1, 2),
+                ..Default::default()
+            },
+            None,
+        );
+
+        let csv = export_user1(&ctx);
+        let row: Vec<&str> = csv.lines().nth(1).unwrap().split(',').collect();
+        let column = |name: &str| row[VALID_HEADERS.iter().position(|h| *h == name).unwrap()];
+        assert_eq!(column("date"), "2020-01-02");
+        assert_eq!(column("launch_time_utc"), "");
+        assert_eq!(column("landing_time_utc"), "");
+    }
+
+    /// A flight crossing midnight (UTC) is exported with times only, and must
+    /// be restored with the landing on the next day.
+    #[test]
+    fn export_csv_midnight_round_trip() {
+        let ctx = DbTestContext::new();
+        data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                number: Some(1),
+                launch_date: NaiveDate::from_ymd_opt(2020, 1, 2),
+                launch_time: Some(utc_datetime(2020, 1, 2, 23, 30, 0)),
+                landing_time: Some(utc_datetime(2020, 1, 3, 0, 15, 0)),
+                ..Default::default()
+            },
+            None,
+        );
+
+        let csv = export_user1(&ctx);
+        let result = analyze_csv(csv.into_bytes(), &ctx.testuser2.user, &mut ctx.force_get_conn());
+        assert_eq!(result.warnings, empty_vec());
+        assert_eq!(result.errors, empty_vec());
+        assert_eq!(result.flights[0].launch_date, NaiveDate::from_ymd_opt(2020, 1, 2));
+        assert_eq!(
+            result.flights[0].launch_time,
+            Some(utc_datetime(2020, 1, 2, 23, 30, 0))
+        );
+        assert_eq!(
+            result.flights[0].landing_time,
+            Some(utc_datetime(2020, 1, 3, 0, 15, 0))
         );
     }
 }

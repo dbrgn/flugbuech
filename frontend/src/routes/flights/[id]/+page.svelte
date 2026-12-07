@@ -3,7 +3,7 @@
   import Flashes from '#lib/components/Flashes.svelte';
   import XContestSummary from '#lib/components/XContestSummary.svelte';
   import {flightName} from '#lib/flights.ts';
-  import {formatDate, formatDistance, formatDuration, formatTime} from '#lib/formatters.ts';
+  import {formatDistance, formatDuration, formatTime} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
@@ -77,7 +77,7 @@
             <i class="fa-solid fa-calendar-alt"></i>
           </span>&nbsp;&nbsp;{$i18n.t('flight.title--date')}
         </th>
-        <td>{flight.launchTime ? formatDate(flight.launchTime) : '-'}</td>
+        <td>{flight.launchDate ?? '-'}</td>
       </tr>
       <tr>
         <th>

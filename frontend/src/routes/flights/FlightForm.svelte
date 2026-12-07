@@ -49,7 +49,7 @@
     (location) => location.id == flight?.landingAt?.id,
   );
   let hikeandfly: boolean = flight?.hikeandfly ?? false;
-  let launchDate: string = flight?.launchTime?.toISOString().slice(0, 10) ?? '';
+  let launchDate: string = flight?.launchDate ?? '';
   let launchTime: string = flight?.launchTime?.toISOString().slice(11, 19) ?? '';
   let landingTime: string = flight?.landingTime?.toISOString().slice(11, 19) ?? '';
   let trackDistance: string = flight?.trackDistance?.toFixed(2) ?? '';
@@ -100,18 +100,12 @@
   }
   $: reactive(validateGlider, [glider]);
   function validateDatesAndTimes(): void {
-    // TODO(#74): Allow dates without time
+    // A date is required as soon as a launch or landing time is set
     fieldErrors = {
       ...fieldErrors,
       launchDate:
-        launchTime !== '' && launchDate === '' ? $i18n.t('flight.error--date-empty') : undefined,
-      launchTime:
-        launchDate !== '' && launchTime === ''
-          ? $i18n.t('flight.error--launch-time-empty')
-          : undefined,
-      landingTime:
-        launchDate !== '' && landingTime === ''
-          ? $i18n.t('flight.error--landing-time-empty')
+        launchDate === '' && (launchTime !== '' || landingTime !== '')
+          ? $i18n.t('flight.error--date-empty')
           : undefined,
     };
   }

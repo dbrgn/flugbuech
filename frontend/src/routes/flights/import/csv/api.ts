@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError} from '#lib/errors.ts';
 import {ensureXContestTracktype} from '#lib/xcontest.ts';
+import {SCHEMA_DATE_STRING} from '#lib/zod-helpers.ts';
 
 /**
  * List of all possible CSV validation message fields.
@@ -24,6 +25,7 @@ const SCHEMA_API_CSV_FLIGHT_PREVIEW = z.object({
     gliderId: z.number().optional(),
     launchAt: z.number().optional(),
     landingAt: z.number().optional(),
+    launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: z
         .string()
         .transform((datetime) => new Date(datetime))

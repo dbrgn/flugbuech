@@ -52,30 +52,37 @@
                 <td>{stats.flightCount}</td>
                 <td>{stats.hikeandflyCount}</td>
                 <td>
-                  {#if stats.flightSeconds}{formatDuration(stats.flightSeconds)} h{:else}?{/if}
+                  {#if stats.flightSeconds}{formatDuration(stats.flightSeconds)} h{:else}?{/if}{#if stats.flightSecondsIncomplete}&nbsp;<sup>
+                      {#if data.flightsWithoutDate > 0}2{:else}1{/if}
+                    </sup>{/if}
                 </td>
                 <td>
                   {stats.distance.track} km{#if stats.distanceTrackIncomplete}&nbsp;<sup>
-                      {#if data.flightsWithoutLaunchTime > 0}2{:else}1{/if}
+                      {#if data.flightsWithoutDate > 0}2{:else}1{/if}
                     </sup>{/if}
                 </td>
                 <td>
                   {stats.distance.scored} km{#if stats.distanceScoredIncomplete}&nbsp;<sup>
-                      {#if data.flightsWithoutLaunchTime > 0}2{:else}1{/if}
+                      {#if data.flightsWithoutDate > 0}2{:else}1{/if}
                     </sup>{/if}
                 </td>
               </tr>
             {/each}
             <tr class="has-text-weight-medium">
               <td>
-                {$i18n.t(
-                  'stats.column--total',
-                  'Total',
-                )}{#if data.flightsWithoutLaunchTime > 0}<sup>1</sup>{/if}
+                {$i18n.t('stats.column--total', 'Total')}{#if data.flightsWithoutDate > 0}<sup>
+                    1
+                  </sup>{/if}
               </td>
               <td>{data.flightCountTotal}</td>
               <td>{data.hikeandflyCountTotal}</td>
-              <td>{formatDuration(data.flightTimeTotal)}</td>
+              <td>
+                {formatDuration(
+                  data.flightTimeTotal,
+                )}{#if data.flightTimeTotalIncomplete}&nbsp;<sup>
+                    {#if data.flightsWithoutDate > 0}2{:else}1{/if}
+                  </sup>{/if}
+              </td>
               <td>{data.flightDistanceTotal.track} km</td>
               <td>{data.flightDistanceTotal.scored} km</td>
             </tr>
@@ -83,12 +90,12 @@
         </table>
       </div>
 
-      {#if data.flightsWithoutLaunchTime > 0}
+      {#if data.flightsWithoutDate > 0}
         <p>
           <small>
             <sup>1</sup>
-            {$i18n.t('stats.prose--warning-flights-without-time', {
-              count: data.flightsWithoutLaunchTime,
+            {$i18n.t('stats.prose--warning-flights-without-date', {
+              count: data.flightsWithoutDate,
             })}
           </small>
         </p>
@@ -96,7 +103,7 @@
 
       <p>
         <small>
-          <sup>{data.flightsWithoutLaunchTime > 0 ? 2 : 1}</sup>
+          <sup>{data.flightsWithoutDate > 0 ? 2 : 1}</sup>
           {$i18n.t('stats.prose--warning-data-incomplete')}
         </small>
       </p>
