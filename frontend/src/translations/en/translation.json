@@ -208,6 +208,8 @@
     "issue-tracker": "Issue Tracker",
     "privacy-policy": "Privacy Policy",
     "sourcecode": "Source Code",
+    "update-available": "A new version of Flugbuech is available.",
+    "update-reload": "Reload",
     "welcome": "Welcome, {name}!"
   },
   "location": {
