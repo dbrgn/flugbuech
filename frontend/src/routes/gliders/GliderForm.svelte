@@ -7,6 +7,7 @@
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
+  import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -24,6 +25,17 @@
   let source: string = glider?.source ?? '';
   let cost: number | null = glider?.cost ?? null;
   let comment: string = glider?.comment ?? '';
+
+  // Warn before leaving with unsaved changes
+  const unsavedChanges = guardUnsavedChanges(() => [
+    manufacturer,
+    model,
+    since,
+    until,
+    source,
+    cost,
+    comment,
+  ]);
 
   // Validation
   const fields = ['manufacturer', 'model', 'since', 'until', 'source', 'cost', 'comment'] as const;
@@ -81,6 +93,7 @@
 
   // Error handling
   let submitEnabled = true;
+  let submitting = false; // While submitting, the form is not editable, so that no edits are lost by the redirect
   let submitError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
 
   async function submitForm(): Promise<void> {
@@ -88,43 +101,50 @@
     validateAll();
     const allFieldsValid = Object.values(fieldErrors).every((error) => error === undefined);
     if (allFieldsValid) {
+      // Submit glider to API
       console.log(glider === undefined ? 'Sending new glider to API' : 'Updating glider via API');
       const url = glider === undefined ? '/api/v1/gliders/' : `/api/v1/gliders/${glider.id}`;
-      const response = await apiPost(url, {
-        manufacturer,
-        model,
-        since,
-        until,
-        source,
-        cost,
-        comment,
-      });
-      switch (response.status) {
-        case 201:
-        case 204:
-          // Success
-          addFlash({
-            message:
-              glider === undefined
-                ? $i18n.t('glider.prose--add-success', {manufacturer, model})
-                : $i18n.t('glider.prose--update-success', {manufacturer, model}),
-            severity: 'success',
-            icon: 'fa-circle-check',
-          });
-          goto(resolve('gliders/'));
-          break;
-        case 401:
-          submitError = {type: 'authentication'};
-          break;
-        default: {
-          submitError = {
-            type: 'api-error',
-            message: await extractResponseError(response),
-          };
-          break;
+      submitting = true;
+      try {
+        const response = await apiPost(url, {
+          manufacturer,
+          model,
+          since,
+          until,
+          source,
+          cost,
+          comment,
+        });
+        switch (response.status) {
+          case 201:
+          case 204:
+            // Success
+            addFlash({
+              message:
+                glider === undefined
+                  ? $i18n.t('glider.prose--add-success', {manufacturer, model})
+                  : $i18n.t('glider.prose--update-success', {manufacturer, model}),
+              severity: 'success',
+              icon: 'fa-circle-check',
+            });
+            unsavedChanges.markSaved();
+            await goto(resolve('gliders/'));
+            break;
+          case 401:
+            submitError = {type: 'authentication'};
+            break;
+          default: {
+            submitError = {
+              type: 'api-error',
+              message: await extractResponseError(response),
+            };
+            break;
+          }
         }
+      } finally {
+        submitting = false;
+        submitEnabled = true;
       }
-      submitEnabled = true;
     } else {
       console.warn('Some fields are not valid, not submitting form');
       setTimeout(() => (submitEnabled = true), 200);
@@ -170,6 +190,7 @@
 <div class="spaced-headers">
   <form
     method="post"
+    inert={submitting}
     on:submit={(event) => {
       event.preventDefault();
       void submitForm();
@@ -344,7 +365,12 @@
     {/if}
 
     <div class="content control submitcontrols">
-      <button class="button is-primary" disabled={!submitEnabled} type="submit">
+      <button
+        class="button is-primary"
+        class:is-loading={submitting}
+        disabled={!submitEnabled}
+        type="submit"
+      >
         {$i18n.t('common.action--submit')}
       </button>
     </div>
