@@ -40,6 +40,7 @@
     "error--login-session-expired": "Your login session has expired. Please log in again.",
     "flight": "Flight",
     "hint--required-fields": "Required fields",
+    "prose--unsaved-changes": "You have unsaved changes. Do you really want to leave this page?",
     "unit--m-asl": "m ASL",
     "xcontest--fai-triangle": "FAI Triangle",
     "xcontest--flat-triangle": "Flat Triangle",

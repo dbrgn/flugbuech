@@ -40,6 +40,7 @@
     "error--login-session-expired": "Deine Sitzung ist abgelaufen. Bitte melde dich neu an.",
     "flight": "Flug",
     "hint--required-fields": "Benötigte Felder",
+    "prose--unsaved-changes": "Du hast ungespeicherte Änderungen. Willst du diese Seite wirklich verlassen?",
     "unit--m-asl": "m",
     "xcontest--fai-triangle": "FAI-Dreieck",
     "xcontest--flat-triangle": "Flaches Dreieck",

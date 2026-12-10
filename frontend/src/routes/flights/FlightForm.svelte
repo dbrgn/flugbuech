@@ -7,6 +7,7 @@
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
+  import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
   import type {XContestTracktype} from '#lib/xcontest.ts';
 
   import {goto} from '$app/navigation';
@@ -58,6 +59,26 @@
   let xcontestUrl: string = flight?.xcontestUrl ?? '';
   let comment: string = flight?.comment ?? '';
   let videoUrl: string = flight?.videoUrl ?? '';
+
+  // Warn before leaving with unsaved changes
+  const unsavedChanges = guardUnsavedChanges(() => [
+    // File objects can't be serialized, so the selected file is identified by its metadata
+    files?.[0] ? [files[0].name, files[0].size, files[0].lastModified] : null,
+    number,
+    glider,
+    launchAt?.id,
+    landingAt?.id,
+    hikeandfly,
+    launchDate,
+    launchTime,
+    landingTime,
+    trackDistance,
+    xcontestTracktype,
+    xcontestDistance,
+    xcontestUrl,
+    comment,
+    videoUrl,
+  ]);
 
   // Validation
   const fields = [
@@ -173,6 +194,7 @@
 
   // Error handling
   let submitEnabled = true;
+  let submitting = false; // While submitting, the form is not editable, so that no edits are lost by the redirect
   let submitError: SubmitErrorData | undefined;
 
   // Form submission
@@ -188,6 +210,7 @@
       return;
     }
 
+    // Submit flight to API
     console.log(flight === undefined ? 'Sending new flight to API' : 'Updating flight via API');
     const flightData: NewApiFlight = {
       number: number ?? undefined,
@@ -206,11 +229,24 @@
       videoUrl: videoUrl === '' ? undefined : videoUrl,
       igcData: igcBase64,
     };
+    submitting = true;
     try {
-      if (flight === undefined) {
-        await addApiFlight(flightData);
-      } else {
-        await editApiFlight(flight.id, flightData);
+      try {
+        if (flight === undefined) {
+          await addApiFlight(flightData);
+        } else {
+          await editApiFlight(flight.id, flightData);
+        }
+      } catch (error) {
+        if (error instanceof SubmitError) {
+          submitError = error.data;
+        } else {
+          submitError = {
+            type: 'api-error',
+            message: `${$i18n.t('common.error--api-error')}: ${error}`,
+          };
+        }
+        return;
       }
       addFlash({
         message:
@@ -220,18 +256,12 @@
         severity: 'success',
         icon: 'fa-circle-check',
       });
-      goto(resolve('flights/'));
-    } catch (error) {
-      if (error instanceof SubmitError) {
-        submitError = error.data;
-      } else {
-        submitError = {
-          type: 'api-error',
-          message: `${$i18n.t('common.error--api-error')}: ${error}`,
-        };
-      }
+      unsavedChanges.markSaved();
+      await goto(resolve('flights/'));
+    } finally {
+      submitting = false;
+      submitEnabled = true;
     }
-    submitEnabled = true;
   }
 
   // TODO: Unit test
@@ -335,6 +365,10 @@
       e.stopPropagation();
       e.preventDefault();
       onDragLeave(e);
+      if (submitting) {
+        // Ignore dropped files while submitting, the form must not change during submission
+        return;
+      }
       if (e.dataTransfer && e.dataTransfer.files) {
         files = e.dataTransfer.files;
       }
@@ -396,6 +430,7 @@
 <div class="spaced-headers">
   <form
     method="post"
+    inert={submitting}
     on:submit={(event) => {
       event.preventDefault();
       void submitForm();
@@ -750,7 +785,12 @@
     </div>
 
     <div class="content control submitcontrols">
-      <button class="button is-primary" disabled={!submitEnabled} type="submit">
+      <button
+        class="button is-primary"
+        class:is-loading={submitting}
+        disabled={!submitEnabled}
+        type="submit"
+      >
         {$i18n.t('common.action--submit')}
       </button>
     </div>

@@ -15,10 +15,23 @@
   // If a new deployment was detected, turn the next navigation into a full page load, so that
   // the user gets the new frontend code. Programmatic navigations (`goto`) are excluded, because
   // they usually follow a form submission and a reload would discard the pending flash messages.
-  beforeNavigate(({willUnload, to, type}) => {
-    if (updated.current && !willUnload && to?.url && type !== 'goto') {
-      location.href = to.url.href;
+  //
+  // The full page load is deferred until all `beforeNavigate` callbacks have run, and skipped if
+  // one of them cancelled the navigation (e.g. the unsaved changes guard of a form).
+  beforeNavigate(({willUnload, to, type, complete}) => {
+    if (!updated.current || willUnload || !to?.url || type === 'goto') {
+      return;
     }
+    const href = to.url.href;
+    let cancelled = false;
+    complete.catch(() => {
+      cancelled = true;
+    });
+    setTimeout(() => {
+      if (!cancelled) {
+        location.href = href;
+      }
+    });
   });
 
   function toggleMenu(): void {

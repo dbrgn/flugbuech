@@ -8,6 +8,7 @@
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
+  import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
 
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -19,10 +20,21 @@
 
   // Form values
   let name: string = location?.name ?? '';
-  let countryCode: string = location?.countryCode ?? '';
+  // Note: Normalize the country code before the unsaved changes guard captures the initial state,
+  // otherwise the reactive normalization below would count as a change.
+  let countryCode: string = location?.countryCode.toLocaleUpperCase() ?? '';
   let elevation: number | null = location?.elevation ?? null;
   let latitude: number | null = location?.coordinates?.lat ?? null;
   let longitude: number | null = location?.coordinates?.lon ?? null;
+
+  // Warn before leaving with unsaved changes
+  const unsavedChanges = guardUnsavedChanges(() => [
+    name,
+    countryCode,
+    elevation,
+    latitude,
+    longitude,
+  ]);
 
   // Input transformations
   $: if (countryCode.length > 0) {
@@ -101,6 +113,7 @@
 
   // Error handling
   let submitEnabled = true;
+  let submitting = false; // While submitting, the form is not editable, so that no edits are lost by the redirect
   let submitError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
 
   async function submitForm(): Promise<void> {
@@ -108,45 +121,52 @@
     validateAll();
     const allFieldsValid = Object.values(fieldErrors).every((error) => error === undefined);
     if (allFieldsValid) {
+      // Submit location to API
       console.log(
         location === undefined ? 'Sending new location to API' : 'Updating location via API',
       );
       const url =
         location === undefined ? '/api/v1/locations/' : `/api/v1/locations/${location.id}`;
-      const response = await apiPost(url, {
-        name,
-        countryCode,
-        elevation,
-        ...(latitude !== null && longitude !== null
-          ? {coordinates: {lat: latitude, lon: longitude}}
-          : {}),
-      });
-      switch (response.status) {
-        case 201:
-        case 204:
-          // Success
-          addFlash({
-            message:
-              location === undefined
-                ? $i18n.t('location.prose--add-success', {name})
-                : $i18n.t('location.prose--update-success', {name}),
-            severity: 'success',
-            icon: 'fa-circle-check',
-          });
-          goto(resolve('locations/'));
-          break;
-        case 401:
-          submitError = {type: 'authentication'};
-          break;
-        default: {
-          submitError = {
-            type: 'api-error',
-            message: await extractResponseError(response),
-          };
-          break;
+      submitting = true;
+      try {
+        const response = await apiPost(url, {
+          name,
+          countryCode,
+          elevation,
+          ...(latitude !== null && longitude !== null
+            ? {coordinates: {lat: latitude, lon: longitude}}
+            : {}),
+        });
+        switch (response.status) {
+          case 201:
+          case 204:
+            // Success
+            addFlash({
+              message:
+                location === undefined
+                  ? $i18n.t('location.prose--add-success', {name})
+                  : $i18n.t('location.prose--update-success', {name}),
+              severity: 'success',
+              icon: 'fa-circle-check',
+            });
+            unsavedChanges.markSaved();
+            await goto(resolve('locations/'));
+            break;
+          case 401:
+            submitError = {type: 'authentication'};
+            break;
+          default: {
+            submitError = {
+              type: 'api-error',
+              message: await extractResponseError(response),
+            };
+            break;
+          }
         }
+      } finally {
+        submitting = false;
+        submitEnabled = true;
       }
-      submitEnabled = true;
     } else {
       console.warn('Some fields are not valid, not submitting form');
       setTimeout(() => (submitEnabled = true), 200);
@@ -194,6 +214,7 @@
 <div class="spaced-headers">
   <form
     method="post"
+    inert={submitting}
     on:submit={(event) => {
       event.preventDefault();
       void submitForm();
@@ -352,7 +373,12 @@
     </p>
 
     <div class="content control submitcontrols">
-      <button class="button is-primary" disabled={!submitEnabled} type="submit">
+      <button
+        class="button is-primary"
+        class:is-loading={submitting}
+        disabled={!submitEnabled}
+        type="submit"
+      >
         {$i18n.t('common.action--submit')}
       </button>
     </div>
