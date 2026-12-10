@@ -13,8 +13,13 @@ export const MAPBOX_STYLE_LIGHT = 'light-v10';
 const MAPBOX_URL_PREFIX = 'mapbox://';
 const MAPBOX_API_BASE_URL = 'https://api.mapbox.com';
 
+// Standard resolution raster tile URL of the Mapbox v4 API, with the image extension (e.g. `.png`
+// or `.jpg70`) as second group. Vector tiles (`.vector.pbf`) and `@2x` tiles don't match.
+const MAPBOX_RASTER_TILE_URL_RE =
+    /^(https:\/\/(?:[a-z]\.tiles|api)\.mapbox\.com\/v4\/[^?]+?)(?<!@2x)(\.(?:png|jpg)\d*)(?=\?|$)/u;
+
 /**
- * Rewrite a `mapbox://` URL (as used in Mapbox styles) to a Mapbox API URL.
+ * Rewrite a Mapbox URL (as used in Mapbox styles) to the Mapbox API URL to request.
  *
  * MapLibre does not resolve `mapbox://` URLs by itself, so this needs to be applied to all
  * requests through the map's `transformRequest` option. Other URLs are returned unchanged.
@@ -25,10 +30,12 @@ const MAPBOX_API_BASE_URL = 'https://api.mapbox.com';
  * - Sprites: `mapbox://sprites/{user}/{style}[@2x].{json|png}`
  * - Glyphs: `mapbox://fonts/{user}/{fontstack}/{range}.pbf`
  * - TileJSON sources: `mapbox://{tileset}[,{tileset}...]`
+ * - Raster tiles (from the TileJSON): On high-DPI displays (pixel ratio >= 2), the high-resolution
+ *   `@2x` variant is requested, since the TileJSON tile URLs don't contain a `{ratio}` placeholder.
  */
-export function transformMapboxUrl(url: string, accessToken: string): string {
+export function transformMapboxUrl(url: string, accessToken: string, pixelRatio: number): string {
     if (!url.startsWith(MAPBOX_URL_PREFIX)) {
-        return url;
+        return pixelRatio >= 2 ? url.replace(MAPBOX_RASTER_TILE_URL_RE, '$1@2x$2') : url;
     }
     const path = url.slice(MAPBOX_URL_PREFIX.length);
 

@@ -284,7 +284,9 @@
       doubleClickZoom: !editable,
       center: center,
       zoom,
-      transformRequest: (url) => ({url: transformMapboxUrl(url, MAPBOX_ACCESS_TOKEN)}),
+      transformRequest: (url) => ({
+        url: transformMapboxUrl(url, MAPBOX_ACCESS_TOKEN, window.devicePixelRatio),
+      }),
     });
 
     // Add navigation controls
