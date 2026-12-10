@@ -4,6 +4,9 @@ on:
 
 name: Publish
 
+permissions:
+  contents: read
+
 jobs:
   test_backend:
     uses: ./.github/workflows/backend.yml
