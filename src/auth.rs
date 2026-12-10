@@ -155,7 +155,7 @@ pub async fn login(
         }
         None => {
             // Login failed
-            warn!("Login failed for user {}", &username);
+            warn!("Login failed for user {}", username);
             Err(RocketError::new(
                 Status::Forbidden,
                 "BadCredentials",
