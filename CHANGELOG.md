@@ -1,0 +1,144 @@
+# Changelog
+
+All notable changes to Flugbuech are documented in this file.
+
+The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). A single
+version covers both the backend and the frontend.
+
+Possible subsections per release: Added, Changed, Deprecated, Removed, Fixed,
+Security.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-10
+
+This is the first tagged release of Flugbuech. The versions before 1.0.0
+were assigned retroactively, based on the news section on the home page.
+They were never tagged or released.
+
+### Added
+
+- Dark mode: Choose between a light theme, a dark theme or your system
+  setting in the navigation bar
+- Detect new deployments and offer to reload the page
+- Warn before leaving a form with unsaved changes
+
+### Changed
+
+- Turn the language picker into a navbar dropdown
+- Upgrade PostGIS minor versions on startup, use the PostGIS 17-3.7 image
+- Cache the static build output with content hashes forever
+
+### Fixed
+
+- Fix IGC file handling in the flight form
+- Always revalidate HTML pages, so that browsers don't keep loading an
+  outdated version of the app
+
+## [0.11.0] - 2026-12-06
+
+### Added
+
+- Log flights with a date but without launch or landing times (also in the
+  CSV import and export)
+- Mark yearly flight time in the stats as incomplete if flights lack times
+
+### Changed
+
+- Upgrade to SvelteKit 3
+- Base flight stats and sorting on the launch date
+
+### Fixed
+
+- Accept whitespace around colons in CSV import
+- Fall back to the home page if the post-login redirect target is not a
+  route
+
+### Security
+
+- Reject protocol-relative URLs as post-login redirect targets
+
+## [0.10.0] - 2026-12-03
+
+### Added
+
+- Export flights as CSV from the flight list
+
+## [0.9.2] - 2025-11-14
+
+### Changed
+
+- Move domain from flugbuech.bargen.dev to flugbue.ch
+
+## [0.9.1] - 2025-08-23
+
+### Changed
+
+- Improve flight and location table layout, especially on mobile devices
+- Mention map providers in the privacy policy
+
+### Fixed
+
+- Fix success messages when adding or editing locations
+
+## [0.9.0] - 2024-05-25
+
+### Added
+
+- German translation
+
+## [0.8.0] - 2024-05-14
+
+### Added
+
+- Overview map of all visited locations in the location list
+
+## [0.7.0] - 2024-04-01
+
+### Added
+
+- CSV import for flights
+
+## [0.6.0] - 2024-03-19
+
+### Added
+
+- Opt-in newsletter, configurable in the user profile
+
+## [0.5.0] - 2024-03-13
+
+### Changed
+
+- Rewrite the complete UI from scratch as a SvelteKit app, backed by a
+  REST API
+
+## [0.4.0] - 2023-12-21
+
+### Added
+
+- Privacy policy
+
+## [0.3.0] - 2021-09-13
+
+### Added
+
+- User registration
+- Deleting locations
+- Swisstopo maps
+
+## [0.2.0] - 2020-07-11
+
+### Added
+
+- Stats
+- Editing gliders
+- Deleting flights
+- Password change
+
+## [0.1.0] - 2019-12-18
+
+### Added
+
+- Initial version with simple IGC import

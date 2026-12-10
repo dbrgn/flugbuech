@@ -1,6 +1,6 @@
 [package]
 name = "flugbuech-api"
-version = "0.2.0"
+version = "1.0.0"
 authors = ["Danilo Bargen <mail@dbrgn.ch>"]
 edition = "2018"
 default-run = "flugbuech-api"
