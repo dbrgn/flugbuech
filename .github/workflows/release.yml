@@ -1,0 +1,73 @@
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+name: Release
+
+permissions:
+  contents: read
+
+jobs:
+  check_version:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the version in all files
+        id: version
+        # Assign separately, so that a failing check fails the step (an `echo` around the command
+        # substitution would mask the exit status)
+        run: |
+          version=$(scripts/check-version.sh "$GITHUB_REF_NAME")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check that the changelog section is not empty
+        run: scripts/changelog-section.sh "${{ steps.version.outputs.version }}"
+  test_backend:
+    needs: [check_version]
+    uses: ./.github/workflows/backend.yml
+  test_frontend:
+    needs: [check_version]
+    uses: ./.github/workflows/frontend.yml
+  docker_image:
+    name: Build and push Docker image
+    needs: [check_version, test_backend, test_frontend]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Docker image
+        run: |
+          docker build \
+            --no-cache \
+            -t "dbrgn/flugbuech:$VERSION" \
+            -t "dbrgn/flugbuech:${VERSION%.*}" \
+            -t dbrgn/flugbuech:latest \
+            .
+      - name: Push Docker image
+        run: |
+          docker login -u "${{ secrets.DOCKER_USERNAME }}" -p "${{ secrets.DOCKER_PASSWORD }}" && \
+          docker push "dbrgn/flugbuech:$VERSION" && \
+          docker push "dbrgn/flugbuech:${VERSION%.*}" && \
+          docker push dbrgn/flugbuech:latest
+  github_release:
+    name: Create GitHub release
+    needs: [check_version, docker_image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create GitHub release
+        run: |
+          scripts/changelog-section.sh "$VERSION" > release-notes.md
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "Flugbuech v$VERSION" \
+            --notes-file release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -26,9 +26,13 @@ They were never tagged or released.
   builds that are not releases)
 - Detect new deployments and offer to reload the page
 - Warn before leaving a form with unsaved changes
+- Publish versioned Docker images (`dbrgn/flugbuech:<major>.<minor>.<patch>`
+  and `dbrgn/flugbuech:<major>.<minor>`)
 
 ### Changed
 
+- The Docker image tag `latest` now points to the latest release instead of
+  the `main` branch. Use `dbrgn/flugbuech:main` to follow the `main` branch.
 - Turn the language picker into a navbar dropdown
 - Upgrade PostGIS minor versions on startup, use the PostGIS 17-3.7 image
 - Cache the static build output with content hashes forever

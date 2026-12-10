@@ -23,11 +23,9 @@ jobs:
           docker build \
             --no-cache \
             --build-arg GIT_COMMIT="$GITHUB_SHA" \
-            -t dbrgn/flugbuech:latest \
             -t dbrgn/flugbuech:main \
             .
       - name: Push Docker image
         run: |
           docker login -u "${{ secrets.DOCKER_USERNAME }}" -p "${{ secrets.DOCKER_PASSWORD }}" && \
-          docker push dbrgn/flugbuech:main && \
-          docker push dbrgn/flugbuech:latest
+          docker push dbrgn/flugbuech:main
