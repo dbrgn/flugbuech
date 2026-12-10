@@ -291,6 +291,20 @@
     }
   }
 
+  /* Modal dialogs, dark theme only: Lift the dialog off the dimmed page with a lighter surface
+     and a thin border. Otherwise, it's barely distinguishable from the modal background. */
+  :global(:root[data-theme='dark']) {
+    --dialog-background: var(--bulma-background);
+    --dialog-border-color: var(--bulma-border);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) {
+      --dialog-background: var(--bulma-background);
+      --dialog-border-color: var(--bulma-border);
+    }
+  }
+
   :global(.button) {
     /* Button: Slightly less padding */
     --bulma-button-padding-vertical: 0.4em;
@@ -312,8 +326,12 @@
   :global(.modal .message-body) {
     /* Modal dialogs: Neutral body below the colored header, instead of a body tinted in the
        message color (which is a dark red in the dark theme) */
-    background-color: var(--bulma-scheme-main);
+    background-color: var(--dialog-background, var(--bulma-scheme-main));
     color: var(--bulma-text);
+  }
+
+  :global(.modal .message) {
+    box-shadow: 0 0 0 1px var(--dialog-border-color, transparent);
   }
 
   :global(.modal-background) {
