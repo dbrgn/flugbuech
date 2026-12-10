@@ -44,10 +44,35 @@ function applyThemePreference(preference: ThemePreference): void {
 }
 
 /**
+ * Load the stored theme preference, or `null` if local storage is unavailable (e.g. blocked by
+ * privacy settings).
+ */
+function loadStoredPreference(): string | null {
+    try {
+        return localStorage.getItem(LOCALSTORAGE_KEY_THEME);
+    } catch (error) {
+        console.warn('Could not load theme preference from local storage', error);
+        return null;
+    }
+}
+
+/**
+ * Store the theme preference. If local storage is unavailable, the preference only applies until
+ * the next page load.
+ */
+function storePreference(preference: ThemePreference): void {
+    try {
+        localStorage.setItem(LOCALSTORAGE_KEY_THEME, preference);
+    } catch (error) {
+        console.warn('Could not store theme preference in local storage', error);
+    }
+}
+
+/**
  * Load the theme preference from local storage and apply it.
  */
 export function initializeTheme(): void {
-    const preference = parseThemePreference(localStorage.getItem(LOCALSTORAGE_KEY_THEME));
+    const preference = parseThemePreference(loadStoredPreference());
     applyThemePreference(preference);
     themePreferenceStore.set(preference);
 }
@@ -58,5 +83,5 @@ export function initializeTheme(): void {
 export function changeThemePreference(preference: ThemePreference): void {
     applyThemePreference(preference);
     themePreferenceStore.set(preference);
-    localStorage.setItem(LOCALSTORAGE_KEY_THEME, preference);
+    storePreference(preference);
 }
