@@ -55,26 +55,30 @@
     class="navbar-link"
     aria-haspopup="true"
     aria-expanded={opened}
+    aria-label={$i18n.t('theme.title', 'Theme')}
     title={$i18n.t('theme.title', 'Theme')}
     on:click={() => (opened = !opened)}
   >
     <span class="icon"><i class="fa-solid {current.icon}"></i></span>
     <span class="is-hidden-desktop">{$i18n.t('theme.title', 'Theme')}</span>
   </button>
-  <div class="navbar-dropdown is-right">
-    {#each options as option (option.value)}
-      <button
-        type="button"
-        class="navbar-item"
-        class:is-selected={option.value === $themePreference}
-        aria-pressed={option.value === $themePreference}
-        on:click={() => select(option.value)}
-      >
-        <span class="icon"><i class="fa-solid {option.icon}"></i></span>
-        <span>{option.label}</span>
-      </button>
-    {/each}
-  </div>
+  <!-- Only rendered when opened: In the mobile menu, Bulma always shows dropdowns -->
+  {#if opened}
+    <div class="navbar-dropdown is-right">
+      {#each options as option (option.value)}
+        <button
+          type="button"
+          class="navbar-item"
+          class:is-selected={option.value === $themePreference}
+          aria-pressed={option.value === $themePreference}
+          on:click={() => select(option.value)}
+        >
+          <span class="icon"><i class="fa-solid {option.icon}"></i></span>
+          <span>{option.label}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 </div>
 
 <style>
