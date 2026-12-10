@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: mdillon/postgis:11
+        image: postgis/postgis:17-3.7
         env:
           POSTGRES_USER: flugbuech
           POSTGRES_PASSWORD: flugbuech
