@@ -3,6 +3,16 @@ import {sveltekit} from '@sveltejs/kit/vite';
 import {vitePreprocess} from '@sveltejs/vite-plugin-svelte';
 import {defineConfig} from 'vitest/config';
 
+import packageJson from './package.json' with {type: 'json'};
+
+// Git commit of builds that are not releases (e.g. from the main branch), appended to the version
+// as semver build metadata (e.g. `1.0.0+a345d3c`). Empty for release builds.
+// Accepts full or abbreviated SHA-1 (40 hex digits) and SHA-256 (64 hex digits) hashes.
+const gitCommit = process.env.GIT_COMMIT?.trim() ?? '';
+if (gitCommit !== '' && !/^[0-9a-f]{7,64}$/u.test(gitCommit)) {
+    throw new Error(`Invalid GIT_COMMIT environment variable: "${gitCommit}"`);
+}
+
 export default defineConfig({
     plugins: [
         sveltekit({
@@ -28,6 +38,11 @@ export default defineConfig({
             // TODO: CSP rules
         }),
     ],
+    define: {
+        // Single app version (shared by backend and frontend), see README.md
+        __APP_VERSION__: JSON.stringify(packageJson.version),
+        __APP_COMMIT__: JSON.stringify(gitCommit.slice(0, 7)),
+    },
     test: {
         include: ['src/**/*.{test,spec}.{js,ts}'],
     },

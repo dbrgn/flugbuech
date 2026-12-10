@@ -7,6 +7,7 @@
   import {i18n, initializeI18n} from '#lib/i18n.ts';
   import {loginState, refreshLoginState} from '#lib/stores.ts';
   import {initializeTheme} from '#lib/theme.ts';
+  import {APP_COMMIT, APP_VERSION} from '#lib/version.ts';
 
   import {beforeNavigate} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -209,6 +210,14 @@
     <a href="mailto:flugbuech@bargen.dev">
       {$i18n.t('layout.contact', 'Contact')}
     </a>
+    |
+    {#if APP_COMMIT === undefined}
+      <a href="https://github.com/dbrgn/flugbuech/releases/tag/v{APP_VERSION}">v{APP_VERSION}</a>
+    {:else}
+      <a href="https://github.com/dbrgn/flugbuech/commit/{APP_COMMIT}">
+        v{APP_VERSION}+{APP_COMMIT}
+      </a>
+    {/if}
   </div>
 </footer>
 

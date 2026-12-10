@@ -22,6 +22,8 @@ They were never tagged or released.
 
 - Dark mode: Choose between a light theme, a dark theme or your system
   setting in the navigation bar
+- Show the current version in the footer (including the commit hash for
+  builds that are not releases)
 - Detect new deployments and offer to reload the page
 - Warn before leaving a form with unsaved changes
 
