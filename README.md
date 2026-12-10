@@ -60,7 +60,7 @@ Requirements:
 
 Install `diesel_cli`:
 
-    cargo install -f diesel_cli --no-default-features --features postgres
+    cargo install -f --locked diesel_cli --no-default-features --features postgres
 
 Start PostGIS database:
 

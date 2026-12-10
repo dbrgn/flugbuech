@@ -6,6 +6,9 @@ on:
 
 name: Frontend
 
+permissions:
+  contents: read
+
 env:
   NODE_VERSION: '26'
 
