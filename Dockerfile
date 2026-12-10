@@ -5,7 +5,7 @@ FROM node:26-slim AS frontend-build
 
 # Build with npm
 COPY frontend /build/flugbuech/
-RUN cd /build/flugbuech && npm install && npm run build
+RUN cd /build/flugbuech && npm ci && npm run build
 
 
 ###### BACKEND ######
