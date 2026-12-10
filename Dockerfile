@@ -3,6 +3,9 @@
 # Build frontend resources in node container
 FROM node:26-slim AS frontend-build
 
+# Git commit for builds that are not releases, shown as part of the version (see README.md)
+ARG GIT_COMMIT=""
+
 # Build with npm
 COPY frontend /build/flugbuech/
 RUN cd /build/flugbuech && npm ci && npm run build

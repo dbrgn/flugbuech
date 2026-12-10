@@ -1,6 +1,6 @@
 {
   "name": "flugbuech-frontend",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Web based flight log for paragliding pilots",
   "author": "Danilo Bargen <mail@dbrgn.ch> (https://dbrgn.ch/)",
   "license": "AGPL-3.0",
@@ -41,6 +41,7 @@
     "@sveltejs/adapter-static": "^4.0.0",
     "@sveltejs/kit": "^3.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^9.39.5",

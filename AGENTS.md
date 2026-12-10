@@ -70,3 +70,11 @@ This includes:
 
 The `seed` binary must be checked and potentially updated when changing the models, schema, or
 anything that could affect the seed data.
+
+### Changelog and News
+
+Add all changes to the `[Unreleased]` section of `CHANGELOG.md`. Significant
+user-facing changes additionally get an entry in the news section of the start
+page (`frontend/src/routes/+page.svelte`, translated in
+`frontend/src/translations/`). See the "Versioning and Releases" section in
+`README.md` for details, and `RELEASING.md` for the release checklist.
