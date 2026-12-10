@@ -4,6 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Flugbuech</title>
+    <script>
+      // Apply the stored theme preference before the first paint, to avoid a flash of the
+      // wrong theme. Keep in sync with `src/lib/theme.ts`.
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // Local storage may be unavailable, fall back to the system theme
+      }
+    </script>
     <link rel="stylesheet" href="%sveltekit.assets%/css/bulma.min.css" />
     <link rel="stylesheet" href="%sveltekit.assets%/css/flugbuech.css" />
     <link rel="stylesheet" href="%sveltekit.assets%/css/fontawesome.min.css" />

@@ -3,8 +3,10 @@
 
   import CountryFlag from '#lib/components/CountryFlag.svelte';
   import NavbarItem from '#lib/components/NavbarItem.svelte';
+  import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
   import {changeLanguage, i18n, initializeI18n} from '#lib/i18n.ts';
   import {loginState, refreshLoginState} from '#lib/stores.ts';
+  import {initializeTheme} from '#lib/theme.ts';
 
   import {beforeNavigate} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -44,6 +46,7 @@
 
   onMount(() => {
     initializeI18n();
+    initializeTheme();
     refreshLoginState();
   });
 </script>
@@ -116,6 +119,7 @@
       {/if}
     </div>
     <div class="navbar-end">
+      <ThemeSwitcher />
       <div class="navbar-item language-switcher">
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
         <a href="." on:click={() => changeLanguage('de')}><CountryFlag countryCode="de" /></a>

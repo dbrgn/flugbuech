@@ -305,5 +305,11 @@
     "title--top-landing-sites": "Top Landing Sites",
     "title--top-launch-sites": "Top Launch Sites",
     "title--yearly-stats": "Yearly Stats"
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System",
+    "title": "Theme"
   }
 }

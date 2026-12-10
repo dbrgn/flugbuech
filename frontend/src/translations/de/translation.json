@@ -305,5 +305,11 @@
     "title--top-landing-sites": "Top Landeplätze",
     "title--top-launch-sites": "Top Startplätze",
     "title--yearly-stats": "Statistik pro Jahr"
+  },
+  "theme": {
+    "dark": "Dunkel",
+    "light": "Hell",
+    "system": "System",
+    "title": "Farbschema"
   }
 }
