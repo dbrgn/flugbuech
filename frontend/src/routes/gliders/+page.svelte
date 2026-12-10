@@ -98,7 +98,7 @@
     dialogClass="is-danger"
   >
     <section slot="buttons">
-      <button class="button is-white" on:click={() => (gliderToDelete = undefined)}>
+      <button class="button" on:click={() => (gliderToDelete = undefined)}>
         {$i18n.t('common.action--no-cancel')}
       </button>
       <button class="button is-danger" disabled={deleting} on:click={() => void deleteGlider()}>

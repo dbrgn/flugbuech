@@ -1,10 +1,12 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import LanguageSwitcher from '#lib/components/LanguageSwitcher.svelte';
   import NavbarItem from '#lib/components/NavbarItem.svelte';
-  import {changeLanguage, i18n, initializeI18n} from '#lib/i18n.ts';
+  import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
+  import {i18n, initializeI18n} from '#lib/i18n.ts';
   import {loginState, refreshLoginState} from '#lib/stores.ts';
+  import {initializeTheme} from '#lib/theme.ts';
 
   import {beforeNavigate} from '$app/navigation';
   import {resolve} from '$app/paths';
@@ -44,6 +46,7 @@
 
   onMount(() => {
     initializeI18n();
+    initializeTheme();
     refreshLoginState();
   });
 </script>
@@ -116,12 +119,8 @@
       {/if}
     </div>
     <div class="navbar-end">
-      <div class="navbar-item language-switcher">
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
-        <a href="." on:click={() => changeLanguage('de')}><CountryFlag countryCode="de" /></a>
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
-        <a href="." on:click={() => changeLanguage('en')}><CountryFlag countryCode="gb" /></a>
-      </div>
+      <ThemeSwitcher />
+      <LanguageSwitcher />
       <div class="navbar-item">
         <div class="buttons">
           {#if $loginState?.username}
@@ -242,26 +241,56 @@
     gap: 0.75rem;
   }
 
-  .language-switcher {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    padding-right: 0;
-  }
-
   /** Bulma CSS variable customization */
 
   :root {
+    /* Use dark native form controls and scrollbars when the system prefers a dark theme */
+    color-scheme: light dark;
+
     /* Link color: A more soft, slightly desaturated blue */
     --bulma-link-h: 204.1deg;
     --bulma-link-s: 80%;
-    --bulma-link-on-scheme-l: 45%;
-    --bulma-active-color-l-delta: -25%;
 
     /* Primary color: Blue instead of teal */
     --bulma-primary-h: 204.1deg;
     --bulma-primary-s: 85.8%;
     --bulma-primary-l: 50.4%;
+  }
+
+  :global(:root[data-theme='light']) {
+    color-scheme: light;
+  }
+
+  :global(:root[data-theme='dark']) {
+    color-scheme: dark;
+  }
+
+  /* Link color, light theme only: Darker links on the light background. The dark theme uses the
+     Bulma defaults, since these values would make links barely readable on a dark background. */
+  :global(:root[data-theme='light']) {
+    --bulma-link-on-scheme-l: 45%;
+    --bulma-active-color-l-delta: -25%;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='dark'])) {
+      --bulma-link-on-scheme-l: 45%;
+      --bulma-active-color-l-delta: -25%;
+    }
+  }
+
+  /* Modal dialogs, dark theme only: Lift the dialog off the dimmed page with a lighter surface
+     and a thin border. Otherwise, it's barely distinguishable from the modal background. */
+  :global(:root[data-theme='dark']) {
+    --dialog-background: var(--bulma-background);
+    --dialog-border-color: var(--bulma-border);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) {
+      --dialog-background: var(--bulma-background);
+      --dialog-border-color: var(--bulma-border);
+    }
   }
 
   :global(.button) {
@@ -280,6 +309,17 @@
   :global(.message.is-danger) {
     /* Message header: White text instead of black */
     --bulma-message-header-color-l: 100%;
+  }
+
+  :global(.modal .message-body) {
+    /* Modal dialogs: Neutral body below the colored header, instead of a body tinted in the
+       message color (which is a dark red in the dark theme) */
+    background-color: var(--dialog-background, var(--bulma-scheme-main));
+    color: var(--bulma-text);
+  }
+
+  :global(.modal .message) {
+    box-shadow: 0 0 0 1px var(--dialog-border-color, transparent);
   }
 
   :global(.modal-background) {
