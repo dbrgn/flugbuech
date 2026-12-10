@@ -132,10 +132,54 @@ If you want to deploy this software using Docker, please take a look at the
 provided `docker-compose.yml` file. It can serve as an example on how to host
 Flugbuech. The image is also available [on Docker
 Hub](https://hub.docker.com/r/dbrgn/flugbuech/), images are re-built at least
-weekly.
+weekly. See [Docker image tags](#docker-image-tags) for the available tags.
 
 **IMPORTANT**: Make sure to change the `ROCKET_SECRET_KEY` variable when
 configuring your deployment!
+
+## Versioning and Releases
+
+Flugbuech uses a single [semantic version](https://semver.org/) for both the
+backend and the frontend. It is defined in `Cargo.toml` and
+`frontend/package.json` (and their lockfiles), which must always be in sync.
+`scripts/check-version.sh` verifies this in CI. The steps to publish a release
+are listed in `RELEASING.md`.
+
+- **Major**: Breaking changes for people hosting Flugbuech (e.g. changed
+  configuration, manual migration steps, removed API endpoints)
+- **Minor**: New features
+- **Patch**: Bug fixes only
+
+The version is shown in the footer. Builds from `main` additionally show the
+commit as [build metadata](https://semver.org/#spec-item-10), e.g.
+`v1.0.0+a345d3c`. The commit is passed to the Docker build as `GIT_COMMIT`
+build argument.
+
+Pushing a `vX.Y.Z` tag triggers the release workflow. It verifies the version,
+runs the tests, pushes the Docker images and creates a GitHub release.
+
+### Changelog
+
+Add all changes to the `[Unreleased]` section of `CHANGELOG.md`, in the same
+pull request as the change itself. Significant user-facing changes additionally
+get an entry in the news section of the start page.
+
+The changelog section of a release becomes the description of its GitHub
+release.
+
+### Docker image tags
+
+| Tag      | Updated on                       |
+| -------- | -------------------------------- |
+| `X.Y.Z`  | Release of exactly that version  |
+| `X.Y`    | Every release in that minor line |
+| `latest` | Every release                    |
+| `main`   | Every push to `main`             |
+
+`latest` points to the most recently published release. When releasing a patch
+for an older minor line (e.g. `1.0.1` after `1.1.0`), it moves back to that
+older version. In that case, re-run the Docker job of the newest release
+afterwards.
 
 ## License
 
