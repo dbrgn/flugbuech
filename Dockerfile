@@ -15,7 +15,7 @@ FROM docker.io/rust:1-trixie AS backend-build
 
 # Build binary
 COPY . /build/flugbuech/
-RUN cd /build/flugbuech && cargo build --release
+RUN cd /build/flugbuech && cargo build --release --locked
 
 
 ###### RUNTIME ######
