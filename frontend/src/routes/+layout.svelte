@@ -309,6 +309,13 @@
     --bulma-message-header-color-l: 100%;
   }
 
+  :global(.modal .message-body) {
+    /* Modal dialogs: Neutral body below the colored header, instead of a body tinted in the
+       message color (which is a dark red in the dark theme) */
+    background-color: var(--bulma-scheme-main);
+    color: var(--bulma-text);
+  }
+
   :global(.modal-background) {
     /* Slightly less dark modal background */
     --bulma-modal-background-background-color: hsla(
