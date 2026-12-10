@@ -1,8 +1,8 @@
 use anyhow::{Context, Result};
 use clap::{Arg, ArgAction, Command};
 use flugbuech_api::{
-    auth, cors, csv, data, flights, gliders, locations, process_igc, profile, stats, Config, DESCRIPTION,
-    NAME, VERSION,
+    auth, cors, csv, data, flights, gliders, locations, migrate, process_igc, profile, stats, Config,
+    DESCRIPTION, NAME, VERSION,
 };
 use rocket::{catch, catchers, get, request::Request, routes};
 
@@ -43,7 +43,7 @@ async fn main() -> Result<()> {
     let migrate = args.get_flag("migrate");
     if migrate {
         println!("Running database migrations...");
-        data::run_migrations().unwrap();
+        migrate::run_migrations().unwrap();
     }
 
     // Initialize application

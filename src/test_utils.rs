@@ -11,10 +11,7 @@ use lazy_static::lazy_static;
 use log::debug;
 use rocket::{config::Config, figment::Figment, http::Cookie};
 
-use crate::{
-    data::{self, create_user},
-    models::User,
-};
+use crate::{data::create_user, migrate, models::User};
 
 lazy_static! {
     static ref DB_MUTEX: Mutex<()> = Mutex::new(());
@@ -69,7 +66,7 @@ impl<'a> DbTestContext<'a> {
             .expect("Could not clean up test database");
 
         // Run migrations
-        conn.run_pending_migrations(data::MIGRATIONS)
+        conn.run_pending_migrations(migrate::MIGRATIONS)
             .expect("Could not run database migrations");
 
         // Create test user

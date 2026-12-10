@@ -1,4 +1,4 @@
-use std::{env, fmt};
+use std::fmt;
 
 use diesel::{
     dsl::{count, exists, select},
@@ -7,7 +7,6 @@ use diesel::{
     sql_types::{BigInt, Bool, Double, Integer, Nullable, SmallInt, Text},
     {define_sql_function, sql_query, PgConnection},
 };
-use diesel_migrations::{embed_migrations, EmbeddedMigrations, HarnessWithOutput, MigrationHarness};
 use log::error;
 use postgis_diesel::{sql_types::Geography, types::Point};
 use regex::Regex;
@@ -38,22 +37,6 @@ pub const MIN_PASSWORD_LENGTH: usize = 8;
 /// Database connection state object.
 #[database("flugbuech")]
 pub struct Database(diesel::PgConnection);
-
-pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
-
-/// Run migrations on the database indicated with `DATABASE_URL`.
-pub fn run_migrations() -> Result<(), String> {
-    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    match PgConnection::establish(&database_url) {
-        Ok(mut conn) => {
-            HarnessWithOutput::write_to_stdout(&mut conn)
-                .run_pending_migrations(MIGRATIONS)
-                .map_err(|e| format!("Could not run migrations: {}", e))?;
-            Ok(())
-        }
-        Err(e) => Err(format!("Could not connect to database: {}", e)),
-    }
-}
 
 /// Return the user model with the specified user id.
 pub fn get_user(conn: &mut PgConnection, id: i32) -> Option<User> {

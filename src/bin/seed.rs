@@ -12,7 +12,7 @@ use anyhow::{bail, Context, Result};
 use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveTime, Utc};
 use diesel::{prelude::*, PgConnection};
 use flugbuech_api::{
-    data,
+    data, migrate,
     models::{NewFlight, NewGlider, NewLocation},
     schema::users,
 };
@@ -202,7 +202,7 @@ fn main() -> Result<()> {
     }
 
     println!("Running database migrations...");
-    data::run_migrations().map_err(anyhow::Error::msg)?;
+    migrate::run_migrations().map_err(anyhow::Error::msg)?;
 
     let mut conn = PgConnection::establish(&database_url).context("Could not connect to database")?;
     let flight_count = conn.transaction::<_, anyhow::Error, _>(seed)?;

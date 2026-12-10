@@ -69,7 +69,7 @@ Start PostGIS database:
       -e POSTGRES_USER=flugbuech \
       -e POSTGRES_PASSWORD=flugbuech-dev-password \
       -p 127.0.0.1:5432:5432 \
-      docker.io/postgis/postgis:15-3.4-alpine
+      docker.io/postgis/postgis:17-3.7
 
 Prepare database and run migrations:
 
