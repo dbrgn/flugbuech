@@ -3,6 +3,7 @@
 use std::env;
 
 use diesel::{
+    connection::SimpleConnection,
     prelude::*,
     sql_query,
     sql_types::{Nullable, Text},
@@ -21,6 +22,7 @@ pub fn run_migrations() -> Result<(), String> {
                 .run_pending_migrations(MIGRATIONS)
                 .map_err(|e| format!("Could not run migrations: {}", e))?;
             upgrade_postgis(&mut conn);
+            refresh_collation_version(&mut conn);
             Ok(())
         }
         Err(e) => Err(format!("Could not connect to database: {}", e)),
@@ -101,6 +103,59 @@ fn upgrade_postgis(conn: &mut PgConnection) {
     }
 }
 
+#[derive(QueryableByName)]
+struct CollationVersions {
+    #[diesel(sql_type = Text)]
+    database: String,
+    #[diesel(sql_type = Nullable<Text>)]
+    recorded_version: Option<String>,
+    #[diesel(sql_type = Nullable<Text>)]
+    actual_version: Option<String>,
+}
+
+/// Rebuild indexes and record the new collation version if the operating
+/// system's collation library (usually glibc) changed since the database was
+/// created, e.g. after updating the PostGIS Docker image to a newer base
+/// image. Changed sort orders can otherwise silently corrupt text indexes.
+///
+/// Failures are reported as warnings only (like for the PostGIS upgrade).
+fn refresh_collation_version(conn: &mut PgConnection) {
+    let versions = sql_query(
+        "SELECT quote_ident(datname) AS database, \
+                datcollversion AS recorded_version, \
+                pg_database_collation_actual_version(oid) AS actual_version \
+         FROM pg_database WHERE datname = current_database()",
+    )
+    .get_result::<CollationVersions>(conn);
+    let versions = match versions {
+        Ok(versions) => versions,
+        Err(e) => {
+            eprintln!("   >> Warning: Could not query database collation version: {e}");
+            return;
+        }
+    };
+
+    // Versions are NULL for collations without versioning (e.g. "C")
+    let (Some(recorded), Some(actual)) = (versions.recorded_version, versions.actual_version) else {
+        return;
+    };
+    if recorded == actual {
+        return;
+    }
+
+    println!("   >> Collation version changed from {recorded} to {actual}, reindexing database...");
+    // Use the simple query protocol, REINDEX DATABASE must not run in a
+    // transaction block
+    if let Err(e) = conn.batch_execute("REINDEX DATABASE") {
+        eprintln!("   >> Warning: Could not reindex database: {e}");
+        return;
+    }
+    let refresh = format!("ALTER DATABASE {} REFRESH COLLATION VERSION", versions.database);
+    if let Err(e) = conn.batch_execute(&refresh) {
+        eprintln!("   >> Warning: Could not refresh database collation version: {e}");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use rstest::rstest;
@@ -134,5 +189,21 @@ mod tests {
         .get_result::<PostgisVersions>(&mut *conn)
         .unwrap();
         assert_eq!(versions.installed_version, Some(versions.default_version));
+    }
+
+    #[test]
+    fn refresh_collation_version_is_noop_without_mismatch() {
+        let ctx = test_utils::DbTestContext::new();
+        let mut conn = ctx.force_get_conn();
+        refresh_collation_version(&mut conn);
+        let versions = sql_query(
+            "SELECT datname AS database, \
+                    datcollversion AS recorded_version, \
+                    pg_database_collation_actual_version(oid) AS actual_version \
+             FROM pg_database WHERE datname = current_database()",
+        )
+        .get_result::<CollationVersions>(&mut *conn)
+        .unwrap();
+        assert_eq!(versions.recorded_version, versions.actual_version);
     }
 }
