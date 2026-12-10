@@ -14,6 +14,7 @@ pub mod data;
 pub mod flights;
 pub mod gliders;
 pub mod locations;
+pub mod migrate;
 pub mod models;
 pub mod process_igc;
 pub mod profile;
