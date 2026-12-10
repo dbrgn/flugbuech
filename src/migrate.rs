@@ -76,29 +76,26 @@ fn upgrade_postgis(conn: &mut PgConnection) {
             default_version,
         }) => (installed, default_version),
         Ok(_) => {
-            eprintln!("Warning: PostGIS extension is not installed, not upgrading it");
+            eprintln!("   >> Warning: PostGIS extension is not installed, not upgrading it");
             return;
         }
         Err(e) => {
-            eprintln!("Warning: Could not query PostGIS extension version: {}", e);
+            eprintln!("   >> Warning: Could not query PostGIS extension version: {}", e);
             return;
         }
     };
 
     match postgis_upgrade_action(&installed, &available) {
-        PostgisUpgrade::UpToDate => {}
+        PostgisUpgrade::UpToDate => println!("   >> Found PostGIS {installed}, no upgrade needed"),
         PostgisUpgrade::MajorVersionChange => eprintln!(
-            "Warning: PostGIS {} is installed, but the database server provides {}. \
+            "   >> Warning: PostGIS {} is installed, but the database server provides {}. \
              Major version upgrades must be done manually.",
             installed, available
         ),
         PostgisUpgrade::Upgrade => {
-            println!(
-                "Upgrading PostGIS extension from {} to {}...",
-                installed, available
-            );
+            println!("   >> Upgrading PostGIS extension from {installed} to {available}...");
             if let Err(e) = sql_query("ALTER EXTENSION postgis UPDATE").execute(conn) {
-                eprintln!("Warning: Could not upgrade PostGIS extension: {}", e);
+                eprintln!("   >> Warning: Could not upgrade PostGIS extension: {e}");
             }
         }
     }
