@@ -1,0 +1,3 @@
+[registry]
+# Don't resolve crate versions published less than 5 days ago
+global-min-publish-age = "5 days"
