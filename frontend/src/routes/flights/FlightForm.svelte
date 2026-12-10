@@ -277,11 +277,23 @@
     return `${h}:${m}`;
   }
 
+  // The IGC file that is currently being processed. Submitting is not possible while processing,
+  // so that the request includes the IGC file and the values derived from it.
+  let processingIgcFile: File | undefined;
+
+  // Discard the encoded IGC file and any pending processing, so that a late processing result
+  // is ignored and no IGC file is submitted.
+  function discardIgcData(): void {
+    processingIgcFile = undefined;
+    igcBase64 = undefined;
+  }
+
   // Handle file uploads
-  function onFileInputChange(): void {
+  async function onFileInputChange(): Promise<void> {
     // Ensure that file is present
     const file = files?.[0];
     if (file === undefined) {
+      discardIgcData();
       return;
     }
 
@@ -289,62 +301,71 @@
     if (!file.name.toLocaleLowerCase().endsWith('.igc')) {
       alert($i18n.t('flight.error--not-igc', {name: file.name}));
       files = undefined;
+      discardIgcData();
       return;
     }
 
     console.log('Submitting IGC data');
-    processIgc(file)
-      .then((igcMetadata) => {
-        // Determine flight date
-        if (igcMetadata.dateYmd) {
-          if (launchDate === '') {
-            const y = igcMetadata.dateYmd[0].toString();
-            const m = igcMetadata.dateYmd[1].toString().padStart(2, '0');
-            const d = igcMetadata.dateYmd[2].toString().padStart(2, '0');
-            launchDate = `${y}-${m}-${d}`;
-          }
-        }
+    discardIgcData();
+    processingIgcFile = file;
+    try {
+      const igcMetadata = await processIgc(file);
 
-        // Determine launch and landing time
-        if (launchTime === '' && igcMetadata.launch?.timeHms !== undefined) {
-          launchTime = hmsToTimevalue(igcMetadata.launch.timeHms);
-        }
-        if (landingTime === '' && igcMetadata.landing?.timeHms !== undefined) {
-          landingTime = hmsToTimevalue(igcMetadata.landing.timeHms);
-        }
+      // Ignore the result if another file was selected in the meantime
+      if (processingIgcFile !== file) {
+        return;
+      }
 
-        // Determine launch and landing sites
-        if (launchAt === undefined && igcMetadata.launch?.locationId !== undefined) {
-          launchAt = locations.find((value) => value.id === igcMetadata.launch?.locationId);
+      // Determine flight date
+      if (igcMetadata.dateYmd) {
+        if (launchDate === '') {
+          const y = igcMetadata.dateYmd[0].toString();
+          const m = igcMetadata.dateYmd[1].toString().padStart(2, '0');
+          const d = igcMetadata.dateYmd[2].toString().padStart(2, '0');
+          launchDate = `${y}-${m}-${d}`;
         }
-        if (landingAt === undefined && igcMetadata.landing?.locationId !== undefined) {
-          landingAt = locations.find((value) => value.id === igcMetadata.landing?.locationId);
-        }
+      }
 
-        // Determine track distance
-        if (trackDistance === '') {
-          trackDistance = igcMetadata.trackDistance.toFixed(2);
-        }
+      // Determine launch and landing time
+      if (launchTime === '' && igcMetadata.launch?.timeHms !== undefined) {
+        launchTime = hmsToTimevalue(igcMetadata.launch.timeHms);
+      }
+      if (landingTime === '' && igcMetadata.landing?.timeHms !== undefined) {
+        landingTime = hmsToTimevalue(igcMetadata.landing.timeHms);
+      }
 
-        // Because multipart form submissions suck, we convert the file to base64 and later submit
-        // it as text. Not nice either, but at least allows us to use regular form parsing. And
-        // because we want to store the file in the database, we can't stream it to disk anyways.
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const bytes = e.target?.result;
-          if (bytes instanceof ArrayBuffer) {
-            igcBase64 = u8aToBase64(new Uint8Array(bytes), {urlSafe: true, noPad: true});
-          } else {
-            throw new Error('Unexpected file read format');
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      })
-      .catch((e) => {
+      // Determine launch and landing sites
+      if (launchAt === undefined && igcMetadata.launch?.locationId !== undefined) {
+        launchAt = locations.find((value) => value.id === igcMetadata.launch?.locationId);
+      }
+      if (landingAt === undefined && igcMetadata.landing?.locationId !== undefined) {
+        landingAt = locations.find((value) => value.id === igcMetadata.landing?.locationId);
+      }
+
+      // Determine track distance
+      if (trackDistance === '') {
+        trackDistance = igcMetadata.trackDistance.toFixed(2);
+      }
+
+      // Because multipart form submissions suck, we convert the file to base64 and later submit
+      // it as text. Not nice either, but at least allows us to use regular form parsing. And
+      // because we want to store the file in the database, we can't stream it to disk anyways.
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (processingIgcFile !== file) {
+        return;
+      }
+      igcBase64 = u8aToBase64(bytes, {urlSafe: true, noPad: true});
+    } catch (e) {
+      if (processingIgcFile === file) {
         alert($i18n.t('flight.error--could-not-process-igc', {message: `${e}`}));
-      });
+      }
+    } finally {
+      if (processingIgcFile === file) {
+        processingIgcFile = undefined;
+      }
+    }
   }
-  $: reactive(onFileInputChange, [files]);
+  $: reactive(() => void onFileInputChange(), [files]);
 
   // File drop target
   let dragFileOverlayVisible = false;
@@ -787,8 +808,8 @@
     <div class="content control submitcontrols">
       <button
         class="button is-primary"
-        class:is-loading={submitting}
-        disabled={!submitEnabled}
+        class:is-loading={submitting || processingIgcFile !== undefined}
+        disabled={!submitEnabled || processingIgcFile !== undefined}
         type="submit"
       >
         {$i18n.t('common.action--submit')}

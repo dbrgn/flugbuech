@@ -1,32 +1,17 @@
 import {expect, test, type Dialog, type Locator, type Page} from '@playwright/test';
 
+import {logIn, openFlightForm} from './helpers';
+
 function homeLink(page: Page): Locator {
     return page
         .getByRole('navigation', {name: 'main navigation'})
         .getByRole('link', {name: 'Home'});
 }
 
-async function logIn(page: Page): Promise<void> {
-    await page
-        .context()
-        .addCookies([{name: 'user_name', value: 'Chrigel', domain: 'localhost', path: '/'}]);
-}
-
 async function openGliderForm(page: Page): Promise<void> {
     await logIn(page);
     await page.goto('/gliders/add/');
     await expect(page.locator('#manufacturer')).toBeVisible();
-}
-
-async function openFlightForm(page: Page): Promise<void> {
-    await page.route('/api/v1/flights', (route) =>
-        route.fulfill({json: {flights: [], locations: {}}}),
-    );
-    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: []}}));
-    await page.route('/api/v1/locations', (route) => route.fulfill({json: {locations: []}}));
-    await logIn(page);
-    await page.goto('/flights/add/');
-    await expect(page.locator('#comment')).toBeVisible();
 }
 
 /**
