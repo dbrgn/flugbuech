@@ -68,7 +68,7 @@
     "prose--note-missing-gliders": "<1>Warnung:</1> Du hast bisher keine Fluggeräte hinzugefügt. Um ein Fluggerät mit deinem Flug verknüpfen zu können, <2>füge ein Fluggerät hinzu</2>, bevor du einen Flug hinzufügst.",
     "prose--note-missing-location": "<1>Warnung:</1> Du hast bisher keine Standorte hinzugefügt. Um einen Start- oder Landeplatz mit deinem Flug verknüpfen zu können, <2>füge einen Standort hinzu</2>, bevor du einen Flug hinzufügst.",
     "prose--unknown-site": "Unbekannter Standort",
-    "prose--update-success": "Flug{numberOrEmpty} erfolgreich aktualisiert",
+    "prose--update-success": "{flight} erfolgreich aktualisiert",
     "snippet--flight-with-id": "Flug mit ID {id}",
     "snippet--flight-with-number": "Flug {number}",
     "snippet--from": "von {location}",

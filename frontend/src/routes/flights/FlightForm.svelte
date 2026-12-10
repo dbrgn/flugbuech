@@ -4,6 +4,7 @@
   import {getLoginUrl} from '#lib/auth.ts';
   import {u8aToBase64} from '#lib/base64.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
+  import {flightName} from '#lib/flights.ts';
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
@@ -252,7 +253,9 @@
         message:
           flight === undefined
             ? $i18n.t('flight.prose--add-success')
-            : $i18n.t('flight.prose--update-success', {numberOrEmpty: flight.number ?? ''}),
+            : $i18n.t('flight.prose--update-success', {
+                flight: flightName({id: flight.id, number: flightData.number}, $i18n),
+              }),
         severity: 'success',
         icon: 'fa-circle-check',
       });
