@@ -47,6 +47,8 @@ export default [
             'import/parsers': {
                 '@typescript-eslint/parser': ['.ts'],
             },
+            // Imported as a URL (`?worker&url`), not as a module, so there's nothing to analyze
+            'import/ignore': ['maplibre-gl-worker\\.mjs$'],
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,

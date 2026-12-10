@@ -10,6 +10,50 @@ export const MAPBOX_STYLE_DEFAULT = 'outdoors-v11';
 export const MAPBOX_STYLE_SATELLITE = 'satellite-v9';
 export const MAPBOX_STYLE_LIGHT = 'light-v10';
 
+const MAPBOX_URL_PREFIX = 'mapbox://';
+const MAPBOX_API_BASE_URL = 'https://api.mapbox.com';
+
+/**
+ * Rewrite a `mapbox://` URL (as used in Mapbox styles) to a Mapbox API URL.
+ *
+ * MapLibre does not resolve `mapbox://` URLs by itself, so this needs to be applied to all
+ * requests through the map's `transformRequest` option. Other URLs are returned unchanged.
+ *
+ * Supported URL types:
+ *
+ * - Styles: `mapbox://styles/{user}/{style}`
+ * - Sprites: `mapbox://sprites/{user}/{style}[@2x].{json|png}`
+ * - Glyphs: `mapbox://fonts/{user}/{fontstack}/{range}.pbf`
+ * - TileJSON sources: `mapbox://{tileset}[,{tileset}...]`
+ */
+export function transformMapboxUrl(url: string, accessToken: string): string {
+    if (!url.startsWith(MAPBOX_URL_PREFIX)) {
+        return url;
+    }
+    const path = url.slice(MAPBOX_URL_PREFIX.length);
+
+    let apiUrl: URL;
+    if (path.startsWith('styles/')) {
+        apiUrl = new URL(`${MAPBOX_API_BASE_URL}/styles/v1/${path.slice('styles/'.length)}`);
+    } else if (path.startsWith('sprites/')) {
+        const match = /^sprites\/([^/]+)\/([^/]+?)(@2x)?\.(json|png)$/u.exec(path);
+        if (match === null) {
+            throw new Error(`Unsupported Mapbox sprite URL: ${url}`);
+        }
+        const [, user, style, ratio = '', extension] = match;
+        apiUrl = new URL(
+            `${MAPBOX_API_BASE_URL}/styles/v1/${user}/${style}/sprite${ratio}.${extension}`,
+        );
+    } else if (path.startsWith('fonts/')) {
+        apiUrl = new URL(`${MAPBOX_API_BASE_URL}/fonts/v1/${path.slice('fonts/'.length)}`);
+    } else {
+        apiUrl = new URL(`${MAPBOX_API_BASE_URL}/v4/${path}.json`);
+        apiUrl.searchParams.set('secure', '');
+    }
+    apiUrl.searchParams.set('access_token', accessToken);
+    return apiUrl.toString();
+}
+
 // Swisstopo WMS base URL (without LAYERS)
 export const SWISSTOPO_WMS_BASE_URL =
     'https://wms.geo.admin.ch/?SERVICE=WMS' +

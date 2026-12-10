@@ -1,5 +1,7 @@
 <script lang="ts">
-  import {Map, NavigationControl, Marker, type LngLatLike} from 'maplibre-gl';
+  import {Map, NavigationControl, Marker, setWorkerUrl, type LngLatLike} from 'maplibre-gl';
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import {onMount, tick} from 'svelte';
 
   import {unreachable} from '#lib/assert.ts';
@@ -15,6 +17,7 @@
     MARKER_COLOR,
     SWISSTOPO_WMS_BASE_URL,
     isValidPos,
+    transformMapboxUrl,
     type NamedCoordinates,
   } from './map';
 
@@ -271,6 +274,9 @@
   }, [latitude, longitude]);
 
   onMount(() => {
+    // MapLibre can't locate its worker inside a Vite bundle, so point it to the bundled worker
+    setWorkerUrl(workerUrl);
+
     // Create map
     map = new Map({
       container,
@@ -278,7 +284,7 @@
       doubleClickZoom: !editable,
       center: center,
       zoom,
-      accessToken: MAPBOX_ACCESS_TOKEN,
+      transformRequest: (url) => ({url: transformMapboxUrl(url, MAPBOX_ACCESS_TOKEN)}),
     });
 
     // Add navigation controls
