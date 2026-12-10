@@ -10,6 +10,57 @@ export const MAPBOX_STYLE_DEFAULT = 'outdoors-v11';
 export const MAPBOX_STYLE_SATELLITE = 'satellite-v9';
 export const MAPBOX_STYLE_LIGHT = 'light-v10';
 
+const MAPBOX_URL_PREFIX = 'mapbox://';
+const MAPBOX_API_BASE_URL = 'https://api.mapbox.com';
+
+// Standard resolution raster tile URL of the Mapbox v4 API, with the image extension (e.g. `.png`
+// or `.jpg70`) as second group. Vector tiles (`.vector.pbf`) and `@2x` tiles don't match.
+const MAPBOX_RASTER_TILE_URL_RE =
+    /^(https:\/\/(?:[a-z]\.tiles|api)\.mapbox\.com\/v4\/[^?]+?)(?<!@2x)(\.(?:png|jpg)\d*)(?=\?|$)/u;
+
+/**
+ * Rewrite a Mapbox URL (as used in Mapbox styles) to the Mapbox API URL to request.
+ *
+ * MapLibre does not resolve `mapbox://` URLs by itself, so this needs to be applied to all
+ * requests through the map's `transformRequest` option. Other URLs are returned unchanged.
+ *
+ * Supported URL types:
+ *
+ * - Styles: `mapbox://styles/{user}/{style}`
+ * - Sprites: `mapbox://sprites/{user}/{style}[@2x].{json|png}`
+ * - Glyphs: `mapbox://fonts/{user}/{fontstack}/{range}.pbf`
+ * - TileJSON sources: `mapbox://{tileset}[,{tileset}...]`
+ * - Raster tiles (from the TileJSON): On high-DPI displays (pixel ratio >= 2), the high-resolution
+ *   `@2x` variant is requested, since the TileJSON tile URLs don't contain a `{ratio}` placeholder.
+ */
+export function transformMapboxUrl(url: string, accessToken: string, pixelRatio: number): string {
+    if (!url.startsWith(MAPBOX_URL_PREFIX)) {
+        return pixelRatio >= 2 ? url.replace(MAPBOX_RASTER_TILE_URL_RE, '$1@2x$2') : url;
+    }
+    const path = url.slice(MAPBOX_URL_PREFIX.length);
+
+    let apiUrl: URL;
+    if (path.startsWith('styles/')) {
+        apiUrl = new URL(`${MAPBOX_API_BASE_URL}/styles/v1/${path.slice('styles/'.length)}`);
+    } else if (path.startsWith('sprites/')) {
+        const match = /^sprites\/([^/]+)\/([^/]+?)(@2x)?\.(json|png)$/u.exec(path);
+        if (match === null) {
+            throw new Error(`Unsupported Mapbox sprite URL: ${url}`);
+        }
+        const [, user, style, ratio = '', extension] = match;
+        apiUrl = new URL(
+            `${MAPBOX_API_BASE_URL}/styles/v1/${user}/${style}/sprite${ratio}.${extension}`,
+        );
+    } else if (path.startsWith('fonts/')) {
+        apiUrl = new URL(`${MAPBOX_API_BASE_URL}/fonts/v1/${path.slice('fonts/'.length)}`);
+    } else {
+        apiUrl = new URL(`${MAPBOX_API_BASE_URL}/v4/${path}.json`);
+        apiUrl.searchParams.set('secure', '');
+    }
+    apiUrl.searchParams.set('access_token', accessToken);
+    return apiUrl.toString();
+}
+
 // Swisstopo WMS base URL (without LAYERS)
 export const SWISSTOPO_WMS_BASE_URL =
     'https://wms.geo.admin.ch/?SERVICE=WMS' +

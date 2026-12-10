@@ -12,6 +12,11 @@ Security.
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade the map library MapLibre GL JS to version 6. Maps now require a
+  browser with WebGL2 support.
+
 ## [1.0.0] - 2026-12-10
 
 This is the first tagged release of Flugbuech. The versions before 1.0.0
