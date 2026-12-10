@@ -15,15 +15,24 @@ async function openGliderForm(page: Page): Promise<void> {
 }
 
 /**
- * Click the link and wait for the confirmation dialog.
+ * Click the link, wait for the confirmation dialog and respond to it.
  *
  * Note: SvelteKit only starts the navigation (and thus shows the dialog) shortly after the click,
- * so the dialog must be awaited explicitly before continuing.
+ * so the dialog must be awaited explicitly. The click itself must only be awaited after responding
+ * to the dialog: After clicking, Playwright waits for the scheduled navigation, which is blocked
+ * by the open dialog.
  */
-async function clickAndWaitForDialog(page: Page, link: Locator): Promise<Dialog> {
+async function clickAndRespondToDialog(
+    page: Page,
+    link: Locator,
+    response: 'accept' | 'dismiss',
+): Promise<Dialog> {
     const dialogPromise = page.waitForEvent('dialog');
-    await link.click();
-    return await dialogPromise;
+    const clickPromise = link.click();
+    const dialog = await dialogPromise;
+    await (response === 'accept' ? dialog.accept() : dialog.dismiss());
+    await clickPromise;
+    return dialog;
 }
 
 test('leaving an unchanged form does not show a dialog', async ({page}) => {
@@ -40,12 +49,13 @@ test('leaving a changed form asks for confirmation', async ({page}) => {
     await page.locator('#manufacturer').fill('Advance');
 
     // Dismissing the dialog stays on the form, with the entered data intact
-    await (await clickAndWaitForDialog(page, homeLink(page))).dismiss();
+    const dismissedDialog = await clickAndRespondToDialog(page, homeLink(page), 'dismiss');
+    expect(dismissedDialog.type()).toBe('confirm');
     await expect(page).toHaveURL('/gliders/add/');
     await expect(page.locator('#manufacturer')).toHaveValue('Advance');
 
     // Accepting the dialog leaves the form
-    await (await clickAndWaitForDialog(page, homeLink(page))).accept();
+    await clickAndRespondToDialog(page, homeLink(page), 'accept');
     await expect(page).toHaveURL('/');
 });
 
