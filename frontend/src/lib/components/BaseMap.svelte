@@ -196,63 +196,68 @@
   }
 
   /**
+   * Return the URL of the Mapbox base style for the given map type.
+   */
+  function baseStyleUrl(type: MapType): string {
+    switch (type) {
+      case 'mapbox-outdoors':
+        return `mapbox://styles/mapbox/${MAPBOX_STYLE_DEFAULT}`;
+      case 'mapbox-satellite':
+        return `mapbox://styles/mapbox/${MAPBOX_STYLE_SATELLITE}`;
+      case 'swisstopo':
+      case 'swissimage':
+        return `mapbox://styles/mapbox/${MAPBOX_STYLE_LIGHT}`;
+      default:
+        return unreachable(type);
+    }
+  }
+
+  /**
+   * Add the layers of the given map type on top of its base style.
+   */
+  function addOverlayLayers(initializedMap: Map, type: MapType) {
+    switch (type) {
+      case 'swisstopo':
+        initializedMap.addLayer({
+          id: 'swisstopo-layer',
+          type: 'raster',
+          source: {
+            type: 'raster',
+            tiles: [SWISSTOPO_WMS_BASE_URL + '&LAYERS=ch.swisstopo.pixelkarte-farbe'],
+            tileSize: 256,
+          },
+        });
+        break;
+      case 'swissimage':
+        initializedMap.addLayer({
+          id: 'swissimage-layer',
+          type: 'raster',
+          source: {
+            type: 'raster',
+            tiles: [SWISSTOPO_WMS_BASE_URL + '&LAYERS=ch.swisstopo.swissimage'],
+            tileSize: 256,
+          },
+        });
+        break;
+    }
+  }
+
+  // Map type of the most recently requested style
+  let styleMapType: MapType = mapType;
+
+  /**
    * Update map style whenever {@link mapType} variable changes.
    */
-  let prevMapType: MapType | undefined;
   function updateMapType(initializedMap: Map, newMapType: MapType) {
     // No-op if type did not change
-    if (newMapType === prevMapType) {
+    if (newMapType === styleMapType) {
       return;
     }
 
-    // Prepare additional layers that will be added once the style is loaded
-    initializedMap.once('style.load', () => {
-      // Additional map layers on top of base style
-      switch (newMapType) {
-        case 'swisstopo':
-          initializedMap.addLayer({
-            id: 'swisstopo-layer',
-            type: 'raster',
-            source: {
-              type: 'raster',
-              tiles: [SWISSTOPO_WMS_BASE_URL + '&LAYERS=ch.swisstopo.pixelkarte-farbe'],
-              tileSize: 256,
-            },
-          });
-          break;
-        case 'swissimage':
-          initializedMap.addLayer({
-            id: 'swissimage-layer',
-            type: 'raster',
-            source: {
-              type: 'raster',
-              tiles: [SWISSTOPO_WMS_BASE_URL + '&LAYERS=ch.swisstopo.swissimage'],
-              tileSize: 256,
-            },
-          });
-          break;
-      }
-
-      // Map markers and labels
-      addMapMarkersAndLabels(initializedMap);
-    });
-
-    // Force-set style of the MapBox base layer.
-    // This will remove all existing styles and layers.
-    switch (newMapType) {
-      case 'mapbox-outdoors':
-        initializedMap.setStyle(`mapbox://styles/mapbox/${MAPBOX_STYLE_DEFAULT}`, {diff: false});
-        break;
-      case 'mapbox-satellite':
-        initializedMap.setStyle(`mapbox://styles/mapbox/${MAPBOX_STYLE_SATELLITE}`, {diff: false});
-        break;
-      case 'swisstopo':
-      case 'swissimage':
-        initializedMap.setStyle(`mapbox://styles/mapbox/${MAPBOX_STYLE_LIGHT}`, {diff: false});
-        break;
-    }
-
-    prevMapType = newMapType;
+    // Force-set style of the MapBox base layer. This will remove all existing styles and layers,
+    // the `style.load` handler adds them again.
+    initializedMap.setStyle(baseStyleUrl(newMapType), {diff: false});
+    styleMapType = newMapType;
   }
 
   // Handle map type updates
@@ -278,9 +283,9 @@
     setWorkerUrl(workerUrl);
 
     // Create map
-    map = new Map({
+    const initializedMap = new Map({
       container,
-      style: `mapbox://styles/mapbox/${MAPBOX_STYLE_DEFAULT}`,
+      style: baseStyleUrl(styleMapType),
       doubleClickZoom: !editable,
       center: center,
       zoom,
@@ -289,8 +294,18 @@
       }),
     });
 
+    // Every style (the initial one, and each one set on a map type change) needs the additional
+    // layers, markers and labels. Setting a style cancels loading the previous one, so only the
+    // most recently requested style fires this event.
+    initializedMap.on('style.load', () => {
+      addOverlayLayers(initializedMap, styleMapType);
+      addMapMarkersAndLabels(initializedMap);
+    });
+
     // Add navigation controls
-    map.addControl(new NavigationControl());
+    initializedMap.addControl(new NavigationControl());
+
+    map = initializedMap;
   });
 </script>
 
