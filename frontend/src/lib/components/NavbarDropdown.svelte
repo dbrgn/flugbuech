@@ -28,9 +28,20 @@
   let opened = false;
   let container: HTMLElement;
 
+  /**
+   * Media query matching Bulma's touch breakpoint, below which the navbar is collapsed into the
+   * burger menu.
+   */
+  const MOBILE_MENU_MEDIA_QUERY = '(max-width: 1023px)';
+
   function select(value: T): void {
     onSelect(value);
-    opened = false;
+    // On desktop, the dropdown overlays the page and is closed after selecting an option. In the
+    // mobile menu, the options are part of the menu and stay open, so that the selection remains
+    // visible.
+    if (!window.matchMedia(MOBILE_MENU_MEDIA_QUERY).matches) {
+      opened = false;
+    }
   }
 
   function closeOnOutsideClick(event: MouseEvent): void {
