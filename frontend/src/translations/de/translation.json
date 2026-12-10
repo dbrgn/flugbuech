@@ -31,6 +31,7 @@
     "title--username": "Benutzername"
   },
   "common": {
+    "action--close": "Schliessen",
     "action--no-cancel": "Nein, abbrechen",
     "action--submit": "Absenden",
     "action--yes-delete": "Ja, löschen",
@@ -191,7 +192,8 @@
       "2025-11-14": "Die Domain dieser Website wurde von flugbuech.bargen.dev auf flugbue.ch geändert.",
       "2026-12-03": "Flüge können jetzt aus der <1>Flugliste</1> als CSV exportiert werden.",
       "2026-12-06": "Flüge können jetzt mit einem Datum ohne Start- oder Landezeit erfasst werden.",
-      "2026-12-10": "Flugbuech hat einen Dark Mode! In der Navigationsleiste kannst du zwischen hellem und dunklem Farbschema oder der Systemeinstellung wählen."
+      "2026-12-10": "Flugbuech hat einen Dark Mode! In der Navigationsleiste kannst du zwischen hellem und dunklem Farbschema oder der Systemeinstellung wählen.",
+      "2026-12-11": "Beim Erfassen oder Bearbeiten eines Standorts werden Ländercode und Höhe jetzt automatisch ausgefüllt, wenn du die Position auf der Karte setzt oder die Koordinaten eingibst."
     },
     "prose--intro": "Willkommen bei <1>Flugbuech</1>! Dies ist eine kostenlose, quelloffene und werbefreie Plattform zur Eintragung deiner Gleitschirm- oder Drachenflüge.",
     "prose--screenshots": "Um unverbindlich einen Blick auf die Benutzeroberfläche zu werfen, schau dir <1>die Screenshots</1> an. Die Liste der Funktionen und den aktuellen Projektstatus findest du <2>auf der GitHub-Seite des Projekts</2>.",
@@ -224,10 +226,13 @@
     "error--elevation-empty": "Höhe darf nicht leer sein",
     "error--latitude-empty": "Wenn der Längengrad definiert ist, darf der Breitengrad nicht leer sein",
     "error--longitude-empty": "Wenn der Breitengrad definiert ist, darf der Längengrad nicht leer sein",
+    "error--lookup-failed": "Ländercode und Höhe der Markerposition konnten nicht ermittelt werden",
     "error--name-empty": "Name darf nicht leer sein",
     "error--update-error": "Der Standort konnte aufgrund eines Serverfehlers nicht aktualisiert werden: {message}",
     "prose--add-success": "Standort «{name}» erfolgreich hinzugefügt",
     "prose--hint-double-click": "Hinweis: Ein Doppelklick oder Doppeltippen auf der Karte aktualisiert die Koordinaten.",
+    "prose--lookup-success": "Aus der Markerposition übernommen: Ländercode {countryCode}, Höhe {elevation} (Quelle: {source})",
+    "prose--lookup-success-elevation": "Aus der Markerposition übernommen: Höhe {elevation} (Quelle: {source})",
     "prose--update-success": "Standort «{name}» erfolgreich aktualisiert",
     "title--associated-flights": "Flüge an diesem Ort",
     "title--coordinates": "Koordinaten",

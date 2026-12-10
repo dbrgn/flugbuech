@@ -4,6 +4,7 @@
   import LanguageSwitcher from '#lib/components/LanguageSwitcher.svelte';
   import NavbarItem from '#lib/components/NavbarItem.svelte';
   import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
+  import Toasts from '#lib/components/Toasts.svelte';
   import {i18n, initializeI18n} from '#lib/i18n.ts';
   import {loginState, refreshLoginState} from '#lib/stores.ts';
   import {initializeTheme} from '#lib/theme.ts';
@@ -191,6 +192,8 @@
     <slot />
   </div>
 </div>
+
+<Toasts />
 
 <!-- Footer -->
 <footer class="section">

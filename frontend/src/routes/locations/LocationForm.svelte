@@ -1,12 +1,18 @@
 <script lang="ts">
-  import {onMount} from 'svelte';
+  import {onDestroy, onMount} from 'svelte';
 
   import {apiPost, extractResponseError} from '#lib/api.ts';
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import SingleMap from '#lib/components/SingleMap.svelte';
+  import {isValidPos} from '#lib/components/map.ts';
   import {i18n} from '#lib/i18n.ts';
-  import {addFlash} from '#lib/stores.ts';
+  import {
+    lookupLocationDetails,
+    type ElevationSource,
+    type LocationDetails,
+  } from '#lib/location-lookup.ts';
+  import {addFlash, showToast} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
 
@@ -40,6 +46,73 @@
   $: if (countryCode.length > 0) {
     countryCode = countryCode.toLocaleUpperCase();
   }
+
+  // Fill in the country code and elevation when the user changes the position (but not for the
+  // initial position of an existing location)
+  const ELEVATION_SOURCE_NAMES: Record<ElevationSource, string> = {
+    swisstopo: 'swisstopo',
+    mapbox: 'Mapbox',
+  };
+  let lookupController: AbortController | undefined;
+  async function fillDetailsFromPosition(position: {
+    lng: number | null;
+    lat: number | null;
+  }): Promise<void> {
+    if (!isValidPos(position)) {
+      return;
+    }
+
+    // Cancel a pending lookup for a previous position
+    lookupController?.abort();
+    const controller = new AbortController();
+    lookupController = controller;
+
+    let details: LocationDetails;
+    try {
+      details = await lookupLocationDetails(position.lng, position.lat, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return;
+      }
+      console.error('Could not look up the country code and elevation', error);
+      showToast({
+        message: $i18n.t('location.error--lookup-failed'),
+        severity: 'warning',
+        icon: 'fa-triangle-exclamation',
+      });
+      return;
+    }
+    if (controller.signal.aborted) {
+      return;
+    }
+
+    elevation = details.elevation;
+    const elevationText = `${details.elevation} ${$i18n.t('common.unit--m-asl')}`;
+    const source = ELEVATION_SOURCE_NAMES[details.elevationSource];
+    if (details.countryCode === undefined) {
+      // E.g. at sea
+      showToast({
+        message: $i18n.t('location.prose--lookup-success-elevation', {
+          elevation: elevationText,
+          source,
+        }),
+        severity: 'success',
+        icon: 'fa-wand-magic-sparkles',
+      });
+      return;
+    }
+    countryCode = details.countryCode;
+    showToast({
+      message: $i18n.t('location.prose--lookup-success', {
+        countryCode: details.countryCode,
+        elevation: elevationText,
+        source,
+      }),
+      severity: 'success',
+      icon: 'fa-wand-magic-sparkles',
+    });
+  }
+  onDestroy(() => lookupController?.abort());
 
   // Element references
   let longitudeInput: HTMLInputElement | null;
@@ -314,6 +387,7 @@
           step="0.000001"
           bind:this={latitudeInput}
           bind:value={latitude}
+          on:change={() => void fillDetailsFromPosition({lng: longitude, lat: latitude})}
           placeholder="47.29553"
         />
         <div class="icon is-small is-left">
@@ -343,6 +417,7 @@
           step="0.000001"
           bind:this={longitudeInput}
           bind:value={longitude}
+          on:change={() => void fillDetailsFromPosition({lng: longitude, lat: latitude})}
           placeholder="8.91927"
         />
         <div class="icon is-small is-left">
@@ -363,6 +438,7 @@
         editable={true}
         center={location?.coordinates}
         zoom={location?.coordinates !== undefined ? 13 : undefined}
+        onMarkerMove={(position) => void fillDetailsFromPosition(position)}
       />
     </div>
 

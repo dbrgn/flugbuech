@@ -1,0 +1,56 @@
+import {describe, it, expect} from 'vitest';
+
+import {decodeTerrainRgb, selectCountryCode, tilePixel, wgs84ToLv95} from './location-lookup';
+
+describe('wgs84ToLv95', () => {
+    it('converts the swisstopo reference point', () => {
+        // Example from the swisstopo documentation of the approximate formulas
+        // (46° 2' 38.87" N, 8° 43' 49.79" E)
+        const {easting, northing} = wgs84ToLv95(
+            8 + 43 / 60 + 49.79 / 3600,
+            46 + 2 / 60 + 38.87 / 3600,
+        );
+        expect(easting).toBeCloseTo(2_699_999.76, 1);
+        expect(northing).toBeCloseTo(1_099_999.97, 1);
+    });
+});
+
+describe('tilePixel', () => {
+    it('returns the tile and pixel of a position', () => {
+        expect(tilePixel(0, 0, 1, 256)).toEqual({tileX: 1, tileY: 1, pixelX: 0, pixelY: 0});
+        expect(tilePixel(-180, 85, 0, 256)).toEqual({tileX: 0, tileY: 0, pixelX: 0, pixelY: 0});
+        expect(tilePixel(9.4116, 47.2846, 14, 256)).toEqual({
+            tileX: 8620,
+            tileY: 5743,
+            pixelX: 85,
+            pixelY: 163,
+        });
+    });
+});
+
+describe('decodeTerrainRgb', () => {
+    it('decodes the elevation of a pixel', () => {
+        expect(decodeTerrainRgb(1, 134, 160)).toBeCloseTo(0);
+        expect(decodeTerrainRgb(1, 196, 178)).toBeCloseTo(1589);
+    });
+});
+
+describe('selectCountryCode', () => {
+    const feature = (iso_3166_1: string, worldview: string) => ({
+        properties: {iso_3166_1, worldview},
+    });
+
+    it('returns undefined without features (e.g. at sea)', () => {
+        expect(selectCountryCode([])).toBeUndefined();
+    });
+
+    it('returns the country of undisputed areas', () => {
+        expect(selectCountryCode([feature('CH', 'all')])).toBe('CH');
+    });
+
+    it('returns the country of the US worldview in disputed areas', () => {
+        expect(
+            selectCountryCode([feature('RU', 'RU'), feature('UA', 'AR,CN,IN,JP,MA,RS,TR,US')]),
+        ).toBe('UA');
+    });
+});

@@ -213,7 +213,9 @@
 <p class="content">
   We use Mapbox for base map layers (Outdoors and Satellite views) and additional map data such as
   country boundaries and terrain information. When you view maps, your browser requests map tiles
-  directly from Mapbox's servers.
+  directly from Mapbox's servers. When you set the position of a location, your browser also sends
+  its coordinates to Mapbox to determine the country and (outside of Switzerland and Liechtenstein)
+  the elevation.
 </p>
 
 <p class="content">Data processed by Mapbox may include:</p>
@@ -238,7 +240,9 @@
 <p class="content">
   We use Swisstopo (Swiss Federal Office of Topography) for detailed Swiss topographic maps and
   aerial imagery (Swisstopo and Swissimage map types). When you view these map types, your browser
-  requests map tiles directly from Swisstopo's servers.
+  requests map tiles directly from Swisstopo's servers. When you set the position of a location in
+  Switzerland or Liechtenstein, your browser also sends its coordinates to Swisstopo to determine
+  the elevation.
 </p>
 
 <p class="content">Data processed by Swisstopo may include:</p>
@@ -308,4 +312,4 @@
 
 <h3 class="title is-size-3">Last Update</h3>
 
-<p class="content">This page was last updated on August 22, 2025.</p>
+<p class="content">This page was last updated on December 11, 2026.</p>

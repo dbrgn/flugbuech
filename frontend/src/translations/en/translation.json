@@ -31,6 +31,7 @@
     "title--username": "Username"
   },
   "common": {
+    "action--close": "Close",
     "action--no-cancel": "No, cancel",
     "action--submit": "Submit",
     "action--yes-delete": "Yes, delete",
@@ -191,7 +192,8 @@
       "2025-11-14": "Domain moved from flugbuech.bargen.dev to flugbue.ch.",
       "2026-12-03": "Flights can now be exported as CSV from the <1>flight list</1>.",
       "2026-12-06": "Flights can now be logged with a date without launch or landing times.",
-      "2026-12-10": "Flugbuech has a dark mode! Choose between a light theme, a dark theme or your system setting in the navigation bar."
+      "2026-12-10": "Flugbuech has a dark mode! Choose between a light theme, a dark theme or your system setting in the navigation bar.",
+      "2026-12-11": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates."
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",
@@ -224,10 +226,13 @@
     "error--elevation-empty": "Elevation must not be empty",
     "error--latitude-empty": "If longitude is set, latitude must not be empty",
     "error--longitude-empty": "If latitude is set, longitude must not be empty",
+    "error--lookup-failed": "Could not determine the country code and elevation of the marker position",
     "error--name-empty": "Name must not be empty",
     "error--update-error": "The location could not be updated due to an error on the server: {message}",
     "prose--add-success": "Location “{name}” successfully added",
     "prose--hint-double-click": "Note: Double-click or double-tap on the map to update the location coordinates.",
+    "prose--lookup-success": "Set from the marker position: country code {countryCode}, elevation {elevation} (source: {source})",
+    "prose--lookup-success-elevation": "Set from the marker position: elevation {elevation} (source: {source})",
     "prose--update-success": "Location “{name}” successfully updated",
     "title--associated-flights": "Associated Flights",
     "title--coordinates": "Coordinates",
