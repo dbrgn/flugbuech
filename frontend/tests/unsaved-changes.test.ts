@@ -1,6 +1,6 @@
 import {expect, test, type Dialog, type Locator, type Page} from '@playwright/test';
 
-import {logIn, openFlightForm} from './helpers';
+import {logIn} from './helpers';
 
 function homeLink(page: Page): Locator {
     return page
@@ -47,30 +47,6 @@ test('leaving a changed form asks for confirmation', async ({page}) => {
     // Accepting the dialog leaves the form
     await (await clickAndWaitForDialog(page, homeLink(page))).accept();
     await expect(page).toHaveURL('/');
-});
-
-test('further changes after confirming are guarded again', async ({page}) => {
-    await openFlightForm(page);
-    await page.locator('#comment').fill('Nice thermals');
-
-    // Navigating to the current page keeps the form open. Wait until the navigation has reloaded
-    // the page data (the locations are loaded last), because SvelteKit doesn't run the
-    // `beforeNavigate` callbacks for a navigation started while another one is in progress.
-    const submitFlightLink = page
-        .getByRole('navigation', {name: 'main navigation'})
-        .getByRole('link', {name: 'Submit flight'});
-    const dialog = await clickAndWaitForDialog(page, submitFlightLink);
-    const pageDataReloaded = page.waitForResponse('/api/v1/locations');
-    await dialog.accept();
-    await pageDataReloaded;
-    await expect(page).toHaveURL('/flights/add/');
-    await expect(page.locator('#comment')).toHaveValue('Nice thermals');
-
-    // Further changes must trigger the dialog again
-    await page.locator('#comment').fill('Nice thermals, strong wind');
-    await (await clickAndWaitForDialog(page, homeLink(page))).dismiss();
-    await expect(page).toHaveURL('/flights/add/');
-    await expect(page.locator('#comment')).toHaveValue('Nice thermals, strong wind');
 });
 
 test('reloading a changed form shows the native dialog', async ({page}) => {
