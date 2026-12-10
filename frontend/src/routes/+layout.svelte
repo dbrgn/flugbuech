@@ -1,10 +1,10 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
-  import CountryFlag from '#lib/components/CountryFlag.svelte';
+  import LanguageSwitcher from '#lib/components/LanguageSwitcher.svelte';
   import NavbarItem from '#lib/components/NavbarItem.svelte';
   import ThemeSwitcher from '#lib/components/ThemeSwitcher.svelte';
-  import {changeLanguage, i18n, initializeI18n} from '#lib/i18n.ts';
+  import {i18n, initializeI18n} from '#lib/i18n.ts';
   import {loginState, refreshLoginState} from '#lib/stores.ts';
   import {initializeTheme} from '#lib/theme.ts';
 
@@ -120,12 +120,7 @@
     </div>
     <div class="navbar-end">
       <ThemeSwitcher />
-      <div class="navbar-item language-switcher">
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
-        <a href="." on:click={() => changeLanguage('de')}><CountryFlag countryCode="de" /></a>
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Only triggers the click handler, stays on the current page -->
-        <a href="." on:click={() => changeLanguage('en')}><CountryFlag countryCode="gb" /></a>
-      </div>
+      <LanguageSwitcher />
       <div class="navbar-item">
         <div class="buttons">
           {#if $loginState?.username}
@@ -244,13 +239,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-  }
-
-  .language-switcher {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    padding-right: 0;
   }
 
   /** Bulma CSS variable customization */

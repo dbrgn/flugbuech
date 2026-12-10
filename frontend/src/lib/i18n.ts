@@ -50,7 +50,7 @@ export const LOCALE_NAMES: {[L in keyof typeof resources]: string} = {
 
 export type Locale = (typeof LOCALES)[number];
 
-const FALLBACK_LOCALE: Locale = 'en' as const;
+export const FALLBACK_LOCALE: Locale = 'en' as const;
 
 /**
  * Determine the browser's most preferred locale that we support, or fall back to the default locale

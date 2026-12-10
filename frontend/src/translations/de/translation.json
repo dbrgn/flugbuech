@@ -204,6 +204,9 @@
     "title--news": "News",
     "title--overview": "Übersicht"
   },
+  "language": {
+    "title": "Sprache"
+  },
   "layout": {
     "contact": "Kontakt",
     "issue-tracker": "Issue-Tracker",
