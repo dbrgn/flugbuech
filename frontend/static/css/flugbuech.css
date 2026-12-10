@@ -7,10 +7,10 @@
 /* More subtle link colors, used e.g. in the flight list */
 
 a.subtle-link {
-  color: #363636;
+  color: var(--bulma-text-strong);
 }
 a.subtle-link:hover {
-  color: #777;
+  color: var(--bulma-text-weak);
 }
 
 /* Prevent line breaks in critical columns */
@@ -38,12 +38,12 @@ p + .spaced-headers {
 }
 
 footer {
-  color: #777;
+  color: var(--bulma-text-weak);
   font-size: 0.8em;
 }
 
 .formhint {
-  color: #777;
+  color: var(--bulma-text-weak);
   font-size: 0.8em;
 }
 

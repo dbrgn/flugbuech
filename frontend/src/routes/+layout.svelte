@@ -252,16 +252,39 @@
   /** Bulma CSS variable customization */
 
   :root {
+    /* Use dark native form controls and scrollbars when the system prefers a dark theme */
+    color-scheme: light dark;
+
     /* Link color: A more soft, slightly desaturated blue */
     --bulma-link-h: 204.1deg;
     --bulma-link-s: 80%;
-    --bulma-link-on-scheme-l: 45%;
-    --bulma-active-color-l-delta: -25%;
 
     /* Primary color: Blue instead of teal */
     --bulma-primary-h: 204.1deg;
     --bulma-primary-s: 85.8%;
     --bulma-primary-l: 50.4%;
+  }
+
+  :global(:root[data-theme='light']) {
+    color-scheme: light;
+  }
+
+  :global(:root[data-theme='dark']) {
+    color-scheme: dark;
+  }
+
+  /* Link color, light theme only: Darker links on the light background. The dark theme uses the
+     Bulma defaults, since these values would make links barely readable on a dark background. */
+  :global(:root[data-theme='light']) {
+    --bulma-link-on-scheme-l: 45%;
+    --bulma-active-color-l-delta: -25%;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='dark'])) {
+      --bulma-link-on-scheme-l: 45%;
+      --bulma-active-color-l-delta: -25%;
+    }
   }
 
   :global(.button) {
