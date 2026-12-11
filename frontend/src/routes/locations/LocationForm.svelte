@@ -54,24 +54,28 @@
     mapbox: 'Mapbox',
   };
   let lookupController: AbortController | undefined;
-  async function fillDetailsFromPosition(position: {
-    lng: number | null;
-    lat: number | null;
-  }): Promise<void> {
+  // The latest lookup, which never rejects. Submitting the form waits for it.
+  let pendingLookup: Promise<void> | undefined;
+  function fillDetailsFromPosition(position: {lng: number | null; lat: number | null}): void {
+    // Cancel a pending lookup for a previous position (also if the new position is not valid,
+    // e.g. when clearing the coordinates)
+    lookupController?.abort();
     if (!isValidPos(position)) {
       return;
     }
-
-    // Cancel a pending lookup for a previous position
-    lookupController?.abort();
     const controller = new AbortController();
     lookupController = controller;
-
+    pendingLookup = lookUpAndFillDetails(position, controller.signal);
+  }
+  async function lookUpAndFillDetails(
+    position: {lng: number; lat: number},
+    signal: AbortSignal,
+  ): Promise<void> {
     let details: LocationDetails;
     try {
-      details = await lookupLocationDetails(position.lng, position.lat, controller.signal);
+      details = await lookupLocationDetails(position.lng, position.lat, signal);
     } catch (error) {
-      if (controller.signal.aborted) {
+      if (signal.aborted) {
         return;
       }
       console.error('Could not look up the country code and elevation', error);
@@ -82,7 +86,7 @@
       });
       return;
     }
-    if (controller.signal.aborted) {
+    if (signal.aborted) {
       return;
     }
 
@@ -191,6 +195,14 @@
 
   async function submitForm(): Promise<void> {
     submitEnabled = false;
+    // Submit the country code and elevation of the current position, e.g. when submitting right
+    // after entering the coordinates. While waiting, the position may change again, which starts
+    // a new lookup. (Once submitting, the form is inert, so no further lookups can start.)
+    let awaitedLookup: Promise<void> | undefined;
+    while (awaitedLookup !== pendingLookup) {
+      awaitedLookup = pendingLookup;
+      await awaitedLookup;
+    }
     validateAll();
     const allFieldsValid = Object.values(fieldErrors).every((error) => error === undefined);
     if (allFieldsValid) {
@@ -387,7 +399,7 @@
           step="0.000001"
           bind:this={latitudeInput}
           bind:value={latitude}
-          on:change={() => void fillDetailsFromPosition({lng: longitude, lat: latitude})}
+          on:change={() => fillDetailsFromPosition({lng: longitude, lat: latitude})}
           placeholder="47.29553"
         />
         <div class="icon is-small is-left">
@@ -417,7 +429,7 @@
           step="0.000001"
           bind:this={longitudeInput}
           bind:value={longitude}
-          on:change={() => void fillDetailsFromPosition({lng: longitude, lat: latitude})}
+          on:change={() => fillDetailsFromPosition({lng: longitude, lat: latitude})}
           placeholder="8.91927"
         />
         <div class="icon is-small is-left">
@@ -438,7 +450,7 @@
         editable={true}
         center={location?.coordinates}
         zoom={location?.coordinates !== undefined ? 13 : undefined}
-        onMarkerMove={(position) => void fillDetailsFromPosition(position)}
+        onMarkerMove={(position) => fillDetailsFromPosition(position)}
       />
     </div>
 
