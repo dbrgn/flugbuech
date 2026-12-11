@@ -1,12 +1,18 @@
 <script lang="ts">
-  import {onMount} from 'svelte';
+  import {onDestroy, onMount} from 'svelte';
 
   import {apiPost, extractResponseError} from '#lib/api.ts';
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import SingleMap from '#lib/components/SingleMap.svelte';
+  import {isValidPos} from '#lib/components/map.ts';
   import {i18n} from '#lib/i18n.ts';
-  import {addFlash} from '#lib/stores.ts';
+  import {
+    lookupLocationDetails,
+    type ElevationSource,
+    type LocationDetails,
+  } from '#lib/location-lookup.ts';
+  import {addFlash, showToast} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
 
@@ -40,6 +46,77 @@
   $: if (countryCode.length > 0) {
     countryCode = countryCode.toLocaleUpperCase();
   }
+
+  // Fill in the country code and elevation when the user changes the position (but not for the
+  // initial position of an existing location)
+  const ELEVATION_SOURCE_NAMES: Record<ElevationSource, string> = {
+    swisstopo: 'swisstopo',
+    mapbox: 'Mapbox',
+  };
+  let lookupController: AbortController | undefined;
+  // The latest lookup, which never rejects. Submitting the form waits for it.
+  let pendingLookup: Promise<void> | undefined;
+  function fillDetailsFromPosition(position: {lng: number | null; lat: number | null}): void {
+    // Cancel a pending lookup for a previous position (also if the new position is not valid,
+    // e.g. when clearing the coordinates)
+    lookupController?.abort();
+    if (!isValidPos(position)) {
+      return;
+    }
+    const controller = new AbortController();
+    lookupController = controller;
+    pendingLookup = lookUpAndFillDetails(position, controller.signal);
+  }
+  async function lookUpAndFillDetails(
+    position: {lng: number; lat: number},
+    signal: AbortSignal,
+  ): Promise<void> {
+    let details: LocationDetails;
+    try {
+      details = await lookupLocationDetails(position.lng, position.lat, signal);
+    } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
+      console.error('Could not look up the country code and elevation', error);
+      showToast({
+        message: $i18n.t('location.error--lookup-failed'),
+        severity: 'warning',
+        icon: 'fa-triangle-exclamation',
+      });
+      return;
+    }
+    if (signal.aborted) {
+      return;
+    }
+
+    elevation = details.elevation;
+    const elevationText = `${details.elevation} ${$i18n.t('common.unit--m-asl')}`;
+    const source = ELEVATION_SOURCE_NAMES[details.elevationSource];
+    if (details.countryCode === undefined) {
+      // E.g. at sea
+      showToast({
+        message: $i18n.t('location.prose--lookup-success-elevation', {
+          elevation: elevationText,
+          source,
+        }),
+        severity: 'success',
+        icon: 'fa-wand-magic-sparkles',
+      });
+      return;
+    }
+    countryCode = details.countryCode;
+    showToast({
+      message: $i18n.t('location.prose--lookup-success', {
+        countryCode: details.countryCode,
+        elevation: elevationText,
+        source,
+      }),
+      severity: 'success',
+      icon: 'fa-wand-magic-sparkles',
+    });
+  }
+  onDestroy(() => lookupController?.abort());
 
   // Element references
   let longitudeInput: HTMLInputElement | null;
@@ -118,6 +195,14 @@
 
   async function submitForm(): Promise<void> {
     submitEnabled = false;
+    // Submit the country code and elevation of the current position, e.g. when submitting right
+    // after entering the coordinates. While waiting, the position may change again, which starts
+    // a new lookup. (Once submitting, the form is inert, so no further lookups can start.)
+    let awaitedLookup: Promise<void> | undefined;
+    while (awaitedLookup !== pendingLookup) {
+      awaitedLookup = pendingLookup;
+      await awaitedLookup;
+    }
     validateAll();
     const allFieldsValid = Object.values(fieldErrors).every((error) => error === undefined);
     if (allFieldsValid) {
@@ -314,6 +399,7 @@
           step="0.000001"
           bind:this={latitudeInput}
           bind:value={latitude}
+          on:change={() => fillDetailsFromPosition({lng: longitude, lat: latitude})}
           placeholder="47.29553"
         />
         <div class="icon is-small is-left">
@@ -343,6 +429,7 @@
           step="0.000001"
           bind:this={longitudeInput}
           bind:value={longitude}
+          on:change={() => fillDetailsFromPosition({lng: longitude, lat: latitude})}
           placeholder="8.91927"
         />
         <div class="icon is-small is-left">
@@ -363,6 +450,7 @@
         editable={true}
         center={location?.coordinates}
         zoom={location?.coordinates !== undefined ? 13 : undefined}
+        onMarkerMove={(position) => fillDetailsFromPosition(position)}
       />
     </div>
 

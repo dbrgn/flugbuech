@@ -12,6 +12,13 @@ Security.
 
 ## [Unreleased]
 
+### Added
+
+- Fill in the country code and elevation of a location when setting its
+  position on the map or entering its coordinates (elevation from swisstopo
+  in Switzerland and Liechtenstein, from Mapbox elsewhere)
+- Show short-lived notifications (toasts) at the bottom of the page
+
 ### Changed
 
 - Upgrade the map library MapLibre GL JS to version 6. Maps now require a
