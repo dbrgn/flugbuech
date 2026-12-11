@@ -40,3 +40,17 @@ export function formatDateTime(datetime: Date): string {
 export function formatDistance(km: number): string {
     return `${km.toFixed(2).replace(/\.?0*$/g, '')} km`;
 }
+
+/**
+ * Format a part of a total as a rounded percentage. Returns "<1%" for a non-zero part that would
+ * otherwise be rounded down to "0%".
+ *
+ * Example: formatPercentage(1, 3) === "33%"
+ */
+export function formatPercentage(part: number, total: number): string {
+    const percentage = Math.round((part / total) * 100);
+    if (percentage === 0 && part > 0) {
+        return '<1%';
+    }
+    return `${percentage}%`;
+}

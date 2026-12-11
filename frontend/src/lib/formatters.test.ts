@@ -1,6 +1,6 @@
 import {describe, it, expect} from 'vitest';
 
-import {formatDistance, formatDuration} from './formatters';
+import {formatDistance, formatDuration, formatPercentage} from './formatters';
 
 describe('formatDuration', () => {
     const testCases = [
@@ -33,6 +33,23 @@ describe('formatDistance', () => {
     for (const [km, expected] of testCases) {
         it(`formats ${km} km`, () => {
             expect(formatDistance(km)).to.equal(expected);
+        });
+    }
+});
+
+describe('formatPercentage', () => {
+    const testCases = [
+        [0, 10, '0%'],
+        [1, 3, '33%'],
+        [2, 3, '67%'],
+        [1, 2, '50%'],
+        [10, 10, '100%'],
+        [1, 1000, '<1%'],
+    ] as const;
+
+    for (const [part, total, expected] of testCases) {
+        it(`formats ${part} of ${total}`, () => {
+            expect(formatPercentage(part, total)).to.equal(expected);
         });
     }
 });
