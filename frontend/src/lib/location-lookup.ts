@@ -18,6 +18,11 @@ const MAPBOX_WORLDVIEW = 'US';
  */
 const MAPBOX_TERRAIN_ZOOM = 14;
 
+/**
+ * Maximum absolute latitude of Web Mercator tiles, which is also the limit of the Mapbox APIs.
+ */
+const MAX_LATITUDE = 85.051129;
+
 export type ElevationSource = 'swisstopo' | 'mapbox';
 
 export interface LocationDetails {
@@ -30,29 +35,50 @@ export interface LocationDetails {
 }
 
 /**
+ * Normalize a longitude to the range [-180, 180), e.g. 180 to -180 (the same meridian).
+ */
+export function normalizeLongitude(lng: number): number {
+    // Return longitudes within the range unchanged, avoiding floating point errors
+    if (lng >= -180 && lng < 180) {
+        return lng;
+    }
+    return ((((lng + 180) % 360) + 360) % 360) - 180;
+}
+
+/**
  * Look up the country code and elevation of a position.
  *
  * The country code is looked up with Mapbox. The elevation is looked up with swisstopo in
  * Switzerland and Liechtenstein (more precise), and with Mapbox elsewhere.
+ *
+ * Positions close to the poles (beyond the latitude range of Web Mercator tiles) are not supported.
  */
 export async function lookupLocationDetails(
     lng: number,
     lat: number,
     signal: AbortSignal,
 ): Promise<LocationDetails> {
+    // Validate parameters
+    if (Math.abs(lat) > MAX_LATITUDE) {
+        throw new Error(`Latitude ${lat} is outside of the supported range of ±${MAX_LATITUDE}`);
+    }
+
+    // Normalize longitude (since it is circular: 190° is the same as -170°)
+    const normalizedLng = normalizeLongitude(lng);
+
     // Determine country
-    const countryCode = await lookupCountryCode(lng, lat, signal);
+    const countryCode = await lookupCountryCode(normalizedLng, lat, signal);
 
     // Determine elevation
     let elevationDetails: Pick<LocationDetails, 'elevation' | 'elevationSource'>;
     if (countryCode !== undefined && SWISSTOPO_COUNTRY_CODES.includes(countryCode)) {
         elevationDetails = {
-            elevation: await lookupSwisstopoElevation(lng, lat, signal),
+            elevation: await lookupSwisstopoElevation(normalizedLng, lat, signal),
             elevationSource: 'swisstopo',
         };
     } else {
         elevationDetails = {
-            elevation: await lookupMapboxElevation(lng, lat, signal),
+            elevation: await lookupMapboxElevation(normalizedLng, lat, signal),
             elevationSource: 'mapbox',
         };
     }

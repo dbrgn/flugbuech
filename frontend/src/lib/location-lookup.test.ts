@@ -1,6 +1,31 @@
 import {describe, it, expect} from 'vitest';
 
-import {decodeTerrainRgb, selectCountryCode, tilePixel, wgs84ToLv95} from './location-lookup';
+import {
+    decodeTerrainRgb,
+    normalizeLongitude,
+    selectCountryCode,
+    tilePixel,
+    wgs84ToLv95,
+} from './location-lookup';
+
+describe('normalizeLongitude', () => {
+    it('keeps longitudes within [-180, 180)', () => {
+        expect(normalizeLongitude(0)).toBe(0);
+        expect(normalizeLongitude(9.4116)).toBe(9.4116);
+        expect(normalizeLongitude(-180)).toBe(-180);
+        expect(normalizeLongitude(179.5)).toBe(179.5);
+    });
+
+    it('wraps other longitudes into [-180, 180)', () => {
+        expect(normalizeLongitude(180)).toBe(-180);
+        expect(normalizeLongitude(190)).toBeCloseTo(-170);
+        expect(normalizeLongitude(-190)).toBeCloseTo(170);
+    });
+
+    it('results in a valid tile at the antimeridian', () => {
+        expect(tilePixel(normalizeLongitude(180), 0, 14, 256).tileX).toBe(0);
+    });
+});
 
 describe('wgs84ToLv95', () => {
     it('converts the swisstopo reference point', () => {
