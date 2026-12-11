@@ -1,7 +1,7 @@
 <script lang="ts">
   import CountryFlag from '#lib/components/CountryFlag.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
-  import {formatDuration} from '#lib/formatters.ts';
+  import {formatDuration, formatPercentage} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
@@ -50,7 +50,12 @@
               <tr>
                 <td>{stats.year}</td>
                 <td>{stats.flightCount}</td>
-                <td>{stats.hikeandflyCount}</td>
+                <td class="hikeandfly">
+                  {stats.hikeandflyCount}{#if stats.hikeandflyCount > 0}
+                    <span class="percentage has-text-grey is-size-7">
+                      ({formatPercentage(stats.hikeandflyCount, stats.flightCount)})
+                    </span>{/if}
+                </td>
                 <td>
                   {#if stats.flightSeconds}{formatDuration(stats.flightSeconds)} h{:else}?{/if}{#if stats.flightSecondsIncomplete}&nbsp;<sup>
                       {#if data.flightsWithoutDate > 0}2{:else}1{/if}
@@ -75,7 +80,12 @@
                   </sup>{/if}
               </td>
               <td>{data.flightCountTotal}</td>
-              <td>{data.hikeandflyCountTotal}</td>
+              <td class="hikeandfly">
+                {data.hikeandflyCountTotal}{#if data.hikeandflyCountTotal > 0}
+                  <span class="percentage has-text-grey is-size-7">
+                    ({formatPercentage(data.hikeandflyCountTotal, data.flightCountTotal)})
+                  </span>{/if}
+              </td>
               <td>
                 {formatDuration(
                   data.flightTimeTotal,
@@ -160,3 +170,14 @@
     </div>
   </div>
 </section>
+
+<style>
+  /* Keep the count and the percentage on the same line */
+  .hikeandfly {
+    white-space: nowrap;
+  }
+
+  .percentage {
+    margin-left: 0.25em;
+  }
+</style>

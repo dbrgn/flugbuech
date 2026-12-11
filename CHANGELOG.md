@@ -12,6 +12,11 @@ Security.
 
 ## [Unreleased]
 
+### Added
+
+- Stats: Show the share of hike & fly flights as a percentage next to the
+  hike & fly count in the yearly stats
+
 ### Changed
 
 - Upgrade the map library MapLibre GL JS to version 6. Maps now require a
