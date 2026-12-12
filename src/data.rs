@@ -236,7 +236,11 @@ pub fn delete_glider_by_id(conn: &mut PgConnection, id: i32) -> QueryResult<()> 
 }
 
 /// Create a new flight.
-pub fn create_flight(conn: &mut PgConnection, flight: &NewFlight, igc: Option<Vec<u8>>) -> Flight {
+pub fn create_flight(
+    conn: &mut PgConnection,
+    flight: &NewFlight,
+    igc: Option<Vec<u8>>,
+) -> QueryResult<Flight> {
     conn.transaction::<Flight, Error, _>(|conn| {
         // Create flight
         let flight: Flight = diesel::insert_into(flights::table)
@@ -255,7 +259,6 @@ pub fn create_flight(conn: &mut PgConnection, flight: &NewFlight, igc: Option<Ve
 
         Ok(flight)
     })
-    .expect("Transaction for create_flight failed")
 }
 
 /// Create multiple new flights. Return the number of rows affected.
@@ -266,11 +269,9 @@ pub fn create_flights(conn: &mut PgConnection, flights: &[NewFlight]) -> QueryRe
 }
 
 /// Save an updated flight in the database.
-pub fn update_flight(conn: &mut PgConnection, flight: &Flight) {
-    diesel::update(flight)
-        .set(flight)
-        .execute(conn)
-        .expect("Could not update flight");
+pub fn update_flight(conn: &mut PgConnection, flight: &Flight) -> QueryResult<()> {
+    diesel::update(flight).set(flight).execute(conn)?;
+    Ok(())
 }
 
 /// Delete a flight.

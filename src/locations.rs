@@ -572,7 +572,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         // Delete locations from user 2: Forbidden
         for location_id in [location1.id, location2.id] {

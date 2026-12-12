@@ -460,7 +460,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
         let t1 = Utc::now() - Duration::from_secs(3600);
         for i in [0, 1] {
             data::create_flight(
@@ -474,7 +475,8 @@ mod tests {
                     ..Default::default()
                 },
                 None,
-            );
+            )
+            .unwrap();
         }
         let resp = get_gliders!(ctx.auth_cookie_user1());
         let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
@@ -492,7 +494,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
         let resp = get_gliders!(ctx.auth_cookie_user1());
         let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
         assert_eq!(gliders.len(), 1);

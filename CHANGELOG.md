@@ -27,6 +27,9 @@ Security.
 - Show the correct map layers when switching the map type quickly
 - Add the missing space in the message after updating a flight ("Flight42
   successfully updated")
+- Show an error message instead of failing with an internal server error
+  when adding or editing a flight with a flight number that is already in
+  use
 
 ## [1.0.0] - 2026-12-10
 

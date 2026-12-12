@@ -7,6 +7,7 @@ use chrono::{
     naive::{NaiveDate, NaiveDateTime, NaiveTime},
     DateTime, Utc,
 };
+use diesel::result::{DatabaseErrorKind, Error as DieselError, QueryResult};
 use rocket::{
     delete, get,
     http::{ContentType, Header, Status},
@@ -511,6 +512,19 @@ impl FlightAddUpdateForm {
     }
 }
 
+/// Map a database error that occurred while saving a flight to an API error.
+fn flight_save_error(error: DieselError, number: Option<i32>) -> ApiError {
+    // The only unique constraint on flights is the flight number per user
+    if let DieselError::DatabaseError(DatabaseErrorKind::UniqueViolation, _) = error {
+        let number = number.map(|n| format!(" {n}")).unwrap_or_default();
+        return ApiError::Conflict {
+            message: format!("Flight number{number} is already in use"),
+        };
+    }
+    log::error!("Could not save flight: {error}");
+    ApiError::InternalError
+}
+
 #[post("/flights", data = "<data>")]
 pub async fn add(
     user: auth::AuthUser,
@@ -545,15 +559,18 @@ pub async fn add(
         })?;
 
     // Insert flight into database
+    let number = new_flight.number;
     database
-        .run(move |db| {
-            data::create_flight(db, &new_flight, igc_bytes);
+        .run(move |db| -> QueryResult<()> {
+            data::create_flight(db, &new_flight, igc_bytes)?;
             log::info!("Created flight for user {}", user.id);
             if let Some(glider_id) = new_flight.glider_id {
                 data::update_user_last_glider(db, &user, glider_id);
             }
+            Ok(())
         })
-        .await;
+        .await
+        .map_err(|e| flight_save_error(e, number))?;
 
     Ok(Status::Created)
 }
@@ -626,10 +643,10 @@ pub async fn edit(
     flight.video_url = new_flight.video_url;
 
     // Save changes
-    // TODO: Error handling
+    let number = flight.number;
     database
-        .run(move |db| {
-            data::update_flight(db, &flight);
+        .run(move |db| -> QueryResult<()> {
+            data::update_flight(db, &flight)?;
             // Note: Only add IGC data if flight doesn't have IGC data yet. Never modify IGC.
             let has_igc = data::flight_has_igc(db, &flight);
             if !has_igc {
@@ -637,8 +654,10 @@ pub async fn edit(
                     data::update_igc(db, &flight, &data);
                 }
             }
+            Ok(())
         })
-        .await;
+        .await
+        .map_err(|e| flight_save_error(e, number))?;
 
     Ok(Status::NoContent)
 }
@@ -970,7 +989,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         let resp = client
             .post(format!("/flights/{}", flight.id))
@@ -998,7 +1018,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         // Flight details
         let resp = client
@@ -1021,6 +1042,63 @@ mod tests {
         let json: rocket::serde::json::Value = resp.into_json().unwrap();
         assert_eq!(json["flights"][0]["launchDate"], "2024-05-01");
         assert!(json["flights"][0].get("launchTime").is_none());
+    }
+
+    #[test]
+    fn add_and_edit_with_taken_number() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let post = |url: String, body: &str| {
+            client
+                .post(url)
+                .header(ContentType::JSON)
+                .body(body)
+                .private_cookie(ctx.auth_cookie_user1())
+                .cookie(ctx.username_cookie())
+                .dispatch()
+        };
+        let assert_conflict = |resp: rocket::local::blocking::LocalResponse, number: i32| {
+            assert_eq!(resp.status(), Status::Conflict);
+            let json: rocket::serde::json::Value = resp.into_json().unwrap();
+            assert_eq!(
+                json["error"]["description"],
+                format!("Flight number {number} is already in use")
+            );
+        };
+
+        // Add flights 1 and 2
+        assert_eq!(
+            post("/flights".into(), r#"{"number":1}"#).status(),
+            Status::Created
+        );
+        assert_eq!(
+            post("/flights".into(), r#"{"number":2}"#).status(),
+            Status::Created
+        );
+
+        // Adding another flight 1 fails
+        assert_conflict(post("/flights".into(), r#"{"number":1}"#), 1);
+
+        // Changing the number of flight 2 to 1 fails
+        let flights = data::get_flights_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        let flight2 = flights.iter().find(|f| f.number == Some(2)).unwrap();
+        assert_conflict(post(format!("/flights/{}", flight2.id), r#"{"number":1}"#), 1);
+
+        // Nothing was changed
+        let flights = data::get_flights_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        let mut numbers: Vec<_> = flights.iter().map(|f| f.number).collect();
+        numbers.sort();
+        assert_eq!(numbers, vec![Some(1), Some(2)]);
+
+        // Another user can use the same number
+        let resp = client
+            .post("/flights")
+            .header(ContentType::JSON)
+            .body(r#"{"number":1}"#)
+            .private_cookie(ctx.auth_cookie_user2())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Created);
     }
 
     #[test]
@@ -1047,7 +1125,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
         let flight2 = data::create_flight(
             &mut ctx.force_get_conn(),
             &NewFlight {
@@ -1056,7 +1135,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         // Delete flight 1 from user 1: OK
         let resp = delete_flight!(flight1.id, ctx.auth_cookie_user1());

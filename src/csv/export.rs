@@ -144,7 +144,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         let response = client
             .get("/flights/export_csv")
@@ -258,7 +259,8 @@ mod tests {
                 hikeandfly: false,
             },
             None,
-        );
+        )
+        .unwrap();
         data::create_flight(
             &mut ctx.force_get_conn(),
             &NewFlight {
@@ -276,7 +278,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         // Target account (testuser2): same gliders/locations by name, no flights yet
         let glider2 = data::create_glider(
@@ -390,7 +393,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         let csv = export_user1(&ctx);
         let row: Vec<&str> = csv.lines().nth(1).unwrap().split(',').collect();
@@ -416,7 +420,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         let csv = export_user1(&ctx);
         let result = analyze_csv(csv.into_bytes(), &ctx.testuser2.user, &mut ctx.force_get_conn());

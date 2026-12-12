@@ -584,7 +584,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
         data::create_flight(
             &mut ctx.force_get_conn(),
             &NewFlight {
@@ -593,7 +594,8 @@ mod tests {
                 ..Default::default()
             },
             None,
-        );
+        )
+        .unwrap();
 
         let result = analyze("number\n34\n12", Some(ctx));
         assert_eq!(

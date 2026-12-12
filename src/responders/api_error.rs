@@ -46,6 +46,8 @@ pub enum ApiError {
     InvalidData { message: String },
     IoError { message: String },
     NotFound,
+    Conflict { message: String },
+    InternalError,
 }
 
 #[rocket::async_trait]
@@ -92,6 +94,28 @@ impl<'r> response::Responder<'r, 'static> for ApiError {
                         code: 404,
                         reason: "NotFound",
                         description: "Requested data not found".into(),
+                    },
+                })
+                .unwrap(),
+            ),
+            ApiError::Conflict { message } => (
+                Status::Conflict,
+                json::to_string(&RocketError {
+                    error: RocketErrorInner {
+                        code: 409,
+                        reason: "Conflict",
+                        description: message.into(),
+                    },
+                })
+                .unwrap(),
+            ),
+            ApiError::InternalError => (
+                Status::InternalServerError,
+                json::to_string(&RocketError {
+                    error: RocketErrorInner {
+                        code: 500,
+                        reason: "InternalServerError",
+                        description: "Internal server error".into(),
                     },
                 })
                 .unwrap(),
