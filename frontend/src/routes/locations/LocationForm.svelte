@@ -275,14 +275,15 @@
     </label>
     <div class="field">
       <div class="control has-icons-left">
+        <!-- Elevations on land range from the Dead Sea shore (-430 m) to Mount Everest (8849 m) -->
         <input
           class="input"
           class:error={fieldErrors.elevation !== undefined}
           type="number"
           id="elevation"
           name="elevation"
-          min="-200"
-          max="8000"
+          min="-500"
+          max="9000"
           step="1"
           bind:value={elevation}
           required
