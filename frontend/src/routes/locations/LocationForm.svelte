@@ -1,11 +1,12 @@
 <script lang="ts">
-  import {onMount} from 'svelte';
+  import {onDestroy, onMount} from 'svelte';
 
   import {apiPost, extractResponseError} from '#lib/api.ts';
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import SingleMap from '#lib/components/SingleMap.svelte';
   import {i18n} from '#lib/i18n.ts';
+  import {LocationAutofill} from '#lib/location-autofill.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
@@ -41,6 +42,25 @@
     countryCode = countryCode.toLocaleUpperCase();
   }
 
+  // Fill in the country code and elevation when the user changes the position
+  let lookupPending = false;
+  const autofill = new LocationAutofill({
+    getValues: () => ({countryCode, elevation}),
+    fill: (details) => {
+      elevation = details.elevation;
+      // At sea, there is no country code
+      if (details.countryCode !== undefined) {
+        countryCode = details.countryCode;
+      }
+    },
+    onPendingChange: (pending) => (lookupPending = pending),
+  });
+  let destroyed = false;
+  onDestroy(() => {
+    destroyed = true;
+    autofill.cancel();
+  });
+
   // Element references
   let elevationInput: HTMLInputElement | null;
   let longitudeInput: HTMLInputElement | null;
@@ -56,8 +76,9 @@
 
   // Validation
   //
-  // Note: The browser's validation is disabled (`novalidate`), so that all fields are validated the
-  // same way, with the form's own error messages.
+  // Note: The browser's validation is disabled (`novalidate`), since it would block submitting the
+  // form while a lookup is still filling in required fields. Submitting waits for the lookup and
+  // then runs these validations.
 
   // Elevations on land range from the Dead Sea shore (-430 m) to Mount Everest (8849 m)
   const MIN_ELEVATION = -500;
@@ -148,6 +169,16 @@
 
   async function submitForm(): Promise<void> {
     submitEnabled = false;
+    // Make the form inert right away, so that the position can't change anymore (which would start
+    // a new lookup) while waiting for the pending lookup
+    submitting = true;
+    // Submit the country code and elevation of the current position, e.g. when submitting right
+    // after entering the coordinates
+    await autofill.settled();
+    if (destroyed) {
+      // The user left the form while waiting (e.g. using the navigation), don't submit it anymore
+      return;
+    }
     validateAll();
     const allFieldsValid = Object.values(fieldErrors).every((error) => error === undefined);
     if (allFieldsValid) {
@@ -157,7 +188,6 @@
       );
       const url =
         location === undefined ? '/api/v1/locations/' : `/api/v1/locations/${location.id}`;
-      submitting = true;
       try {
         const response = await apiPost(url, {
           name,
@@ -199,6 +229,7 @@
       }
     } else {
       console.warn('Some fields are not valid, not submitting form');
+      submitting = false;
       setTimeout(() => (submitEnabled = true), 200);
     }
   }
@@ -278,7 +309,7 @@
       {$i18n.t('location.title--country-code')} *
     </label>
     <div class="field">
-      <div class="control has-icons-left">
+      <div class="control has-icons-left" class:is-loading={lookupPending}>
         <input
           class="input"
           class:error={fieldErrors.countryCode !== undefined}
@@ -305,7 +336,7 @@
       {$i18n.t('location.title--elevation')} ({$i18n.t('common.unit--m-asl')}) *
     </label>
     <div class="field">
-      <div class="control has-icons-left">
+      <div class="control has-icons-left" class:is-loading={lookupPending}>
         <input
           class="input"
           class:error={fieldErrors.elevation !== undefined}
@@ -346,6 +377,7 @@
           step="0.000001"
           bind:this={latitudeInput}
           bind:value={latitude}
+          on:change={() => autofill.lookUp({lng: longitude, lat: latitude})}
           placeholder="47.29553"
         />
         <div class="icon is-small is-left">
@@ -375,6 +407,7 @@
           step="0.000001"
           bind:this={longitudeInput}
           bind:value={longitude}
+          on:change={() => autofill.lookUp({lng: longitude, lat: latitude})}
           placeholder="8.91927"
         />
         <div class="icon is-small is-left">
@@ -395,6 +428,7 @@
         editable={true}
         center={location?.coordinates}
         zoom={location?.coordinates !== undefined ? 13 : undefined}
+        onMarkerMove={(position) => autofill.lookUp(position)}
       />
     </div>
 
@@ -424,6 +458,16 @@
 <style>
   .field input.error {
     border: 1px solid #ff3860;
+  }
+
+  /* While loading, hide the spin buttons of number inputs, which would cover the loading spinner */
+  .control.is-loading input[type='number'] {
+    appearance: textfield;
+  }
+  .control.is-loading input[type='number']::-webkit-inner-spin-button,
+  .control.is-loading input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
   }
 
   .field-error {

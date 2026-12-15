@@ -25,6 +25,8 @@ for (const elevation of [-430, 8849]) {
     });
 }
 
+// Note: No combination of the entered coordinates is a valid position, so that no lookup (which
+// would fill in the elevation) is started
 for (const {description, values, error} of [
     {
         description: 'an elevation above the maximum',
