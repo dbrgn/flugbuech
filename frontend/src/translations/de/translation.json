@@ -31,6 +31,7 @@
     "title--username": "Benutzername"
   },
   "common": {
+    "action--close": "Schliessen",
     "action--no-cancel": "Nein, abbrechen",
     "action--submit": "Absenden",
     "action--yes-delete": "Ja, löschen",

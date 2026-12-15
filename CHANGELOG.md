@@ -16,6 +16,7 @@ Security.
 
 - Stats: Show the share of hike & fly flights as a percentage next to the
   hike & fly count in the yearly stats
+- Show short-lived notifications (toasts) at the bottom of the page
 
 ### Changed
 

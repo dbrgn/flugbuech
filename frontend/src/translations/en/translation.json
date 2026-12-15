@@ -31,6 +31,7 @@
     "title--username": "Username"
   },
   "common": {
+    "action--close": "Close",
     "action--no-cancel": "No, cancel",
     "action--submit": "Submit",
     "action--yes-delete": "Yes, delete",
