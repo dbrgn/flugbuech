@@ -42,10 +42,27 @@
   }
 
   // Element references
+  let elevationInput: HTMLInputElement | null;
   let longitudeInput: HTMLInputElement | null;
   let latitudeInput: HTMLInputElement | null;
 
+  /**
+   * Whether the number input contains text that is not a number (e.g. `1.e`). Its bound value is
+   * `null` then, like for an empty input.
+   */
+  function hasBadInput(input: HTMLInputElement | null): boolean {
+    return input?.validity.badInput === true;
+  }
+
   // Validation
+  //
+  // Note: The browser's validation is disabled (`novalidate`), so that all fields are validated the
+  // same way, with the form's own error messages.
+
+  // Elevations on land range from the Dead Sea shore (-430 m) to Mount Everest (8849 m)
+  const MIN_ELEVATION = -500;
+  const MAX_ELEVATION = 9000;
+
   const fields = ['name', 'countryCode', 'elevation', 'latitude', 'longitude'] as const;
   let fieldErrors: Record<(typeof fields)[number], string | undefined> = {
     name: undefined,
@@ -72,30 +89,43 @@
   }
   $: reactive(validateCountryCode, [countryCode]);
   function validateElevation(): void {
-    fieldErrors = {
-      ...fieldErrors,
-      elevation: elevation === null ? $i18n.t('location.error--elevation-empty') : undefined,
-    };
+    let error: string | undefined;
+    if (
+      hasBadInput(elevationInput) ||
+      (elevation !== null &&
+        (!Number.isInteger(elevation) || elevation < MIN_ELEVATION || elevation > MAX_ELEVATION))
+    ) {
+      error = $i18n.t('location.error--elevation-invalid', {
+        min: MIN_ELEVATION,
+        max: MAX_ELEVATION,
+      });
+    } else if (elevation === null) {
+      error = $i18n.t('location.error--elevation-empty');
+    }
+    fieldErrors = {...fieldErrors, elevation: error};
   }
   $: reactive(validateElevation, [elevation]);
   function validateLatitude(): void {
-    fieldErrors = {
-      ...fieldErrors,
-      latitude:
-        longitude !== null && latitude === null
-          ? $i18n.t('location.error--latitude-empty')
-          : undefined,
-    };
+    let error: string | undefined;
+    if (hasBadInput(latitudeInput) || (latitude !== null && (latitude < -90 || latitude > 90))) {
+      error = $i18n.t('location.error--latitude-invalid');
+    } else if (longitude !== null && latitude === null) {
+      error = $i18n.t('location.error--latitude-empty');
+    }
+    fieldErrors = {...fieldErrors, latitude: error};
   }
   $: reactive(validateLatitude, [latitude, longitude]);
   function validateLongitude(): void {
-    fieldErrors = {
-      ...fieldErrors,
-      longitude:
-        latitude !== null && longitude === null
-          ? $i18n.t('location.error--longitude-empty')
-          : undefined,
-    };
+    let error: string | undefined;
+    if (
+      hasBadInput(longitudeInput) ||
+      (longitude !== null && (longitude < -180 || longitude > 180))
+    ) {
+      error = $i18n.t('location.error--longitude-invalid');
+    } else if (latitude !== null && longitude === null) {
+      error = $i18n.t('location.error--longitude-empty');
+    }
+    fieldErrors = {...fieldErrors, longitude: error};
   }
   $: reactive(validateLongitude, [latitude, longitude]);
   function validateAll(): void {
@@ -214,6 +244,7 @@
 <div class="spaced-headers">
   <form
     method="post"
+    novalidate
     inert={submitting}
     on:submit={(event) => {
       event.preventDefault();
@@ -275,16 +306,16 @@
     </label>
     <div class="field">
       <div class="control has-icons-left">
-        <!-- Elevations on land range from the Dead Sea shore (-430 m) to Mount Everest (8849 m) -->
         <input
           class="input"
           class:error={fieldErrors.elevation !== undefined}
           type="number"
           id="elevation"
           name="elevation"
-          min="-500"
-          max="9000"
+          min={MIN_ELEVATION}
+          max={MAX_ELEVATION}
           step="1"
+          bind:this={elevationInput}
           bind:value={elevation}
           required
         />
