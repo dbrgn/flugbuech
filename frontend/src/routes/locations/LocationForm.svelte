@@ -239,7 +239,7 @@
     </div>
     {#if fieldErrors.name !== undefined}
       <div class="field-error">
-        {$i18n.t('common.error', {message: fieldErrors.longitude})}
+        {$i18n.t('common.error', {message: fieldErrors.name})}
       </div>
     {/if}
 
