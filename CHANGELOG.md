@@ -30,6 +30,9 @@ Security.
 - Show an error message instead of failing with an internal server error
   when adding or editing a flight with a flight number that is already in
   use
+- Don't redirect to the login page and back when opening a page that
+  requires a login (e.g. adding a flight) while logged in, which could
+  discard input entered right after the page loaded
 
 ## [1.0.0] - 2026-12-10
 

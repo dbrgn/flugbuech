@@ -45,10 +45,14 @@
     menuOpened = false;
   }
 
+  // Note: Refresh the login state before the pages are mounted (`onMount` of a page runs before
+  // the `onMount` of the layout), since some pages check it on mount. Otherwise, they consider
+  // the user logged out and redirect to the login page, which then redirects back.
+  refreshLoginState();
+
   onMount(() => {
     initializeI18n();
     initializeTheme();
-    refreshLoginState();
   });
 </script>
 
