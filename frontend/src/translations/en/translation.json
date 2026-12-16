@@ -167,7 +167,7 @@
   "home": {
     "faq": {
       "import": "Can I import or export flights?",
-      "import--answer-1": "Data import from CSV <1>is possible</1>. Export is not yet implemented.",
+      "import--answer-1": "Yes! You can <1>import flights from a CSV file</1>, and export them as CSV from the <2>flight list</2>.",
       "is-it-free": "Is it free?",
       "is-it-free-answer-1": "Yes, and there are no ads and no user tracking! Usually free things have a catch, but in this case I'm developing the flight log for my own needs, and others may use it too.",
       "name": "What does “Flugbuech” mean?",

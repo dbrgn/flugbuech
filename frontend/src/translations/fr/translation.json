@@ -167,7 +167,7 @@
   "home": {
     "faq": {
       "import": "Je peux importer ou exporter des vols?",
-      "import--answer-1": "L'import depuis un CSV <1>est possible</1>. L'export n'existe pas encore.",
+      "import--answer-1": "Oui! Tu peux <1>importer des vols depuis un fichier CSV</1> et les exporter en CSV depuis la <2>liste des vols</2>.",
       "is-it-free": "C'est gratuit?",
       "is-it-free-answer-1": "Oui, et il n'y a ni pub ni tracking! D'habitude, les choses gratuites cachent un piège, mais ici je développe le carnet de vol pour mes propres besoins, et d'autres peuvent aussi l'utiliser.",
       "name": "Que veut dire «Flugbuech»?",

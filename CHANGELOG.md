@@ -16,6 +16,11 @@ Security.
 
 - Translations to Spanish, French, Italian and Esperanto
 
+### Fixed
+
+- Mention the CSV export in the FAQ on the start page, which still claimed
+  that export isn't implemented yet
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

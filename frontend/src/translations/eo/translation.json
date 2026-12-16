@@ -167,7 +167,7 @@
   "home": {
     "faq": {
       "import": "Ĉu mi povas importi aŭ eksporti flugojn?",
-      "import--answer-1": "Importi el CSV <1>eblas</1>. Eksporto ankoraŭ ne ekzistas.",
+      "import--answer-1": "Jes! Vi povas <1>importi flugojn el CSV-dosiero</1> kaj eksporti ilin kiel CSV el la <2>listo de flugoj</2>.",
       "is-it-free": "Ĉu ĝi estas senpaga?",
       "is-it-free-answer-1": "Jes, kaj estas nek reklamoj nek spurado de uzantoj! Kutime senpagaj aferoj havas kaptilon, sed ĉi-kaze mi evoluigas la flugtaglibron por miaj propraj bezonoj, kaj aliaj ankaŭ rajtas uzi ĝin.",
       "name": "Kion signifas “Flugbuech”?",

@@ -91,6 +91,7 @@
 <p class="content">
   <SubstitutableText text={$i18n.t('home.faq.import--answer-1')}>
     <a slot="1" href={resolve('flights/import/csv/')} let:text>{text}</a>
+    <a slot="2" href={resolve('flights/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 
