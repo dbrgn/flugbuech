@@ -164,6 +164,25 @@ pub struct ApiFlight {
 
 // Date and time handling
 
+/// Earliest accepted launch date of a flight.
+pub(crate) const MIN_LAUNCH_DATE: civil::Date = civil::date(1900, 1, 1);
+
+/// Latest accepted launch date of a flight.
+pub(crate) const MAX_LAUNCH_DATE: civil::Date = civil::date(2100, 12, 31);
+
+/// Validate that a launch date is plausible.
+///
+/// This rejects typos (e.g. year 2205) and keeps the launch and landing
+/// timestamps within the range supported by [`Timestamp`].
+pub(crate) fn validate_launch_date(date: civil::Date) -> Result<(), String> {
+    if !(MIN_LAUNCH_DATE..=MAX_LAUNCH_DATE).contains(&date) {
+        return Err(format!(
+            "Launch date {date} must be between {MIN_LAUNCH_DATE} and {MAX_LAUNCH_DATE}"
+        ));
+    }
+    Ok(())
+}
+
 /// Combine a UTC date and optional UTC times into launch and landing timestamps.
 ///
 /// If both times are given and the landing time is earlier than the launch
@@ -482,7 +501,10 @@ impl FlightAddUpdateForm {
 
         // Validate and combine date and times
         let (launch_time, landing_time) = match self.launch_date {
-            Some(date) => combine_date_and_times(date, self.launch_time, self.landing_time),
+            Some(date) => {
+                validate_launch_date(date)?;
+                combine_date_and_times(date, self.launch_time, self.landing_time)
+            }
             None if self.launch_time.is_some() || self.landing_time.is_some() => {
                 return Err("Launch or landing time requires a date".into());
             }
@@ -945,6 +967,13 @@ mod tests {
         assert_eq!(flight.launch_time, None);
         assert_eq!(flight.landing_time, Some(utc_datetime(2024, 5, 1, 11, 0, 0)));
         data::delete_flight(&mut ctx.force_get_conn(), flight).unwrap();
+
+        // Implausible date
+        assert_eq!(post(r#"{"launchDate":"1899-12-31"}"#), Status::BadRequest);
+        assert_eq!(
+            post(r#"{"launchDate":"9999-12-31","launchTime":"10:00:00"}"#),
+            Status::BadRequest
+        );
 
         // Time without date
         assert_eq!(post(r#"{"launchTime":"10:00:00"}"#), Status::BadRequest);

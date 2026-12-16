@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::{
     auth, data,
-    flights::combine_date_and_times,
+    flights::{combine_date_and_times, validate_launch_date},
     models::{NewFlight, User},
     responders::ApiError,
     xcontest::is_valid_tracktype,
@@ -391,14 +391,18 @@ fn flight_process_date_time(
     warnings: &mut Vec<Message>,
 ) {
     let date = record.date.as_ref().and_then(|date_str| {
-        civil::Date::strptime("%Y-%m-%d", date_str)
-            .map_err(|_| {
-                warnings.push(Message::for_row(
-                    row_number1,
-                    format!("Invalid ISO date: {} (expected \"yyyy-mm-dd\" format)", date_str),
-                ))
-            })
-            .ok()
+        let Ok(date) = civil::Date::strptime("%Y-%m-%d", date_str) else {
+            warnings.push(Message::for_row(
+                row_number1,
+                format!("Invalid ISO date: {} (expected \"yyyy-mm-dd\" format)", date_str),
+            ));
+            return None;
+        };
+        if let Err(message) = validate_launch_date(date) {
+            warnings.push(Message::for_row(row_number1, message));
+            return None;
+        }
+        Some(date)
     });
     let mut parse_time = |time_str: Option<&String>, field: &'static str, name: &str| {
         let Some(time_str) = time_str else {
@@ -902,6 +906,25 @@ mod tests {
         );
         assert_eq!(result.errors, empty_vec());
         assert_eq!(result.flights[0].number, Some(42));
+        assert_eq!(result.flights[0].launch_time, None);
+        assert_eq!(result.flights[0].landing_time, None);
+    }
+
+    #[test]
+    fn analyze_csv_implausible_date() {
+        let result = analyze(
+            "number,date,launch_time_utc,landing_time_utc\n42,9999-12-31,10:00:00,11:00:00",
+            None,
+        );
+        assert_eq!(
+            result.warnings,
+            vec![Message::for_row(
+                1,
+                "Launch date 9999-12-31 must be between 1900-01-01 and 2100-12-31"
+            )]
+        );
+        assert_eq!(result.errors, empty_vec());
+        assert_eq!(result.flights[0].launch_date, None);
         assert_eq!(result.flights[0].launch_time, None);
         assert_eq!(result.flights[0].landing_time, None);
     }

@@ -26,6 +26,11 @@ Security.
 - Upgrade the map library MapLibre GL JS to version 6. Maps now require a
   browser with WebGL2 support.
 - Backend: Replace the deprecated date/time library chrono with jiff
+- Only accept flight dates between 1900 and 2100, in the flight form and in
+  the CSV import
+- A database migration moves flight and glider dates after the year 9999
+  (only possible through typos), which can no longer be loaded, to the year
+  9999. Times on the last day of 9999 are cleared.
 
 ### Fixed
 

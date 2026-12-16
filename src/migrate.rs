@@ -160,7 +160,7 @@ fn refresh_collation_version(conn: &mut PgConnection) {
 mod tests {
     use rstest::rstest;
 
-    use crate::test_utils;
+    use crate::{data, test_utils};
 
     use super::*;
 
@@ -176,6 +176,91 @@ mod tests {
         #[case] expected: PostgisUpgrade,
     ) {
         assert_eq!(postgis_upgrade_action(installed, available), expected);
+    }
+
+    /// Values after jiff's range are moved to the year 9999, times that still
+    /// don't fit are cleared.
+    #[test]
+    fn clamp_out_of_range_dates() {
+        let ctx = test_utils::DbTestContext::new();
+        let mut conn = ctx.force_get_conn();
+        let user = &ctx.testuser1.user;
+        conn.batch_execute(&format!(
+            "INSERT INTO flights (user_id, number, launch_date, launch_time, landing_time) VALUES
+                ({id}, 1, '9999-12-30', '9999-12-30 21:00Z', '9999-12-30 22:00Z'),
+                ({id}, 2, '9999-12-30', '9999-12-30 21:00Z', '9999-12-31 09:00Z'),
+                ({id}, 3, '9999-12-31', '9999-12-31 10:00Z', '9999-12-31 11:00Z'),
+                ({id}, 4, '10000-01-01', NULL, NULL),
+                ({id}, 5, '12024-05-01', '12024-05-01 10:00Z', '12024-05-01 11:30Z'),
+                ({id}, 6, '12024-05-01', NULL, '12024-05-01 11:30Z'),
+                ({id}, 7, '12024-02-29', '12024-02-29 23:00Z', '12024-03-01 01:00Z'),
+                ({id}, 8, '12024-12-31', '12024-12-31 10:00Z', NULL);
+             INSERT INTO gliders (user_id, manufacturer, model, since, until) VALUES
+                ({id}, 'A', '1', '9999-12-31', '9999-12-31'),
+                ({id}, 'B', '2', '10000-01-01', '10000-01-01');",
+            id = user.id
+        ))
+        .unwrap();
+
+        conn.batch_execute(include_str!(
+            "../migrations/2026-12-16-000000_clamp-out-of-range-dates/up.sql"
+        ))
+        .unwrap();
+
+        let ts = |s: &str| Some(s.parse::<jiff::Timestamp>().unwrap());
+        let flights = data::get_flights_for_user(&mut conn, user);
+        let flight = |number| {
+            let f = flights.iter().find(|f| f.number == Some(number)).unwrap();
+            (
+                f.launch_date.map(|d| d.to_string()),
+                f.launch_time,
+                f.landing_time,
+            )
+        };
+        let date = |s: &str| Some(s.to_owned());
+        assert_eq!(
+            flight(1),
+            (
+                date("9999-12-30"),
+                ts("9999-12-30T21:00Z"),
+                ts("9999-12-30T22:00Z")
+            )
+        );
+        assert_eq!(flight(2), (date("9999-12-30"), ts("9999-12-30T21:00Z"), None));
+        assert_eq!(flight(3), (date("9999-12-31"), None, None));
+        assert_eq!(flight(4), (date("9999-01-01"), None, None));
+        assert_eq!(
+            flight(5),
+            (
+                date("9999-05-01"),
+                ts("9999-05-01T10:00Z"),
+                ts("9999-05-01T11:30Z")
+            )
+        );
+        assert_eq!(flight(6), (date("9999-05-01"), None, ts("9999-05-01T11:30Z")));
+        assert_eq!(
+            flight(7),
+            (
+                date("9999-02-28"),
+                ts("9999-02-28T23:00Z"),
+                ts("9999-03-01T01:00Z")
+            )
+        );
+        assert_eq!(flight(8), (date("9999-12-31"), None, None));
+
+        let mut gliders = data::get_gliders_for_user(&mut conn, user);
+        gliders.sort_by(|a, b| a.manufacturer.cmp(&b.manufacturer));
+        let dates: Vec<_> = gliders
+            .iter()
+            .map(|g| (g.since.map(|d| d.to_string()), g.until.map(|d| d.to_string())))
+            .collect();
+        assert_eq!(
+            dates,
+            vec![
+                (date("9999-12-31"), date("9999-12-31")),
+                (date("9999-01-01"), date("9999-01-01"))
+            ]
+        );
     }
 
     #[test]
