@@ -10,3 +10,9 @@ export type StrictPartial<TPartial, T extends TPartial> = TPartial extends objec
               : never;
       }
     : TPartial;
+
+/**
+ * Make all properties of `T` nullable, e.g. for the values of form inputs, which are `null` when
+ * empty. (Unlike {@link Partial}, which makes them optional, i.e. `undefined`.)
+ */
+export type Nullable<T> = {[K in keyof T]: T[K] | null};

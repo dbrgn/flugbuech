@@ -1,6 +1,6 @@
 import {get} from 'svelte/store';
 
-import {isValidPos} from '#lib/components/map.ts';
+import {isValidPos, type PartialPosition, type Position} from '#lib/components/map.ts';
 import {i18n} from '#lib/i18n.ts';
 import {
     lookupLocationDetails,
@@ -73,7 +73,7 @@ export class LocationAutofill {
      * Cancels a pending lookup for a previous position, also if the new position is not valid (e.g.
      * when clearing the coordinates).
      */
-    public lookUp(position: {lng: number | null; lat: number | null}): void {
+    public lookUp(position: PartialPosition): void {
         this._lookupController?.abort();
         if (!isValidPos(position)) {
             this._setPending(false);
@@ -112,10 +112,7 @@ export class LocationAutofill {
         }
     }
 
-    private async _lookUpAndFill(
-        position: {lng: number; lat: number},
-        signal: AbortSignal,
-    ): Promise<void> {
+    private async _lookUpAndFill(position: Position, signal: AbortSignal): Promise<void> {
         let details: LocationDetails;
         try {
             details = await this._lookup(position.lng, position.lat, signal);

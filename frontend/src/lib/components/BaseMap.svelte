@@ -19,6 +19,7 @@
     isValidPos,
     transformMapboxUrl,
     type NamedCoordinates,
+    type Position,
   } from './map';
 
   // Map heights
@@ -37,7 +38,7 @@
   export let longitude: number | null = null;
   export let editable: boolean = false;
   /** Called when the user moves the marker (by dragging or double-clicking the map). */
-  export let onMarkerMove: ((position: {lng: number; lat: number}) => void) | undefined = undefined;
+  export let onMarkerMove: ((position: Position) => void) | undefined = undefined;
 
   // Props only used for mode 'multi'
   export let markers: NamedCoordinates[] = [];

@@ -1,3 +1,5 @@
+import type {Nullable} from '#lib/types.ts';
+
 // Mapbox access token
 //
 // Please be fair and don't mis-use. I know that I can move this out of the source, but it's a
@@ -74,10 +76,29 @@ export const SWISSTOPO_WMS_BASE_URL =
     '&FORMAT=image/png';
 
 // The default centerpoint of the map
-export const DEFAULT_MAP_CENTER = {lng: 10, lat: 47};
+export const DEFAULT_MAP_CENTER: Position = {lng: 10, lat: 47};
 
 export const MARKER_COLOR = '#1496ED'; // Primary color blue
 
+/**
+ * A position in WGS 84, with the property names used by MapLibre.
+ *
+ * Note: Locations from the API use {@link Coordinates} instead.
+ */
+export interface Position {
+    readonly lng: number;
+    readonly lat: number;
+}
+
+/**
+ * A position that may be incomplete, e.g. while the user enters the coordinates. Check it with
+ * {@link isValidPos}.
+ */
+export type PartialPosition = Nullable<Position>;
+
+/**
+ * The coordinates of a location, as used by the API.
+ */
 export interface Coordinates {
     readonly lon: number;
     readonly lat: number;
@@ -88,10 +109,7 @@ export interface NamedCoordinates extends Coordinates {
 }
 
 // Helper function to validate a coordinate pair
-export function isValidPos(pos: {
-    lng: number | null;
-    lat: number | null;
-}): pos is {lng: number; lat: number} {
+export function isValidPos(pos: PartialPosition): pos is Position {
     const {lng, lat} = pos;
     if (lng === null || lat === null) {
         return false;
