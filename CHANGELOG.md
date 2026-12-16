@@ -16,6 +16,10 @@ Security.
 
 - Stats: Show the share of hike & fly flights as a percentage next to the
   hike & fly count in the yearly stats
+- Fill in the country code and elevation of a location when setting its
+  position on the map or entering its coordinates (elevation from swisstopo
+  in Switzerland and Liechtenstein, from Mapbox elsewhere)
+- Show short-lived notifications (toasts) at the bottom of the page
 
 ### Changed
 

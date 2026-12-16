@@ -16,6 +16,31 @@ export function addFlash(flash: Flash): void {
     flashes.update((f) => [...f, flash]);
 }
 
+// Toasts: Short-lived messages shown on top of the current page
+
+const TOAST_DURATION_MS = 6000;
+
+export interface Toast extends Flash {
+    readonly id: number;
+}
+
+export const toasts = writable<Toast[]>([]);
+
+let nextToastId = 0;
+
+/**
+ * Show a toast, which is dismissed automatically after a few seconds.
+ */
+export function showToast(toast: Flash): void {
+    const id = nextToastId++;
+    toasts.update((t) => [...t, {...toast, id}]);
+    setTimeout(() => dismissToast(id), TOAST_DURATION_MS);
+}
+
+export function dismissToast(id: number): void {
+    toasts.update((t) => t.filter((toast) => toast.id !== id));
+}
+
 // Login state
 
 export interface LoginState {

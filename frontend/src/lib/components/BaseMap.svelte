@@ -19,6 +19,7 @@
     isValidPos,
     transformMapboxUrl,
     type NamedCoordinates,
+    type Position,
   } from './map';
 
   // Map heights
@@ -36,6 +37,8 @@
   export let latitude: number | null = null;
   export let longitude: number | null = null;
   export let editable: boolean = false;
+  /** Called when the user moves the marker (by dragging or double-clicking the map). */
+  export let onMarkerMove: ((position: Position) => void) | undefined = undefined;
 
   // Props only used for mode 'multi'
   export let markers: NamedCoordinates[] = [];
@@ -94,6 +97,7 @@
             const lngLat = marker.getLngLat();
             latitude = Number(lngLat.lat.toFixed(5));
             longitude = Number(lngLat.lng.toFixed(5));
+            onMarkerMove?.({lng: longitude, lat: latitude});
           };
 
           // Function to update marker position and coordinates
