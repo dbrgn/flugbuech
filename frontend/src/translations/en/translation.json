@@ -193,7 +193,7 @@
       "2026-12-03": "Flights can now be exported as CSV from the <1>flight list</1>.",
       "2026-12-06": "Flights can now be logged with a date without launch or landing times.",
       "2026-12-10": "Flugbuech has a dark mode! Choose between a light theme, a dark theme or your system setting in the navigation bar.",
-      "2026-12-11": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates."
+      "2026-12-16": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates."
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",

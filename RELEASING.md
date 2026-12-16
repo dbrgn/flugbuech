@@ -13,7 +13,7 @@ See "Versioning and Releases" in `README.md` for background.
 3. Bump the version:
 
        sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" Cargo.toml
-       cargo update --workspace
+       cargo update --workspace flugbuech-api
        (cd frontend && npm version "$VERSION" --no-git-tag-version)
 
 4. Turn the `[Unreleased]` changelog section into the release section, and
