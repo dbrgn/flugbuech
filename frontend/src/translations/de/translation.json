@@ -192,7 +192,7 @@
       "2025-11-14": "Die Domain dieser Website wurde von flugbuech.bargen.dev auf flugbue.ch geändert.",
       "2026-12-03": "Flüge können jetzt aus der <1>Flugliste</1> als CSV exportiert werden.",
       "2026-12-06": "Flüge können jetzt mit einem Datum ohne Start- oder Landezeit erfasst werden.",
-      "2026-12-10": "Flugbuech hat einen Dark Mode! In der Navigationsleiste kannst du zwischen hellem und dunklem Farbschema oder der Systemeinstellung wählen.",
+      "2026-12-10": "Flugbuech hat einen Dark Mode! In der Navigationsleiste kannst du zwischen hellem und dunklem Farbschema oder der Systemeinstellung wählen. Ausserdem wirst du jetzt gewarnt, bevor du ein Formular mit ungespeicherten Änderungen verlässt.",
       "2026-12-16": "Beim Erfassen oder Bearbeiten eines Standorts werden Ländercode und Höhe jetzt automatisch ausgefüllt, wenn du die Position auf der Karte setzt oder die Koordinaten eingibst."
     },
     "prose--intro": "Willkommen bei <1>Flugbuech</1>! Dies ist eine kostenlose, quelloffene und werbefreie Plattform zur Eintragung deiner Gleitschirm- oder Drachenflüge.",
