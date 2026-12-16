@@ -3,11 +3,8 @@
 use std::{collections::HashMap, io::Cursor, sync::Arc};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use chrono::{
-    naive::{NaiveDate, NaiveDateTime, NaiveTime},
-    DateTime, Utc,
-};
 use diesel::result::{DatabaseErrorKind, Error as DieselError, QueryResult};
+use jiff::{civil, Timestamp};
 use rocket::{
     delete, get,
     http::{ContentType, Header, Status},
@@ -24,6 +21,7 @@ use crate::{
     auth, data,
     models::{Location, NewFlight, User},
     responders::ApiError,
+    utc_timestamp,
 };
 
 // API types
@@ -67,13 +65,13 @@ struct ApiFlightListItem {
     landing_at: Option<i32>,
     /// Date of launch (UTC)
     #[serde(skip_serializing_if = "Option::is_none")]
-    launch_date: Option<NaiveDate>,
+    launch_date: Option<civil::Date>,
     /// Time of launch
     #[serde(skip_serializing_if = "Option::is_none")]
-    launch_time: Option<DateTime<Utc>>,
+    launch_time: Option<Timestamp>,
     /// Time of landing
     #[serde(skip_serializing_if = "Option::is_none")]
-    landing_time: Option<DateTime<Utc>>,
+    landing_time: Option<Timestamp>,
     /// Flight duration in seconds
     #[serde(skip_serializing_if = "Option::is_none")]
     duration_seconds: Option<u64>,
@@ -130,13 +128,13 @@ pub struct ApiFlight {
     landing_at: Option<ApiFlightLocation>,
     /// Date of launch (UTC)
     #[serde(skip_serializing_if = "Option::is_none")]
-    launch_date: Option<NaiveDate>,
+    launch_date: Option<civil::Date>,
     /// Time of launch
     #[serde(skip_serializing_if = "Option::is_none")]
-    launch_time: Option<DateTime<Utc>>,
+    launch_time: Option<Timestamp>,
     /// Time of landing
     #[serde(skip_serializing_if = "Option::is_none")]
-    landing_time: Option<DateTime<Utc>>,
+    landing_time: Option<Timestamp>,
     /// Flight duration in seconds
     #[serde(skip_serializing_if = "Option::is_none")]
     duration_seconds: Option<u64>,
@@ -172,19 +170,19 @@ pub struct ApiFlight {
 /// time, the landing is on the next day. Without a launch time, the landing
 /// is always on the given date.
 pub(crate) fn combine_date_and_times(
-    date: NaiveDate,
-    launch: Option<NaiveTime>,
-    landing: Option<NaiveTime>,
-) -> (Option<DateTime<Utc>>, Option<DateTime<Utc>>) {
-    let launch_time = launch.map(|time| NaiveDateTime::new(date, time).and_utc());
+    date: civil::Date,
+    launch: Option<civil::Time>,
+    landing: Option<civil::Time>,
+) -> (Option<Timestamp>, Option<Timestamp>) {
+    let launch_time = launch.map(|time| utc_timestamp(date.to_datetime(time)));
     let landing_time = landing.map(|time| {
         let crosses_midnight = launch.is_some_and(|launch| time < launch);
         let landing_date = if crosses_midnight {
-            date.succ_opt().expect("date out of range")
+            date.tomorrow().expect("date out of range")
         } else {
             date
         };
-        NaiveDateTime::new(landing_date, time).and_utc()
+        utc_timestamp(landing_date.to_datetime(time))
     });
     (launch_time, landing_time)
 }
@@ -203,11 +201,11 @@ pub struct FlightAddUpdateForm {
     /// Landing site ID
     landing_site: Option<i32>,
     /// Launch date
-    launch_date: Option<NaiveDate>,
+    launch_date: Option<civil::Date>,
     /// Launch time
-    launch_time: Option<NaiveTime>,
+    launch_time: Option<civil::Time>,
     /// Landing time
-    landing_time: Option<NaiveTime>,
+    landing_time: Option<civil::Time>,
     /// Whether this was a hikeandfly tour
     hikeandfly: Option<bool>,
     /// Track distance in km
@@ -284,7 +282,7 @@ pub async fn list(database: data::Database, user: auth::AuthUser) -> Json<ApiFli
             // Calculate duration
             let duration_seconds = match (flight.launch_time, flight.landing_time) {
                 (Some(launch), Some(landing)) => {
-                    let duration = (landing - launch).num_seconds();
+                    let duration = launch.duration_until(landing).as_secs();
                     if duration < 0 {
                         None
                     } else {
@@ -380,7 +378,7 @@ pub async fn get(id: i32, database: data::Database, user: auth::AuthUser) -> Res
     // Calculate duration
     let duration_seconds = match (flight.launch_time, flight.landing_time) {
         (Some(launch), Some(landing)) => {
-            let duration = (landing - launch).num_seconds();
+            let duration = launch.duration_until(landing).as_secs();
             if duration < 0 {
                 None
             } else {
@@ -812,12 +810,12 @@ mod tests {
     mod date_time_combination {
         use super::*;
 
-        fn date() -> NaiveDate {
-            NaiveDate::from_ymd_opt(2024, 5, 1).unwrap()
+        fn date() -> civil::Date {
+            civil::date(2024, 5, 1)
         }
 
-        fn time(hour: u32, min: u32) -> NaiveTime {
-            NaiveTime::from_hms_opt(hour, min, 0).unwrap()
+        fn time(hour: i8, min: i8) -> civil::Time {
+            civil::time(hour, min, 0, 0)
         }
 
         #[test]
@@ -875,6 +873,18 @@ mod tests {
         }
     }
 
+    /// The form sends times as "hh:mm" (time input) or "hh:mm:ss".
+    #[test]
+    fn form_parses_times_with_and_without_seconds() {
+        let form: FlightAddUpdateForm = rocket::serde::json::serde_json::from_str(
+            r#"{"launchDate":"2024-05-01","launchTime":"10:05","landingTime":"11:30:15"}"#,
+        )
+        .unwrap();
+        assert_eq!(form.launch_date, Some(civil::date(2024, 5, 1)));
+        assert_eq!(form.launch_time, Some(civil::time(10, 5, 0, 0)));
+        assert_eq!(form.landing_time, Some(civil::time(11, 30, 15, 0)));
+    }
+
     /// Create a new test client. Cookie tracking is disabled.
     fn make_client() -> Client {
         let app = rocket::custom(make_test_config())
@@ -904,7 +914,7 @@ mod tests {
                 .dispatch()
                 .status()
         };
-        let date = NaiveDate::from_ymd_opt(2024, 5, 1);
+        let date = Some(civil::date(2024, 5, 1));
 
         // Date only
         assert_eq!(post(r#"{"launchDate":"2024-05-01"}"#), Status::Created);
@@ -970,7 +980,7 @@ mod tests {
             .dispatch();
         assert_eq!(resp.status(), Status::NoContent);
         let flight = only_flight_of_user1(&ctx);
-        assert_eq!(flight.launch_date, NaiveDate::from_ymd_opt(2024, 5, 1));
+        assert_eq!(flight.launch_date, Some(civil::date(2024, 5, 1)));
         assert_eq!(flight.launch_time, Some(utc_datetime(2024, 5, 1, 23, 30, 0)));
         assert_eq!(flight.landing_time, Some(utc_datetime(2024, 5, 2, 0, 15, 0)));
     }
@@ -983,7 +993,7 @@ mod tests {
             &mut ctx.force_get_conn(),
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
-                launch_date: NaiveDate::from_ymd_opt(2024, 5, 1),
+                launch_date: Some(civil::date(2024, 5, 1)),
                 launch_time: Some(utc_datetime(2024, 5, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2024, 5, 1, 11, 0, 0)),
                 ..Default::default()
@@ -1014,7 +1024,7 @@ mod tests {
             &mut ctx.force_get_conn(),
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
-                launch_date: NaiveDate::from_ymd_opt(2024, 5, 1),
+                launch_date: Some(civil::date(2024, 5, 1)),
                 ..Default::default()
             },
             None,

@@ -1,8 +1,8 @@
 use std::fmt::{self, Display};
 
-use chrono::{DateTime, NaiveDate, Utc};
 use diesel::sql_types::{BigInt, Bool, Date, Double, Integer, Nullable, Text};
 use diesel::{Associations, Identifiable, Queryable, Selectable};
+use jiff::{civil, Timestamp};
 use postgis_diesel::{sql_types::Geography, types::Point};
 use serde::Serialize;
 
@@ -21,7 +21,7 @@ pub struct User {
     /// E-mail address
     pub email: String,
     /// When the user was created
-    pub signed_up: DateTime<Utc>,
+    pub signed_up: Timestamp,
     /// Whether the user has opted in to receive news
     pub news_opt_in: bool,
 }
@@ -38,9 +38,9 @@ pub struct Glider {
     /// The manufacturer name, e.g. "Advance"
     pub manufacturer: String,
     /// When was the glider acquired?
-    pub since: Option<NaiveDate>,
+    pub since: Option<civil::Date>,
     /// When was the glider sold / given away / thrown away?
-    pub until: Option<NaiveDate>,
+    pub until: Option<civil::Date>,
     /// Where did you get the glider from? (e.g. a shop, or a website)
     pub source: Option<String>,
     /// How much did the glider cost, in your currency?
@@ -68,9 +68,9 @@ pub struct GliderWithStats {
     #[diesel(sql_type = Text)]
     pub manufacturer: String,
     #[diesel(sql_type = Nullable<Date>)]
-    pub since: Option<NaiveDate>,
+    pub since: Option<civil::Date>,
     #[diesel(sql_type = Nullable<Date>)]
-    pub until: Option<NaiveDate>,
+    pub until: Option<civil::Date>,
     #[diesel(sql_type = Nullable<Text>)]
     pub source: Option<String>,
     #[diesel(sql_type = Nullable<Integer>)]
@@ -91,8 +91,8 @@ pub struct NewGlider {
     pub user_id: i32,
     pub model: String,
     pub manufacturer: String,
-    pub since: Option<NaiveDate>,
-    pub until: Option<NaiveDate>,
+    pub since: Option<civil::Date>,
+    pub until: Option<civil::Date>,
     pub source: Option<String>,
     pub cost: Option<i32>,
     pub comment: Option<String>,
@@ -180,11 +180,11 @@ pub struct Flight {
     /// Landing location
     pub landing_at: Option<i32>,
     /// Date of launch (UTC). Always set if a launch or landing time is set.
-    pub launch_date: Option<NaiveDate>,
+    pub launch_date: Option<civil::Date>,
     /// Time of launch
-    pub launch_time: Option<DateTime<Utc>>,
+    pub launch_time: Option<Timestamp>,
     /// Time of landing
-    pub landing_time: Option<DateTime<Utc>>,
+    pub landing_time: Option<Timestamp>,
     /// GPS track length
     pub track_distance: Option<f32>,
     /// XContest tracktype (free_flight, flat_triangle or fai_triangle)
@@ -199,7 +199,7 @@ pub struct Flight {
     /// Link to a video of your flight
     pub video_url: Option<String>,
     /// When the flight was entered into Flugbuech
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Whether you hiked up to launch
     pub hikeandfly: bool,
 }
@@ -218,11 +218,11 @@ pub struct NewFlight {
     /// Landing location
     pub landing_at: Option<i32>,
     /// Date of launch (UTC). Always set if a launch or landing time is set.
-    pub launch_date: Option<NaiveDate>,
+    pub launch_date: Option<civil::Date>,
     /// Time of launch
-    pub launch_time: Option<DateTime<Utc>>,
+    pub launch_time: Option<Timestamp>,
     /// Time of landing
-    pub landing_time: Option<DateTime<Utc>>,
+    pub landing_time: Option<Timestamp>,
     /// GPS track length
     pub track_distance: Option<f32>,
     /// XContest tracktype (free_flight, flat_triangle or fai_triangle)

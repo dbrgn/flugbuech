@@ -25,6 +25,7 @@ Security.
 
 - Upgrade the map library MapLibre GL JS to version 6. Maps now require a
   browser with WebGL2 support.
+- Backend: Replace the deprecated date/time library chrono with jiff
 
 ### Fixed
 

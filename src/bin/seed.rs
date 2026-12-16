@@ -9,13 +9,14 @@
 use std::{collections::HashMap, env};
 
 use anyhow::{bail, Context, Result};
-use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveTime, Utc};
 use diesel::{prelude::*, PgConnection};
 use flugbuech_api::{
     data, migrate,
     models::{NewFlight, NewGlider, NewLocation},
     schema::users,
+    utc_date, utc_timestamp,
 };
+use jiff::{civil, SignedDuration, Timestamp};
 use postgis_diesel::types::Point;
 use rand::{rngs::ChaCha8Rng, seq::IndexedRandom, RngExt, SeedableRng};
 
@@ -119,8 +120,8 @@ const LAUNCHES: &[Launch] = &[
 type GliderDef = (
     &'static str,
     &'static str,
-    (i32, u32, u32),
-    Option<(i32, u32, u32)>,
+    (i16, i8, i8),
+    Option<(i16, i8, i8)>,
     i32,
     &'static str,
     bool,
@@ -158,8 +159,8 @@ const GLIDERS: &[GliderDef] = &[
 ];
 
 /// Period covered by the generated flights (fixed for deterministic output)
-const START: (i32, u32, u32) = (2015, 4, 20);
-const END: (i32, u32, u32) = (2026, 10, 31);
+const START: (i16, i8, i8) = (2015, 4, 20);
+const END: (i16, i8, i8) = (2026, 10, 31);
 /// Relative number of flying days per year. Includes edge cases for the
 /// yearly stats: a very busy year, a year without flights and a sparse year.
 const YEAR_WEIGHTS: &[(i32, u32)] = &[
@@ -288,14 +289,14 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
 fn generate_flights(
     rng: &mut ChaCha8Rng,
     user_id: i32,
-    gliders: &[(i32, NaiveDate, Option<NaiveDate>, bool)],
+    gliders: &[(i32, civil::Date, Option<civil::Date>, bool)],
     location_ids: &HashMap<&str, i32>,
 ) -> Vec<NewFlight> {
     // Plan distinct flying days (launch site and 1-3 flights each) until the
     // flight count is reached, then generate the flights in chronological order
     let launch_weights: Vec<_> = LAUNCHES.iter().map(|launch| (launch, launch.weight)).collect();
     let mut planned = 0;
-    let mut days: Vec<(NaiveDate, &Launch, usize)> = Vec::new();
+    let mut days: Vec<(civil::Date, &Launch, usize)> = Vec::new();
     while planned < FLIGHT_COUNT {
         let day = random_flying_day(rng);
         if days.iter().any(|(planned_day, ..)| *planned_day == day) {
@@ -317,14 +318,20 @@ fn generate_flights(
     for (day, launch, flights_today) in days {
         // Local time (CEST in summer, CET in winter) converted to UTC
         let utc_offset_hours = if (4..=10).contains(&day.month()) { 2 } else { 1 };
-        let first_launch =
-            NaiveTime::from_hms_opt(rng.random_range(10..=15), rng.random_range(0..60), 0).unwrap();
-        let mut launch_time = day.and_time(first_launch).and_utc() - Duration::hours(utc_offset_hours);
+        let first_launch = civil::Time::new(
+            rng.random_range(10..=15_u32) as i8,
+            rng.random_range(0..60_u32) as i8,
+            0,
+            0,
+        )
+        .expect("invalid time");
+        let mut launch_time =
+            utc_timestamp(day.to_datetime(first_launch)) - SignedDuration::from_hours(utc_offset_hours);
 
         for _ in 0..flights_today {
             let (flight, landing_time) =
                 generate_flight(rng, user_id, day, launch, launch_time, gliders, location_ids);
-            launch_time = landing_time + Duration::minutes(rng.random_range(30..=90));
+            launch_time = landing_time + SignedDuration::from_mins(rng.random_range(30..=90));
             flights.push(flight);
         }
     }
@@ -343,12 +350,12 @@ fn generate_flights(
 fn generate_flight(
     rng: &mut ChaCha8Rng,
     user_id: i32,
-    day: NaiveDate,
+    day: civil::Date,
     launch: &Launch,
-    launch_time: DateTime<Utc>,
-    gliders: &[(i32, NaiveDate, Option<NaiveDate>, bool)],
+    launch_time: Timestamp,
+    gliders: &[(i32, civil::Date, Option<civil::Date>, bool)],
     location_ids: &HashMap<&str, i32>,
-) -> (NewFlight, DateTime<Utc>) {
+) -> (NewFlight, Timestamp) {
     let early_years = day.year() <= 2016;
 
     // Duration and distance: mostly short flights, some long cross-country flights
@@ -402,8 +409,8 @@ fn generate_flight(
             let distance = round2(track_distance * rng.random_range(0.35..0.75));
             let url = format!(
                 "https://www.xcontest.org/world/en/flights/detail:{USERNAME}/{}/{}",
-                day.format("%-d.%-m.%Y"),
-                launch_time.format("%H:%M"),
+                day.strftime("%-d.%-m.%Y"),
+                launch_time.strftime("%H:%M"),
             );
             (Some(tracktype.to_string()), Some(distance), Some(url))
         } else {
@@ -427,9 +434,9 @@ fn generate_flight(
     let has_track = !rng.random_bool(if early_years { 0.15 } else { 0.05 });
 
     // Without a launch time, the landing must be on the launch date (UTC)
-    let landing_time = launch_time + Duration::minutes(minutes);
+    let landing_time = launch_time + SignedDuration::from_mins(minutes);
     let has_landing_time =
-        has_landing_time && (has_launch_time || landing_time.date_naive() == launch_time.date_naive());
+        has_landing_time && (has_launch_time || utc_date(landing_time) == utc_date(launch_time));
 
     let comment = if outlanding {
         Some("Aussenlandung auf einer Wiese.".to_string())
@@ -445,7 +452,7 @@ fn generate_flight(
         glider_id,
         launch_at: Some(location_ids[launch.site]),
         landing_at,
-        launch_date: Some(launch_time.date_naive()),
+        launch_date: Some(utc_date(launch_time)),
         launch_time: has_launch_time.then_some(launch_time),
         landing_time: has_landing_time.then_some(landing_time),
         track_distance: has_track.then_some(track_distance as f32),
@@ -455,19 +462,19 @@ fn generate_flight(
         comment,
         video_url: rng
             .random_bool(0.03)
-            .then(|| format!("https://example.com/videos/{}.mp4", day.format("%Y-%m-%d"))),
+            .then(|| format!("https://example.com/videos/{}.mp4", day.strftime("%Y-%m-%d"))),
         hikeandfly: launch.hikeandfly,
     };
     (flight, landing_time)
 }
 
 /// Random day within the seed period, weighted towards later years and summer.
-fn random_flying_day(rng: &mut ChaCha8Rng) -> NaiveDate {
+fn random_flying_day(rng: &mut ChaCha8Rng) -> civil::Date {
     let months: Vec<_> = (1..=12).zip(MONTH_WEIGHTS).collect();
     loop {
         let year = *weighted(rng, YEAR_WEIGHTS);
         let month = *weighted(rng, &months);
-        let Some(day) = NaiveDate::from_ymd_opt(year, month, rng.random_range(1..=31)) else {
+        let Ok(day) = civil::Date::new(year as i16, month as i8, rng.random_range(1..=31_u32) as i8) else {
             continue;
         };
         if day >= date(START) && day <= date(END) {
@@ -476,8 +483,8 @@ fn random_flying_day(rng: &mut ChaCha8Rng) -> NaiveDate {
     }
 }
 
-fn date((year, month, day): (i32, u32, u32)) -> NaiveDate {
-    NaiveDate::from_ymd_opt(year, month, day).expect("Invalid date")
+fn date((year, month, day): (i16, i8, i8)) -> civil::Date {
+    civil::Date::new(year, month, day).expect("Invalid date")
 }
 
 /// Round to two decimal places
