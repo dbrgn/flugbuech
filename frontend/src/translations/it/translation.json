@@ -218,6 +218,7 @@
     "sourcecode": "Codice sorgente",
     "update-available": "È disponibile una nuova versione di Flugbuech.",
     "update-reload": "Ricarica",
+    "visitor": "visitatore",
     "welcome": "Ciao, {name}!"
   },
   "location": {

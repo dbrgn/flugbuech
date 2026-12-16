@@ -218,6 +218,7 @@
     "sourcecode": "Source Code",
     "update-available": "A new version of Flugbuech is available.",
     "update-reload": "Reload",
+    "visitor": "Visitor",
     "welcome": "Welcome, {name}!"
   },
   "location": {

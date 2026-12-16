@@ -20,6 +20,8 @@ Security.
 
 - Mention the CSV export in the FAQ on the start page, which still claimed
   that export isn't implemented yet
+- Greet logged out users as a translated "Visitor" instead of an
+  untranslated "Guest"
 
 ## [1.1.0] - 2026-12-16
 
