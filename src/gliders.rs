@@ -1,7 +1,7 @@
 //! Glider views.
 
-use chrono::NaiveDate;
 use diesel::result::{DatabaseErrorKind, Error as DieselError};
+use jiff::civil;
 use rocket::{delete, error, get, http::Status, post, routes, serde::json::Json, Route};
 use serde::{Deserialize, Serialize};
 
@@ -19,9 +19,9 @@ pub struct GliderCreateUpdateForm {
     manufacturer: String,
     model: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    since: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<NaiveDate>
+    since: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<civil::Date>
     #[serde(skip_serializing_if = "Option::is_none")]
-    until: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<NaiveDate>
+    until: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<civil::Date>
     #[serde(skip_serializing_if = "Option::is_none")]
     source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -39,9 +39,9 @@ pub struct ApiGlider {
     manufacturer: String,
     model: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    since: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<NaiveDate>
+    since: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<civil::Date>
     #[serde(skip_serializing_if = "Option::is_none")]
-    until: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<NaiveDate>
+    until: Option<String>, // ISO date (e.g. 2010-11-30) // TODO: Use OptionResult<civil::Date>
     #[serde(skip_serializing_if = "Option::is_none")]
     source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -142,8 +142,8 @@ pub async fn add(
         user_id: user.id,
         manufacturer,
         model,
-        since: since.and_then(|strval| NaiveDate::parse_from_str(&strval, "%Y-%m-%d").ok()),
-        until: until.and_then(|strval| NaiveDate::parse_from_str(&strval, "%Y-%m-%d").ok()),
+        since: since.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
+        until: until.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
         source,
         cost,
         comment,
@@ -210,8 +210,8 @@ pub async fn edit(
     } = data.into_inner();
     glider.manufacturer = manufacturer;
     glider.model = model;
-    glider.since = since.and_then(|strval| NaiveDate::parse_from_str(&strval, "%Y-%m-%d").ok());
-    glider.until = until.and_then(|strval| NaiveDate::parse_from_str(&strval, "%Y-%m-%d").ok());
+    glider.since = since.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok());
+    glider.until = until.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok());
     glider.source = source;
     glider.cost = cost;
     glider.comment = comment;
@@ -288,12 +288,13 @@ pub fn api_routes() -> Vec<Route> {
 mod tests {
     use std::time::Duration;
 
-    use chrono::{NaiveDate, Utc};
+    use jiff::{civil, Timestamp};
     use rocket::{self, http::ContentType, local::blocking::Client};
 
     use crate::{
         models::NewFlight,
         test_utils::{make_test_config, DbTestContext},
+        utc_date,
     };
 
     use super::*;
@@ -400,8 +401,8 @@ mod tests {
         assert_eq!(g.len(), 1);
         assert_eq!(g[0].manufacturer, "Ozone");
         assert_eq!(g[0].model, "Enzo 2");
-        assert_eq!(g[0].since, Some(NaiveDate::from_ymd_opt(2019, 2, 3).unwrap()));
-        assert_eq!(g[0].until, Some(NaiveDate::from_ymd_opt(2019, 11, 20).unwrap()));
+        assert_eq!(g[0].since, Some(civil::date(2019, 2, 3)));
+        assert_eq!(g[0].until, Some(civil::date(2019, 11, 20)));
         assert_eq!(g[0].source, Some("Flycenter".into()));
         assert_eq!(g[0].cost, Some(3344));
         assert_eq!(g[0].comment, Some("Sold it to Peter.".into()));
@@ -462,14 +463,14 @@ mod tests {
             None,
         )
         .unwrap();
-        let t1 = Utc::now() - Duration::from_secs(3600);
+        let t1 = Timestamp::now() - Duration::from_secs(3600);
         for i in [0, 1] {
             data::create_flight(
                 &mut ctx.force_get_conn(),
                 &NewFlight {
                     user_id: ctx.testuser1.user.id,
                     glider_id: Some(gliders[0].id),
-                    launch_date: Some((t1 + Duration::from_secs(i * 600)).date_naive()),
+                    launch_date: Some(utc_date(t1 + Duration::from_secs(i * 600))),
                     launch_time: Some(t1 + Duration::from_secs(i * 600)),
                     landing_time: Some(t1 + Duration::from_secs(i * 600 + 400)),
                     ..Default::default()

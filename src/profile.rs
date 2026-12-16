@@ -1,6 +1,6 @@
 //! Profile views.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use log::error;
 use rocket::{get, http::Status, post, routes, serde::json::Json, Route};
 use serde::{Deserialize, Serialize};
@@ -12,7 +12,7 @@ use crate::{auth, data, responders::ApiError};
 pub struct ApiProfile {
     username: String,
     email: String,
-    signed_up: DateTime<Utc>,
+    signed_up: Timestamp,
     news_opt_in: bool,
 }
 

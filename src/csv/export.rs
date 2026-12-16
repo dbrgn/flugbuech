@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use log::error;
 use rocket::{get, http::ContentType};
 
@@ -32,7 +32,7 @@ pub async fn export_csv(user: auth::AuthUser, database: data::Database) -> Resul
         })?;
 
     // Date is safe for use in a filename without escaping (digits and hyphens only)
-    let filename = format!("flights_{}.csv", Utc::now().format("%Y-%m-%d"));
+    let filename = format!("flights_{}.csv", Timestamp::now().strftime("%Y-%m-%d"));
 
     Ok(FileAttachment::new(
         csv_bytes,
@@ -72,12 +72,14 @@ fn flights_to_csv(
     for flight in flights {
         let record = CsvRecord {
             number: flight.number,
-            date: flight.launch_date.map(|date| date.format("%Y-%m-%d").to_string()),
+            date: flight
+                .launch_date
+                .map(|date| date.strftime("%Y-%m-%d").to_string()),
             glider: flight.glider_id.and_then(|id| lookup(gliders, id)),
             launch_site: flight.launch_at.and_then(|id| lookup(locations, id)),
-            launch_time_utc: flight.launch_time.map(|dt| dt.format("%H:%M:%S").to_string()),
+            launch_time_utc: flight.launch_time.map(|dt| dt.strftime("%H:%M:%S").to_string()),
             landing_site: flight.landing_at.and_then(|id| lookup(locations, id)),
-            landing_time_utc: flight.landing_time.map(|dt| dt.format("%H:%M:%S").to_string()),
+            landing_time_utc: flight.landing_time.map(|dt| dt.strftime("%H:%M:%S").to_string()),
             track_distance: flight.track_distance,
             hikeandfly: Some(flight.hikeandfly),
             comment: flight.comment,
@@ -96,7 +98,7 @@ fn flights_to_csv(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil;
     use rocket::{http::Status, local::blocking::Client};
 
     use crate::{
@@ -247,7 +249,7 @@ mod tests {
                 glider_id: Some(glider1.id),
                 launch_at: Some(züri1.id),
                 landing_at: Some(rappi1.id),
-                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
+                launch_date: Some(civil::date(2020, 1, 1)),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -269,7 +271,7 @@ mod tests {
                 glider_id: Some(glider1.id),
                 launch_at: Some(rappi1.id),
                 landing_at: Some(züri1.id),
-                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
+                launch_date: Some(civil::date(2020, 1, 2)),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),
@@ -338,7 +340,7 @@ mod tests {
                 glider_id: Some(glider2.id),
                 launch_at: Some(rappi2.id),
                 landing_at: Some(züri2.id),
-                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 2).unwrap()),
+                launch_date: Some(civil::date(2020, 1, 2)),
                 launch_time: Some(utc_datetime(2020, 1, 2, 12, 1, 2)),
                 landing_time: Some(utc_datetime(2020, 1, 2, 14, 50, 50)),
                 track_distance: Some(50.0),
@@ -355,7 +357,7 @@ mod tests {
                 glider_id: Some(glider2.id),
                 launch_at: Some(züri2.id),
                 landing_at: Some(rappi2.id),
-                launch_date: Some(NaiveDate::from_ymd_opt(2020, 1, 1).unwrap()),
+                launch_date: Some(civil::date(2020, 1, 1)),
                 launch_time: Some(utc_datetime(2020, 1, 1, 10, 0, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 1, 11, 0, 0)),
                 track_distance: Some(44.7),
@@ -389,7 +391,7 @@ mod tests {
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
                 number: Some(1),
-                launch_date: NaiveDate::from_ymd_opt(2020, 1, 2),
+                launch_date: Some(civil::date(2020, 1, 2)),
                 ..Default::default()
             },
             None,
@@ -414,7 +416,7 @@ mod tests {
             &NewFlight {
                 user_id: ctx.testuser1.user.id,
                 number: Some(1),
-                launch_date: NaiveDate::from_ymd_opt(2020, 1, 2),
+                launch_date: Some(civil::date(2020, 1, 2)),
                 launch_time: Some(utc_datetime(2020, 1, 2, 23, 30, 0)),
                 landing_time: Some(utc_datetime(2020, 1, 3, 0, 15, 0)),
                 ..Default::default()
@@ -427,7 +429,7 @@ mod tests {
         let result = analyze_csv(csv.into_bytes(), &ctx.testuser2.user, &mut ctx.force_get_conn());
         assert_eq!(result.warnings, empty_vec());
         assert_eq!(result.errors, empty_vec());
-        assert_eq!(result.flights[0].launch_date, NaiveDate::from_ymd_opt(2020, 1, 2));
+        assert_eq!(result.flights[0].launch_date, Some(civil::date(2020, 1, 2)));
         assert_eq!(
             result.flights[0].launch_time,
             Some(utc_datetime(2020, 1, 2, 23, 30, 0))

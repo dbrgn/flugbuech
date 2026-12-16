@@ -184,7 +184,7 @@ pub fn api_routes() -> Vec<Route> {
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil;
     use rocket::{http::Status, local::blocking::Client, serde::json::Value};
 
     use crate::{
@@ -213,7 +213,7 @@ mod tests {
                 // 2022: Complete
                 NewFlight {
                     user_id,
-                    launch_date: NaiveDate::from_ymd_opt(2022, 8, 1),
+                    launch_date: Some(civil::date(2022, 8, 1)),
                     launch_time: Some(utc_datetime(2022, 8, 1, 10, 0, 0)),
                     landing_time: Some(utc_datetime(2022, 8, 1, 11, 0, 0)),
                     ..Default::default()
@@ -221,7 +221,7 @@ mod tests {
                 // 2023: One flight without landing time
                 NewFlight {
                     user_id,
-                    launch_date: NaiveDate::from_ymd_opt(2023, 8, 1),
+                    launch_date: Some(civil::date(2023, 8, 1)),
                     launch_time: Some(utc_datetime(2023, 8, 1, 10, 0, 0)),
                     ..Default::default()
                 },

@@ -649,7 +649,7 @@ pub fn get_flight_distance_per_year_for_user(conn: &mut PgConnection, user: &Use
 mod tests {
     use rstest::rstest;
 
-    use chrono::NaiveDate;
+    use jiff::civil;
 
     use crate::{models::NewGlider, test_utils};
 
@@ -985,7 +985,7 @@ mod tests {
     #[test]
     fn flight_date_time_constraints() {
         let ctx = test_utils::DbTestContext::new();
-        let date = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let date = |y, m, d| civil::date(y, m, d);
         let utc = |y, m, d, h, min| test_utils::utc_datetime(y, m, d, h, min, 0);
         let insert = |launch_date, launch_time, landing_time| {
             create_flights(
@@ -1055,7 +1055,7 @@ mod tests {
     fn stats_include_date_only_flights() {
         let ctx = test_utils::DbTestContext::new();
         let user = &ctx.testuser1.user;
-        let date = |y, m, d| NaiveDate::from_ymd_opt(y, m, d);
+        let date = |y, m, d| Some(civil::date(y, m, d));
         let utc = |y, m, d, h| Some(test_utils::utc_datetime(y, m, d, h, 0, 0));
         create_flights(
             &mut ctx.force_get_conn(),
@@ -1118,7 +1118,7 @@ mod tests {
         assert_eq!(get_flight_count_without_date(&mut ctx.force_get_conn(), user), 1);
 
         // Unnumbered flights are sorted by date descending, flights without date first
-        let dates: Vec<Option<NaiveDate>> = get_flights_for_user(&mut ctx.force_get_conn(), user)
+        let dates: Vec<Option<civil::Date>> = get_flights_for_user(&mut ctx.force_get_conn(), user)
             .into_iter()
             .map(|f| f.launch_date)
             .collect();

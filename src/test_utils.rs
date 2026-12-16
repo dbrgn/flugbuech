@@ -4,9 +4,9 @@ use std::{
     sync::{Mutex, MutexGuard},
 };
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use diesel::{connection::SimpleConnection, pg::PgConnection, prelude::*};
 use diesel_migrations::MigrationHarness;
+use jiff::{civil, Timestamp};
 use lazy_static::lazy_static;
 use log::debug;
 use rocket::{config::Config, figment::Figment, http::Cookie};
@@ -131,12 +131,6 @@ pub fn make_test_config() -> rocket::figment::Figment {
         .merge(("databases.flugbuech", database))
 }
 
-pub fn utc_datetime(year: i32, month: u32, day: u32, hour: u32, min: u32, sec: u32) -> DateTime<Utc> {
-    DateTime::from_naive_utc_and_offset(
-        NaiveDateTime::new(
-            NaiveDate::from_ymd_opt(year, month, day).unwrap(),
-            NaiveTime::from_hms_opt(hour, min, sec).unwrap(),
-        ),
-        Utc,
-    )
+pub fn utc_datetime(year: i16, month: i8, day: i8, hour: i8, min: i8, sec: i8) -> Timestamp {
+    crate::utc_timestamp(civil::date(year, month, day).at(hour, min, sec, 0))
 }

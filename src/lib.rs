@@ -25,6 +25,7 @@ pub mod stats;
 mod test_utils;
 pub mod xcontest;
 
+use jiff::{civil, tz::TimeZone, Timestamp};
 use serde::Deserialize;
 
 // Limits
@@ -36,6 +37,23 @@ pub const MAX_CSV_UPLOAD_BYTES: u64 = 10 * 1024 * 1024;
 pub const NAME: &str = "flugbuech-api";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DESCRIPTION: &str = "Paragliding flight book.";
+
+// Date and time
+
+/// Interpret a civil (naive) date-time as UTC.
+///
+/// Panics if the date-time is outside the range supported by [`Timestamp`]
+/// (only possible for dates in the years -9999 or 9999).
+pub fn utc_timestamp(datetime: civil::DateTime) -> Timestamp {
+    TimeZone::UTC
+        .to_timestamp(datetime)
+        .expect("date-time out of range")
+}
+
+/// Return the UTC date of a timestamp.
+pub fn utc_date(timestamp: Timestamp) -> civil::Date {
+    TimeZone::UTC.to_datetime(timestamp).date()
+}
 
 // Config
 
