@@ -116,6 +116,10 @@
 <h4 class="title is-size-5">2026</h4>
 <ul class="content">
   <li>
+    <strong>17.12.</strong>
+    {$i18n.t('home.news.2026-12-17')}
+  </li>
+  <li>
     <strong>16.12.</strong>
     {$i18n.t('home.news.2026-12-16')}
   </li>

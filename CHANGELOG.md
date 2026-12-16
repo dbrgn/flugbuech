@@ -12,6 +12,10 @@ Security.
 
 ## [Unreleased]
 
+### Added
+
+- Translations to Spanish, French, Italian and Esperanto
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

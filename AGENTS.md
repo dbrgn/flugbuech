@@ -71,6 +71,20 @@ This includes:
 The `seed` binary must be checked and potentially updated when changing the models, schema, or
 anything that could affect the seed data.
 
+### Translations
+
+Translations live in `frontend/src/translations/<locale>/translation.json`,
+with English as the base translation. Supported locales are English (`en`),
+German (`de`), Spanish (`es`), French (`fr`), Italian (`it`) and Esperanto
+(`eo`). When adding or changing a translation key, update all locales.
+
+- Use informal, simple language and a friendly tone (e.g. "du" in German,
+  "tu" in French, Italian and Spanish)
+- French and Italian use the Swiss variants (e.g. "déclaration de protection
+  des données", guillemets «…» and no space before `?`, `!`, `:` and `;`)
+- Keep placeholders (`{name}`), ICU plurals and numbered tags (`<1>…</1>`)
+  intact
+
 ### Changelog and News
 
 Add all changes to the `[Unreleased]` section of `CHANGELOG.md`. Significant

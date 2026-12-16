@@ -9,6 +9,10 @@ import {keys} from '#lib/object.ts';
 import type {StrictPartial} from '#lib/types.ts';
 import translationDeJson from '#translations/de/translation.json';
 import translationEnJson from '#translations/en/translation.json';
+import translationEoJson from '#translations/eo/translation.json';
+import translationEsJson from '#translations/es/translation.json';
+import translationFrJson from '#translations/fr/translation.json';
+import translationItJson from '#translations/it/translation.json';
 
 const LOCALSTORAGE_KEY_LANGUAGE = 'language';
 
@@ -26,11 +30,19 @@ const translationEn: BaseTranslation = translationEnJson;
 // keys defined in the base translation while allowing for missing keys. If a translation provides a
 // key that does not exist in the base translation, a type error is raised here when typechecking.
 const translationDe: StrictPartial<typeof translationDeJson, BaseTranslation> = translationDeJson;
+const translationEo: StrictPartial<typeof translationEoJson, BaseTranslation> = translationEoJson;
+const translationEs: StrictPartial<typeof translationEsJson, BaseTranslation> = translationEsJson;
+const translationFr: StrictPartial<typeof translationFrJson, BaseTranslation> = translationFrJson;
+const translationIt: StrictPartial<typeof translationItJson, BaseTranslation> = translationItJson;
 
 // Consider keeping the locales in sync in the i18next.config.js file.
 export const resources = {
     de: {translation: translationDe},
     en: {translation: translationEn},
+    eo: {translation: translationEo},
+    es: {translation: translationEs},
+    fr: {translation: translationFr},
+    it: {translation: translationIt},
 } as const;
 
 /**
@@ -46,6 +58,10 @@ export const LOCALES = keys(resources);
 export const LOCALE_NAMES: {[L in keyof typeof resources]: string} = {
     de: 'Deutsch',
     en: 'English',
+    eo: 'Esperanto',
+    es: 'Español',
+    fr: 'Français',
+    it: 'Italiano',
 };
 
 export type Locale = (typeof LOCALES)[number];
