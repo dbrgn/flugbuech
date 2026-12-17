@@ -16,6 +16,7 @@
 
   import type {Glider} from '../gliders/api';
 
+  import LocationCombobox from './LocationCombobox.svelte';
   import {
     processIgc,
     type Flight,
@@ -42,14 +43,8 @@
     flight?.number ??
     (existingFlightNumbers.length > 0 ? Math.max(...existingFlightNumbers) + 1 : null);
   let glider: number | undefined = flight?.gliderId ?? lastGliderId;
-  // Note: For the select input value binding to work correctly, entries from `locations` must be
-  // used, even if they're compatible with the type included in the flight data.
-  let launchAt: FlightLocation | undefined = locations.find(
-    (location) => location.id == flight?.launchAt?.id,
-  );
-  let landingAt: FlightLocation | undefined = locations.find(
-    (location) => location.id == flight?.landingAt?.id,
-  );
+  let launchAt: FlightLocation | undefined = flight?.launchAt;
+  let landingAt: FlightLocation | undefined = flight?.landingAt;
   let hikeandfly: boolean = flight?.hikeandfly ?? false;
   let launchDate: string = flight?.launchDate ?? '';
   let launchTime: string = flight?.launchTime?.toISOString().slice(11, 19) ?? '';
@@ -551,21 +546,12 @@
         <label class="label" for="launchSite">
           {$i18n.t('flight.title--launch-site')}
         </label>
-        <div class="control is-expanded has-icons-left">
-          <div class="select is-fullwidth">
-            <select id="launchSite" bind:value={launchAt}>
-              <option value={undefined}></option>
-              {#each locations as location (location.id)}
-                <option value={location}>
-                  {location.name} [{location.countryCode}, {location.elevation} m]
-                </option>
-              {/each}
-            </select>
-            <div class="icon is-small is-left">
-              <i class="fa-solid fa-plane-departure"></i>
-            </div>
-          </div>
-        </div>
+        <LocationCombobox
+          id="launchSite"
+          {locations}
+          bind:selected={launchAt}
+          icon="fa-plane-departure"
+        />
         <label class="checkbox">
           <input type="checkbox" id="hikeandfly" bind:checked={hikeandfly} />
           Hike &amp; Fly
@@ -574,21 +560,12 @@
 
       <div class="column">
         <label class="label" for="landingSite">{$i18n.t('flight.title--landing-site')}</label>
-        <div class="control is-expanded has-icons-left">
-          <div class="select is-fullwidth">
-            <select id="landingSite" bind:value={landingAt}>
-              <option value={undefined}></option>
-              {#each locations as location (location.id)}
-                <option value={location}>
-                  {location.name} [{location.countryCode}, {location.elevation} m]
-                </option>
-              {/each}
-            </select>
-            <div class="icon is-small is-left">
-              <i class="fa-solid fa-plane-arrival"></i>
-            </div>
-          </div>
-        </div>
+        <LocationCombobox
+          id="landingSite"
+          {locations}
+          bind:selected={landingAt}
+          icon="fa-plane-arrival"
+        />
       </div>
     </div>
 
