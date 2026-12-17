@@ -1,7 +1,7 @@
 <!--
   @component
   Searchable picker for a launch or landing site. Typing filters the locations by name and
-  country code; clearing the text and leaving the field deselects the location.
+  country code; clearing the text deselects the location.
 -->
 <script lang="ts">
   import {Combobox} from 'bits-ui';
@@ -48,16 +48,16 @@
     inputText = text;
     query = text;
     open = true;
+    // Clearing the text deselects the location
+    if (text.trim() === '') {
+      selected = undefined;
+    }
   }
 
   /**
-   * Apply the typed text when the list closes: An empty input deselects the location, other text
-   * that didn't lead to a selection is discarded.
+   * Discard typed text that didn't lead to a selection, when the list closes.
    */
   function applyInput(): void {
-    if (inputText.trim() === '') {
-      selected = undefined;
-    }
     inputText = selected?.name ?? '';
     query = '';
   }
@@ -128,22 +128,32 @@
             <!-- Bulma defines the dropdown styles within `.dropdown` -->
             <div class="dropdown">
               <div {...props} class="dropdown-content">
-                {#each matchingLocations as location (location.id)}
-                  <Combobox.Item value={String(location.id)} label={location.name}>
-                    {#snippet child({props: itemProps, selected: isSelected})}
-                      <div {...itemProps} class="dropdown-item">
-                        <CountryFlag countryCode={location.countryCode} />
-                        <span class="name">{location.name}</span>
-                        <span class="elevation">{location.elevation} m</span>
-                        <span class="check">
-                          {#if isSelected}<i class="fa-solid fa-check"></i>{/if}
-                        </span>
-                      </div>
-                    {/snippet}
-                  </Combobox.Item>
-                {:else}
-                  <div class="dropdown-item">{$i18n.t('flight.prose--no-matching-location')}</div>
-                {/each}
+                <!-- Bits UI scrolls the keyboard highlight into view within the viewport -->
+                <Combobox.Viewport>
+                  {#snippet child({props: viewportProps})}
+                    <!-- Omit the viewport attribute: Bits UI styles it to hide the scrollbar -->
+                    <div {...viewportProps} data-combobox-viewport={undefined} class="viewport">
+                      {#each matchingLocations as location (location.id)}
+                        <Combobox.Item value={String(location.id)} label={location.name}>
+                          {#snippet child({props: itemProps, selected: isSelected})}
+                            <div {...itemProps} class="dropdown-item">
+                              <CountryFlag countryCode={location.countryCode} />
+                              <span class="name">{location.name}</span>
+                              <span class="elevation">{location.elevation} m</span>
+                              <span class="check">
+                                {#if isSelected}<i class="fa-solid fa-check"></i>{/if}
+                              </span>
+                            </div>
+                          {/snippet}
+                        </Combobox.Item>
+                      {:else}
+                        <div class="dropdown-item">
+                          {$i18n.t('flight.prose--no-matching-location')}
+                        </div>
+                      {/each}
+                    </div>
+                  {/snippet}
+                </Combobox.Viewport>
               </div>
             </div>
           </div>
@@ -192,8 +202,10 @@
     /* Bits UI applies the z-index to the positioned wrapper */
     z-index: var(--bulma-dropdown-content-z);
     width: var(--bits-combobox-anchor-width);
+  }
+
+  .viewport {
     max-height: min(20rem, var(--bits-combobox-content-available-height));
-    overflow-y: auto;
   }
 
   .dropdown-item {

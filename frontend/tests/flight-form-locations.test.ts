@@ -185,3 +185,37 @@ test('editing a flight shows its locations', async ({page}) => {
         landingSite: 1,
     });
 });
+
+test('selecting the selected location after clearing the text keeps it', async ({page}) => {
+    await openFlightForm(page, {locations: LOCATIONS});
+    const launchSite = page.locator('#launchSite');
+    const option = page.getByRole('listbox').getByRole('option', {name: /Niesen/});
+
+    await launchSite.fill('Niesen');
+    await option.click();
+    await launchSite.fill('');
+    await option.click();
+    await expect(launchSite).toHaveValue('Niesen');
+
+    expect((await submitSites(page)).launchSite).toBe(3);
+});
+
+test('the keyboard highlight stays visible in a long list', async ({page}) => {
+    const manyLocations = Array.from({length: 30}, (_, index) => ({
+        id: index + 1,
+        name: `Location ${String(index + 1).padStart(2, '0')}`,
+        countryCode: 'CH',
+        elevation: 1000,
+        flightCount: 0,
+    }));
+    await openFlightForm(page, {locations: manyLocations});
+    const launchSite = page.locator('#launchSite');
+
+    await launchSite.fill('loc');
+    for (let i = 0; i < 25; i++) {
+        await launchSite.press('ArrowDown');
+    }
+    const highlighted = page.getByRole('listbox').locator('[data-highlighted]');
+    await expect(highlighted).toHaveText(/Location 26/);
+    await expect(highlighted).toBeInViewport();
+});
