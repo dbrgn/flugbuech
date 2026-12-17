@@ -22,6 +22,8 @@ Security.
   that export isn't implemented yet
 - Greet logged out users as a translated "Visitor" instead of an
   untranslated "Guest"
+- Fix the flight list button layout on mobile: Wrap the buttons instead of
+  stretching them, and use smaller CSV buttons with shorter labels
 
 ## [1.1.0] - 2026-12-16
 

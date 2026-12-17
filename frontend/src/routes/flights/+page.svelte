@@ -134,11 +134,13 @@
     {$i18n.t('flights.prose--flight-log-count', {count: data.flights.length})}
   </p>
 
-  <p class="content" style="display: flex; justify-content: space-between;">
+  <div
+    class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-flex-start is-gap-1 mb-5"
+  >
     <a href={resolve('flights/add/')} class="button is-primary">
       {$i18n.t('flights.action--add-flight')}
     </a>
-    <span class="buttons">
+    <span class="buttons csv-buttons">
       <a href={resolve('flights/import/csv/')} class="button is-light">
         {$i18n.t('flights.action--import-csv')}
       </a>
@@ -146,7 +148,7 @@
         {$i18n.t('flights.action--export-csv')}
       </a>
     </span>
-  </p>
+  </div>
 
   <div class="table-container">
     <table class="table is-fullwidth is-striped is-hoverable">
@@ -256,6 +258,14 @@
 </section>
 
 <style>
+  /* Same as Bulma's `are-small` modifier, but only on mobile */
+  @media screen and (max-width: 768px) {
+    .csv-buttons {
+      --bulma-control-size: var(--bulma-size-small);
+      --bulma-control-radius: var(--bulma-radius-small);
+    }
+  }
+
   table button {
     background-color: transparent;
     border: none;
