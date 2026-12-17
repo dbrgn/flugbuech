@@ -167,7 +167,7 @@
   "home": {
     "faq": {
       "import": "Can I import or export flights?",
-      "import--answer-1": "Data import from CSV <1>is possible</1>. Export is not yet implemented.",
+      "import--answer-1": "Yes! You can <1>import flights from a CSV file</1>, and export them as CSV from the <2>flight list</2>.",
       "is-it-free": "Is it free?",
       "is-it-free-answer-1": "Yes, and there are no ads and no user tracking! Usually free things have a catch, but in this case I'm developing the flight log for my own needs, and others may use it too.",
       "name": "What does “Flugbuech” mean?",
@@ -193,7 +193,8 @@
       "2026-12-03": "Flights can now be exported as CSV from the <1>flight list</1>.",
       "2026-12-06": "Flights can now be logged with a date without launch or landing times.",
       "2026-12-10": "Flugbuech has a dark mode! Choose between a light theme, a dark theme or your system setting in the navigation bar. Also, you'll now be warned before leaving a form with unsaved changes.",
-      "2026-12-16": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates."
+      "2026-12-16": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates.",
+      "2026-12-17": "Flugbuech is now also available in Spanish, French, Italian and Esperanto!"
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",
@@ -217,6 +218,7 @@
     "sourcecode": "Source Code",
     "update-available": "A new version of Flugbuech is available.",
     "update-reload": "Reload",
+    "visitor": "Visitor",
     "welcome": "Welcome, {name}!"
   },
   "location": {

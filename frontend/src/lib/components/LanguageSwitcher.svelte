@@ -16,11 +16,15 @@
   } from '#lib/i18n.ts';
 
   /**
-   * Country whose flag represents the language.
+   * Country whose flag represents the language. Esperanto uses the pseudo-country code "eo".
    */
   const FLAG_COUNTRY_CODES: {[L in Locale]: string} = {
     de: 'de',
     en: 'gb',
+    eo: 'eo',
+    es: 'es',
+    fr: 'fr',
+    it: 'it',
   };
 
   // Language names are intentionally not translated, so that users find their own language

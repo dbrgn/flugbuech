@@ -91,6 +91,7 @@
 <p class="content">
   <SubstitutableText text={$i18n.t('home.faq.import--answer-1')}>
     <a slot="1" href={resolve('flights/import/csv/')} let:text>{text}</a>
+    <a slot="2" href={resolve('flights/')} let:text>{text}</a>
   </SubstitutableText>
 </p>
 
@@ -115,6 +116,10 @@
 
 <h4 class="title is-size-5">2026</h4>
 <ul class="content">
+  <li>
+    <strong>17.12.</strong>
+    {$i18n.t('home.news.2026-12-17')}
+  </li>
   <li>
     <strong>16.12.</strong>
     {$i18n.t('home.news.2026-12-16')}

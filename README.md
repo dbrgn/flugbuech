@@ -36,7 +36,8 @@ If you have any question, you can contact me at
 - Add/edit/delete gliders/wings
 - Stats about the past flights
 - Import flights from CSV
-- Translation support: English and German
+- Translation support: English, German, Spanish, French, Italian and
+  Esperanto
 
 See <https://flugbue.ch/screenshots/> for a good overview.
 
