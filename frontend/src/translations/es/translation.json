@@ -49,6 +49,7 @@
   },
   "flight": {
     "action--edit-this-flight": "Editar este vuelo",
+    "action--show-locations": "Mostrar lugares",
     "error--add-error": "No se pudo añadir el vuelo por un error en el servidor: {message}",
     "error--could-not-process-igc": "No se pudo leer el archivo IGC: {message}",
     "error--date-empty": "La fecha no puede estar vacía si hay hora de despegue o de aterrizaje",
@@ -65,6 +66,7 @@
     "prose--hint-highest-flight-number": "Número de vuelo más alto hasta ahora: {number}",
     "prose--igc-already-uploaded": "El archivo IGC ya está subido. Después de subirlo, ya no se puede cambiar.",
     "prose--no-file-selected": "Ningún archivo seleccionado…",
+    "prose--no-matching-location": "Ningún lugar coincide",
     "prose--note-add-location": "<1>Nota:</1> si todavía falta el lugar de despegue o de aterrizaje, <2>añádelo</2> antes de rellenar este formulario. Por ahora, los lugares no se pueden crear automáticamente.",
     "prose--note-missing-gliders": "<1>Atención:</1> todavía no has añadido alas. Para poder asignar un ala a tu vuelo, <2>añade un ala</2> antes de añadir un vuelo.",
     "prose--note-missing-location": "<1>Atención:</1> todavía no has añadido lugares. Para poder asignar un lugar de despegue o de aterrizaje a tu vuelo, <2>añade un lugar</2> antes de añadir un vuelo.",
@@ -194,7 +196,7 @@
       "2026-12-06": "Ahora puedes registrar vuelos con fecha, sin hora de despegue ni de aterrizaje.",
       "2026-12-10": "¡Flugbuech tiene modo oscuro! En la barra de navegación puedes elegir entre tema claro, tema oscuro o el ajuste de tu sistema. Además, ahora recibes un aviso antes de salir de un formulario con cambios sin guardar.",
       "2026-12-16": "Al añadir o editar un lugar, el código de país y la altitud ahora se rellenan solos cuando pones la posición en el mapa o escribes las coordenadas.",
-      "2026-12-17": "¡Flugbuech ya está disponible también en español, francés, italiano y esperanto!"
+      "2026-12-17": "¡Flugbuech ya está disponible también en español, francés, italiano y esperanto! Además, al añadir un vuelo, ahora puedes buscar el despegue y el aterrizaje escribiendo una parte del nombre."
     },
     "prose--intro": "¡Hola! Esto es <1>Flugbuech</1>, una plataforma gratuita, de código abierto y sin anuncios para registrar tus vuelos libres (parapente o ala delta).",
     "prose--screenshots": "Para ver cómo es, echa un vistazo a <1>las capturas de pantalla</1>. La lista de funciones y el estado actual del proyecto están <2>en la página de GitHub del proyecto</2>.",

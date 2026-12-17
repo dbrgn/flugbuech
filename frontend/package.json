@@ -29,6 +29,7 @@
     "test:unit": "vitest"
   },
   "dependencies": {
+    "bits-ui": "^2.24.1",
     "i18next": "^27.2.10",
     "i18next-icu": "^2.3.0",
     "maplibre-gl": "^6.21.0",

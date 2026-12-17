@@ -15,6 +15,8 @@ Security.
 ### Added
 
 - Translations to Spanish, French, Italian and Esperanto
+- Search the launch and landing sites in the flight form by typing parts of
+  their name or their country code, instead of picking them from a long list
 
 ### Fixed
 

@@ -49,6 +49,7 @@
   },
   "flight": {
     "action--edit-this-flight": "Redakti ĉi tiun flugon",
+    "action--show-locations": "Montri lokojn",
     "error--add-error": "Ne eblis aldoni la flugon pro servila eraro: {message}",
     "error--could-not-process-igc": "Ne eblis legi la IGC-dosieron: {message}",
     "error--date-empty": "La dato ne povas esti malplena, se estas ekfluga aŭ surteriĝa horo",
@@ -65,6 +66,7 @@
     "prose--hint-highest-flight-number": "Plej alta flugnumero ĝis nun: {number}",
     "prose--igc-already-uploaded": "La IGC-dosiero jam estas alŝutita. Post la unua alŝuto ĝi ne plu ŝanĝeblas.",
     "prose--no-file-selected": "Neniu dosiero elektita…",
+    "prose--no-matching-location": "Neniu kongrua loko",
     "prose--note-add-location": "<1>Noto:</1> se la ekflugejo aŭ surteriĝejo ankoraŭ mankas, <2>aldonu ĝin</2> antaŭ ol plenigi ĉi tiun formularon! Nuntempe lokoj ne povas esti kreataj aŭtomate.",
     "prose--note-missing-gliders": "<1>Atentu:</1> vi ankoraŭ ne aldonis glisilojn. Por ligi glisilon al via flugo, <2>aldonu glisilon</2> antaŭ ol aldoni flugon.",
     "prose--note-missing-location": "<1>Atentu:</1> vi ankoraŭ ne aldonis lokojn. Por ligi ekflugejon aŭ surteriĝejon al via flugo, <2>aldonu lokon</2> antaŭ ol aldoni flugon.",
@@ -194,7 +196,7 @@
       "2026-12-06": "Nun vi povas registri flugojn kun dato, sen ekfluga aŭ surteriĝa horo.",
       "2026-12-10": "Flugbuech havas malhelan reĝimon! En la navigada breto vi povas elekti inter hela etoso, malhela etoso aŭ la sistema agordo. Krome vi nun ricevas averton antaŭ ol forlasi formularon kun nekonservitaj ŝanĝoj.",
       "2026-12-16": "Kiam vi aldonas aŭ redaktas lokon, la landokodo kaj la alteco nun pleniĝas aŭtomate, kiam vi metas la pozicion sur la mapo aŭ entajpas la koordinatojn.",
-      "2026-12-17": "Flugbuech nun estas disponebla ankaŭ en la hispana, la franca, la itala kaj en Esperanto!"
+      "2026-12-17": "Flugbuech nun estas disponebla ankaŭ en la hispana, la franca, la itala kaj en Esperanto! Krome, kiam vi aldonas flugon, vi nun povas serĉi la ekflugejon kaj la surteriĝejon, tajpante parton de ilia nomo."
     },
     "prose--intro": "Bonvenon al <1>Flugbuech</1>! Ĉi tio estas senpaga, malfermitkoda kaj senreklama platformo por registri viajn liberajn flugojn (parapentado aŭ deltaplanado).",
     "prose--screenshots": "Por vidi, kiel ĝi aspektas, rigardu <1>la ekrankopiojn</1>. La liston de funkcioj kaj la nunan staton de la projekto vi trovas <2>en la GitHub-paĝo de la projekto</2>.",

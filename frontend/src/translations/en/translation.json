@@ -49,6 +49,7 @@
   },
   "flight": {
     "action--edit-this-flight": "Edit this flight",
+    "action--show-locations": "Show locations",
     "error--add-error": "The flight could not be added due to an error on the server: {message}",
     "error--could-not-process-igc": "Could not process IGC file: {message}",
     "error--date-empty": "Date must not be empty if launch or landing time is set",
@@ -65,6 +66,7 @@
     "prose--hint-highest-flight-number": "Highest flight number so far: {number}",
     "prose--igc-already-uploaded": "IGC file already uploaded. IGC files cannot be changed after the initial upload.",
     "prose--no-file-selected": "No file selected…",
+    "prose--no-matching-location": "No matching location",
     "prose--note-add-location": "<1>Note:</1> If the launch or landing location is still missing, please <2>add it</2> before filling out this form! Currently locations cannot be created automatically.",
     "prose--note-missing-gliders": "<1>Warning:</1> You haven't added any gliders so far. To be able to link a glider to your flight, <2>add a glider</2> before adding a flight.",
     "prose--note-missing-location": "<1>Warning:</1> You haven't added any locations so far. To be able to link a launch or landing location to your flight, <2>add a location</2> before adding a flight.",
@@ -194,7 +196,7 @@
       "2026-12-06": "Flights can now be logged with a date without launch or landing times.",
       "2026-12-10": "Flugbuech has a dark mode! Choose between a light theme, a dark theme or your system setting in the navigation bar. Also, you'll now be warned before leaving a form with unsaved changes.",
       "2026-12-16": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates.",
-      "2026-12-17": "Flugbuech is now also available in Spanish, French, Italian and Esperanto!"
+      "2026-12-17": "Flugbuech is now also available in Spanish, French, Italian and Esperanto! Also, when adding a flight, you can now search for the launch and landing site by typing part of its name."
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",

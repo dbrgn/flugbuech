@@ -49,6 +49,7 @@
   },
   "flight": {
     "action--edit-this-flight": "Modifier ce vol",
+    "action--show-locations": "Afficher les sites",
     "error--add-error": "Le vol n'a pas pu être ajouté à cause d'une erreur sur le serveur: {message}",
     "error--could-not-process-igc": "Impossible de lire le fichier IGC: {message}",
     "error--date-empty": "La date ne doit pas être vide si l'heure de décollage ou d'atterrissage est remplie",
@@ -65,6 +66,7 @@
     "prose--hint-highest-flight-number": "Plus grand numéro de vol jusqu'ici: {number}",
     "prose--igc-already-uploaded": "Le fichier IGC est déjà chargé. Il ne peut plus être changé après le premier envoi.",
     "prose--no-file-selected": "Aucun fichier choisi…",
+    "prose--no-matching-location": "Aucun site correspondant",
     "prose--note-add-location": "<1>Note:</1> s'il te manque encore le site de décollage ou d'atterrissage, <2>ajoute-le</2> avant de remplir ce formulaire! Pour l'instant, les sites ne peuvent pas être créés automatiquement.",
     "prose--note-missing-gliders": "<1>Attention:</1> tu n'as encore ajouté aucune aile. Pour pouvoir lier une aile à ton vol, <2>ajoute une aile</2> avant d'ajouter un vol.",
     "prose--note-missing-location": "<1>Attention:</1> tu n'as encore ajouté aucun site. Pour pouvoir lier un site de décollage ou d'atterrissage à ton vol, <2>ajoute un site</2> avant d'ajouter un vol.",
@@ -194,7 +196,7 @@
       "2026-12-06": "Tu peux maintenant enregistrer des vols avec une date, sans heure de décollage ni d'atterrissage.",
       "2026-12-10": "Flugbuech a un mode sombre! Dans la barre de navigation, choisis entre un thème clair, un thème sombre ou le réglage de ton système. En plus, un avertissement s'affiche maintenant avant que tu quittes un formulaire avec des modifications non enregistrées.",
       "2026-12-16": "Quand tu ajoutes ou modifies un site, le code pays et l'altitude sont maintenant remplis automatiquement dès que tu places la position sur la carte ou que tu entres les coordonnées.",
-      "2026-12-17": "Flugbuech est maintenant aussi disponible en espagnol, en français, en italien et en espéranto!"
+      "2026-12-17": "Flugbuech est maintenant aussi disponible en espagnol, en français, en italien et en espéranto! En plus, quand tu ajoutes un vol, tu peux maintenant chercher le décollage et l'atterrissage en tapant une partie de leur nom."
     },
     "prose--intro": "Bienvenue sur <1>Flugbuech</1>! C'est une plateforme gratuite, open source et sans pub pour noter tes vols libres (parapente ou delta).",
     "prose--screenshots": "Pour voir à quoi ça ressemble, jette un œil aux <1>captures d'écran</1>. La liste des fonctions et l'état actuel du projet se trouvent <2>sur la page GitHub du projet</2>.",

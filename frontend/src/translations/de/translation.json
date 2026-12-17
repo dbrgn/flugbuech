@@ -49,6 +49,7 @@
   },
   "flight": {
     "action--edit-this-flight": "Diesen Flug bearbeiten",
+    "action--show-locations": "Standorte anzeigen",
     "error--add-error": "Der Flug konnte aufgrund eines Serverfehlers nicht hinzugefügt werden: {message}",
     "error--could-not-process-igc": "IGC-Datei konnte nicht verarbeitet werden: {message}",
     "error--date-empty": "Das Datum darf nicht leer sein, wenn die Start- oder Landezeit festgelegt ist",
@@ -65,6 +66,7 @@
     "prose--hint-highest-flight-number": "Höchste Flugnummer bisher: {number}",
     "prose--igc-already-uploaded": "IGC-Datei bereits hochgeladen. IGC-Dateien können nach dem ersten Upload nicht geändert werden.",
     "prose--no-file-selected": "Keine Datei ausgewählt…",
+    "prose--no-matching-location": "Kein passender Standort",
     "prose--note-add-location": "<1>Hinweis:</1> Wenn der Start- oder Landeplatz in der Datenbank noch fehlt, <2>füge ihn bitte hinzu</2>, bevor du dieses Formular ausfüllst! Derzeit können Standorte nicht automatisch erstellt werden.",
     "prose--note-missing-gliders": "<1>Warnung:</1> Du hast bisher keine Fluggeräte hinzugefügt. Um ein Fluggerät mit deinem Flug verknüpfen zu können, <2>füge ein Fluggerät hinzu</2>, bevor du einen Flug hinzufügst.",
     "prose--note-missing-location": "<1>Warnung:</1> Du hast bisher keine Standorte hinzugefügt. Um einen Start- oder Landeplatz mit deinem Flug verknüpfen zu können, <2>füge einen Standort hinzu</2>, bevor du einen Flug hinzufügst.",
@@ -194,7 +196,7 @@
       "2026-12-06": "Flüge können jetzt mit einem Datum ohne Start- oder Landezeit erfasst werden.",
       "2026-12-10": "Flugbuech hat einen Dark Mode! In der Navigationsleiste kannst du zwischen hellem und dunklem Farbschema oder der Systemeinstellung wählen. Ausserdem wirst du jetzt gewarnt, bevor du ein Formular mit ungespeicherten Änderungen verlässt.",
       "2026-12-16": "Beim Erfassen oder Bearbeiten eines Standorts werden Ländercode und Höhe jetzt automatisch ausgefüllt, wenn du die Position auf der Karte setzt oder die Koordinaten eingibst.",
-      "2026-12-17": "Flugbuech ist jetzt auch auf Spanisch, Französisch, Italienisch und Esperanto verfügbar!"
+      "2026-12-17": "Flugbuech ist jetzt auch auf Spanisch, Französisch, Italienisch und Esperanto verfügbar! Ausserdem kannst du beim Erfassen eines Fluges Start- und Landeplatz suchen, indem du einen Teil des Namens eintippst."
     },
     "prose--intro": "Willkommen bei <1>Flugbuech</1>! Dies ist eine kostenlose, quelloffene und werbefreie Plattform zur Eintragung deiner Gleitschirm- oder Drachenflüge.",
     "prose--screenshots": "Um unverbindlich einen Blick auf die Benutzeroberfläche zu werfen, schau dir <1>die Screenshots</1> an. Die Liste der Funktionen und den aktuellen Projektstatus findest du <2>auf der GitHub-Seite des Projekts</2>.",
