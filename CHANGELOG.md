@@ -12,11 +12,17 @@ Security.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
 ### Added
 
 - Translations to Spanish, French, Italian and Esperanto
 - Search the launch and landing sites in the flight form by typing parts of
   their name or their country code, instead of picking them from a long list
+
+### Changed
+
+- Replace the deprecated "chrono" library with "jiff"
 
 ### Fixed
 
