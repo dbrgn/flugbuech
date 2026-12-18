@@ -209,7 +209,7 @@
     "prose--delete-success": "Glider “{manufacturer} {model}” successfully deleted",
     "prose--flight-time-incomplete": "flight time incomplete",
     "prose--glider-count": "You flew {count, plural, =1 {# glider} other {# gliders}} so far!",
-    "prose--warning-incomplete": "Warning: There are flights without launch or landing date/time in your flight book, these will not contribute towards the glider hour stats.",
+    "prose--warning-incomplete": "Warning: There are flights with a date but without launch or landing time in your flight book, these will not contribute towards the glider hour stats.",
     "status--due": "Due",
     "status--overdue": "Overdue",
     "title--your-gliders": "Your Gliders",

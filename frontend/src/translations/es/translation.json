@@ -209,7 +209,7 @@
     "prose--delete-success": "Ala «{manufacturer} {model}» borrada",
     "prose--flight-time-incomplete": "tiempo de vuelo incompleto",
     "prose--glider-count": "¡Hasta ahora has volado con {count, plural, =1 {# ala} other {# alas}}!",
-    "prose--warning-incomplete": "Atención: hay vuelos sin hora de despegue o de aterrizaje en tu libro de vuelo. No cuentan para las horas de vuelo por ala.",
+    "prose--warning-incomplete": "Atención: hay vuelos con fecha pero sin hora de despegue o de aterrizaje en tu libro de vuelo. No cuentan para las horas de vuelo por ala.",
     "status--due": "Toca ya",
     "status--overdue": "Vencida",
     "title--your-gliders": "Tus alas",

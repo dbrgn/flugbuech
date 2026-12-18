@@ -209,7 +209,7 @@
     "prose--delete-success": "Glisilo “{manufacturer} {model}” forigita",
     "prose--flight-time-incomplete": "flugotempo nekompleta",
     "prose--glider-count": "Vi flugis per {count, plural, =1 {# glisilo} other {# glisiloj}} ĝis nun!",
-    "prose--warning-incomplete": "Atentu: en via flugtaglibro estas flugoj sen ekfluga aŭ surteriĝa horo. Ili ne estas kalkulataj en la flughoroj por glisiloj.",
+    "prose--warning-incomplete": "Atentu: en via flugtaglibro estas flugoj kun dato sed sen ekfluga aŭ surteriĝa horo. Ili ne estas kalkulataj en la flughoroj por glisiloj.",
     "status--due": "Farenda",
     "status--overdue": "Malfrua",
     "title--your-gliders": "Viaj glisiloj",

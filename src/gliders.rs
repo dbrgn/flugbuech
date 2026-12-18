@@ -504,7 +504,7 @@ mod tests {
         assert_eq!(gliders[0].stats.seconds, 800);
         assert!(gliders[0].stats.seconds_complete);
 
-        // Add a flight without launch/landing time
+        // A flight without date doesn't make the flight time incomplete
         data::create_flight(
             &mut ctx.force_get_conn(),
             &NewFlight {
@@ -519,6 +519,25 @@ mod tests {
         let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
         assert_eq!(gliders.len(), 1);
         assert_eq!(gliders[0].stats.flights, 3);
+        assert_eq!(gliders[0].stats.seconds, 800);
+        assert!(gliders[0].stats.seconds_complete);
+
+        // A flight with date but without launch/landing time does
+        data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                glider_id: Some(gliders[0].id),
+                launch_date: Some(utc_date(t1)),
+                ..Default::default()
+            },
+            None,
+        )
+        .unwrap();
+        let resp = get_gliders!(ctx.auth_cookie_user1());
+        let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
+        assert_eq!(gliders.len(), 1);
+        assert_eq!(gliders[0].stats.flights, 4);
         assert_eq!(gliders[0].stats.seconds, 800);
         assert!(!gliders[0].stats.seconds_complete);
     }

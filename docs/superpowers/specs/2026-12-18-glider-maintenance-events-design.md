@@ -197,8 +197,10 @@ due but not overdue, as are flight time exactly at the threshold. Highlight
 the reason(s) that have been reached. Historical dates and hour totals are
 allowed, so imported records can immediately be due or overdue.
 
-When any flights contributing to the glider's total lack launch or landing
-time, annotate the flight-time threshold as **incomplete**. Present the known
+When any flights of the glider have a date but lack launch or landing time,
+annotate the flight-time threshold as **incomplete**. Flights without a date
+are ignored, so that a single undated flight doesn't mark every future
+reminder as incomplete. Present the known
 value as a minimum ("at least 126 / 150 h" or an indication such as "126+
 / 150 h"). Exact current hours and an exact estimate of whether an unreached
 hour threshold has truly been reached are unknowable in that case. However,

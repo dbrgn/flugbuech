@@ -21,6 +21,10 @@ Security.
   total flight hours recorded with the latest official inspection, or with a
   professional inspection explicitly marked as counting toward it
 
+### Changed
+
+- Flights without a date no longer mark the glider hours as incomplete
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

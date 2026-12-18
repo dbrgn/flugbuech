@@ -190,6 +190,10 @@ pub fn get_gliders_for_user(conn: &mut PgConnection, user: &User) -> Vec<Glider>
 /// Build the query for gliders with flight statistics and the next
 /// inspection, derived from the latest qualifying inspection.
 ///
+/// The flight time is complete when all flights with a date have launch and
+/// landing times. Flights without a date are ignored, so that a single one
+/// doesn't make the flight time incomplete for good.
+///
 /// The `filter` is the WHERE condition on the gliders table `g`, and `order`
 /// an optional ORDER BY clause.
 fn gliders_with_stats_query(filter: &str, order: &str) -> String {
@@ -197,7 +201,8 @@ fn gliders_with_stats_query(filter: &str, order: &str) -> String {
         "SELECT g.*,
                 count(f.id) as flights,
                 coalesce(extract(epoch from sum(f.landing_time - f.launch_time))::bigint, 0) as seconds,
-                every(f.launch_time IS NOT NULL AND f.landing_time IS NOT NULL) OR count(f.id) = 0 as seconds_complete,
+                every(f.launch_date IS NULL OR (f.launch_time IS NOT NULL AND f.landing_time IS NOT NULL))
+                    OR count(f.id) = 0 as seconds_complete,
                 next_event.next_inspection_due_date,
                 next_event.next_inspection_hours
            FROM gliders g

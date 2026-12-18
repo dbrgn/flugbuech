@@ -209,7 +209,7 @@
     "prose--delete-success": "Aile «{manufacturer} {model}» supprimée",
     "prose--flight-time-incomplete": "temps de vol incomplet",
     "prose--glider-count": "Tu as volé avec {count, plural, =1 {# aile} other {# ailes}} jusqu'ici!",
-    "prose--warning-incomplete": "Attention: il y a des vols sans heure de décollage ou d'atterrissage dans ton carnet de vol. Ils ne comptent pas dans les heures de vol par aile.",
+    "prose--warning-incomplete": "Attention: il y a des vols avec une date mais sans heure de décollage ou d'atterrissage dans ton carnet de vol. Ils ne comptent pas dans les heures de vol par aile.",
     "status--due": "À faire",
     "status--overdue": "En retard",
     "title--your-gliders": "Tes ailes",

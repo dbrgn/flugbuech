@@ -209,7 +209,7 @@
     "prose--delete-success": "Fluggerät «{manufacturer} {model}» erfolgreich gelöscht",
     "prose--flight-time-incomplete": "Flugzeit unvollständig",
     "prose--glider-count": "Du bist bisher {count, plural, =1 {# Fluggerät} other {# Fluggeräte}} geflogen!",
-    "prose--warning-incomplete": "Warnung: Es gibt Flüge ohne Start- oder Landezeit in deinem Flugbuch. Diese werden bei den Flugstunden nicht berücksichtigt.",
+    "prose--warning-incomplete": "Warnung: Es gibt Flüge mit Datum, aber ohne Start- oder Landezeit in deinem Flugbuch. Diese werden bei den Flugstunden nicht berücksichtigt.",
     "status--due": "Fällig",
     "status--overdue": "Überfällig",
     "title--your-gliders": "Deine Fluggeräte",

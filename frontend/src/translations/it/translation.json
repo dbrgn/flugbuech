@@ -209,7 +209,7 @@
     "prose--delete-success": "Ala «{manufacturer} {model}» eliminata",
     "prose--flight-time-incomplete": "tempo di volo incompleto",
     "prose--glider-count": "Finora hai volato con {count, plural, =1 {# ala} other {# ali}}!",
-    "prose--warning-incomplete": "Attenzione: nel tuo libretto di volo ci sono voli senza ora di decollo o di atterraggio. Questi non contano nelle ore di volo per ala.",
+    "prose--warning-incomplete": "Attenzione: nel tuo libretto di volo ci sono voli con una data ma senza ora di decollo o di atterraggio. Questi non contano nelle ore di volo per ala.",
     "status--due": "Da fare",
     "status--overdue": "In ritardo",
     "title--your-gliders": "Le tue ali",
