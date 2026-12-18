@@ -49,6 +49,17 @@ pub struct ApiGlider {
     #[serde(skip_serializing_if = "Option::is_none")]
     comment: Option<String>,
     stats: ApiGliderStats,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    next_inspection: Option<ApiNextInspection>,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct ApiNextInspection {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    due_date: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    flight_hours: Option<i32>,
 }
 
 impl From<GliderWithStats> for ApiGlider {
@@ -66,6 +77,13 @@ impl From<GliderWithStats> for ApiGlider {
                 flights: glider.flights,
                 seconds: glider.seconds,
                 seconds_complete: glider.seconds_complete,
+            },
+            next_inspection: match (glider.next_inspection_due_date, glider.next_inspection_hours) {
+                (None, None) => None,
+                (due_date, flight_hours) => Some(ApiNextInspection {
+                    due_date: due_date.map(|date| date.to_string()),
+                    flight_hours,
+                }),
             },
         }
     }
@@ -292,7 +310,7 @@ mod tests {
     use rocket::{self, http::ContentType, local::blocking::Client};
 
     use crate::{
-        models::NewFlight,
+        models::{GliderEventType, NewFlight, NewGliderEvent},
         test_utils::{make_test_config, DbTestContext},
         utc_date,
     };
@@ -503,5 +521,239 @@ mod tests {
         assert_eq!(gliders[0].stats.flights, 3);
         assert_eq!(gliders[0].stats.seconds, 800);
         assert!(!gliders[0].stats.seconds_complete);
+    }
+
+    fn add_glider(ctx: &DbTestContext, client: &Client) -> i32 {
+        let resp = client
+            .post("/gliders")
+            .header(ContentType::JSON)
+            .body(r#"{"manufacturer": "Ozone", "model": "Enzo 2"}"#)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Created);
+        data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user)[0].id
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn add_inspection(
+        ctx: &DbTestContext,
+        glider_id: i32,
+        event_type: GliderEventType,
+        event_date: civil::Date,
+        counts_for_next_inspection: bool,
+        next_inspection_months: Option<i32>,
+        next_inspection_hours: Option<i32>,
+    ) -> i32 {
+        data::create_glider_event(
+            &mut ctx.force_get_conn(),
+            &NewGliderEvent {
+                glider_id,
+                event_type,
+                event_date,
+                performed_by: None,
+                cost: None,
+                notes: None,
+                flight_id: None,
+                counts_for_next_inspection,
+                next_inspection_months,
+                next_inspection_hours,
+            },
+        )
+        .unwrap()
+        .id
+    }
+
+    fn assert_next_inspection(
+        ctx: &DbTestContext,
+        client: &Client,
+        glider_id: i32,
+        expected_date: Option<&str>,
+        expected_hours: Option<i32>,
+    ) {
+        let resp = client
+            .get("/gliders")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Ok);
+        let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
+        let glider = gliders.iter().find(|glider| glider.id == glider_id).unwrap();
+        let next = glider.next_inspection.as_ref().unwrap();
+        assert_eq!(next.due_date.as_deref(), expected_date);
+        assert_eq!(next.flight_hours, expected_hours);
+    }
+
+    fn assert_no_next_inspection(ctx: &DbTestContext, client: &Client, glider_id: i32) {
+        let resp = client
+            .get("/gliders")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
+        let glider = gliders.iter().find(|glider| glider.id == glider_id).unwrap();
+        assert!(glider.next_inspection.is_none());
+    }
+
+    #[test]
+    fn next_inspection_uses_latest_qualifying_inspection() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx, &client);
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2024, 2, 29),
+            false,
+            Some(24),
+            Some(150),
+        );
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 1, 1),
+            false,
+            None,
+            None,
+        );
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::SelfInspection,
+            civil::date(2025, 2, 1),
+            false,
+            None,
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2026-02-28"), Some(150));
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 6, 1),
+            false,
+            Some(30),
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2027-12-01"), None);
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 7, 1),
+            true,
+            Some(18),
+            Some(170),
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2027-01-01"), Some(170));
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 7, 15),
+            false,
+            None,
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2027-01-01"), Some(170));
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 8, 1),
+            true,
+            None,
+            None,
+        );
+        assert_no_next_inspection(&ctx, &client, glider_id);
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 9, 1),
+            false,
+            Some(12),
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2026-09-01"), None);
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 10, 1),
+            false,
+            None,
+            None,
+        );
+        assert_no_next_inspection(&ctx, &client, glider_id);
+    }
+
+    #[test]
+    fn next_inspection_same_date_tie_breaker() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx, &client);
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2024, 5, 31),
+            false,
+            Some(12),
+            None,
+        );
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2024, 5, 31),
+            true,
+            Some(18),
+            None,
+        );
+
+        assert_next_inspection(&ctx, &client, glider_id, Some("2025-11-30"), None);
+    }
+
+    #[test]
+    fn glider_without_inspection_has_no_next_inspection() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx, &client);
+        assert_no_next_inspection(&ctx, &client, glider_id);
+    }
+
+    #[test]
+    fn glider_delete_cascades_events() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx, &client);
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2024, 2, 29),
+            false,
+            Some(24),
+            Some(150),
+        );
+
+        let resp = client
+            .delete(format!("/gliders/{glider_id}"))
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::NoContent);
+        assert!(data::get_glider_events_for_glider(&mut ctx.force_get_conn(), glider_id).is_empty());
     }
 }

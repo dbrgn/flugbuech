@@ -15,10 +15,10 @@ use serde::Serialize;
 
 use crate::{
     models::{
-        Flight, Glider, GliderWithStats, Igc, Location, LocationWithCount, LocationWithDistance, NewFlight,
-        NewGlider, NewLocation, User,
+        Flight, Glider, GliderEvent, GliderEventType, GliderWithStats, Igc, Location, LocationWithCount,
+        LocationWithDistance, NewFlight, NewGlider, NewGliderEvent, NewLocation, User,
     },
-    schema::{flights, gliders, igcs, locations, users},
+    schema::{flights, glider_events, gliders, igcs, locations, users},
 };
 
 define_sql_function! {
@@ -187,21 +187,42 @@ pub fn get_gliders_for_user(conn: &mut PgConnection, user: &User) -> Vec<Glider>
         .expect("Error loading gliders")
 }
 
-pub fn get_gliders_with_stats_for_user(conn: &mut PgConnection, user: &User) -> Vec<GliderWithStats> {
-    sql_query(
+/// Build the query for gliders with flight statistics and the next
+/// inspection, derived from the latest qualifying inspection.
+///
+/// The `filter` is the WHERE condition on the gliders table `g`, and `order`
+/// an optional ORDER BY clause.
+fn gliders_with_stats_query(filter: &str, order: &str) -> String {
+    format!(
         "SELECT g.*,
                 count(f.id) as flights,
                 coalesce(extract(epoch from sum(f.landing_time - f.launch_time))::bigint, 0) as seconds,
-                every(f.launch_time IS NOT NULL AND f.landing_time IS NOT NULL) OR count(f.id) = 0 as seconds_complete
+                every(f.launch_time IS NOT NULL AND f.landing_time IS NOT NULL) OR count(f.id) = 0 as seconds_complete,
+                next_event.next_inspection_due_date,
+                next_event.next_inspection_hours
            FROM gliders g
                 LEFT JOIN flights f ON g.id = f.glider_id
-          WHERE g.user_id = $1
-          GROUP BY g.id
-          ORDER BY g.id DESC",
+                LEFT JOIN LATERAL (
+                    SELECT (e.event_date + make_interval(months => e.next_inspection_months))::date AS next_inspection_due_date,
+                           e.next_inspection_hours
+                      FROM glider_events e
+                     WHERE e.glider_id = g.id
+                       AND {qualifies}
+                     ORDER BY e.event_date DESC, e.id DESC
+                     LIMIT 1
+                ) next_event ON TRUE
+          WHERE {filter}
+          GROUP BY g.id, next_event.next_inspection_due_date, next_event.next_inspection_hours
+          {order}",
+        qualifies = GliderEventType::qualifies_sql("e"),
     )
-    .bind::<Integer, _>(user.id)
-    .load::<GliderWithStats>(conn)
-    .expect("Error loading gliders with stats")
+}
+
+pub fn get_gliders_with_stats_for_user(conn: &mut PgConnection, user: &User) -> Vec<GliderWithStats> {
+    sql_query(gliders_with_stats_query("g.user_id = $1", "ORDER BY g.id DESC"))
+        .bind::<Integer, _>(user.id)
+        .load::<GliderWithStats>(conn)
+        .expect("Error loading gliders with stats")
 }
 
 pub fn get_glider_by_id(conn: &mut PgConnection, id: i32) -> Option<Glider> {
@@ -213,16 +234,7 @@ pub fn get_glider_by_id(conn: &mut PgConnection, id: i32) -> Option<Glider> {
 }
 
 pub fn get_glider_with_stats_by_id(conn: &mut PgConnection, id: i32) -> Option<GliderWithStats> {
-    sql_query(
-            "SELECT g.*,
-                    count(f.id) as flights,
-                    coalesce(extract(epoch from sum(f.landing_time - f.launch_time))::bigint, 0) as seconds,
-                    every(f.launch_time IS NOT NULL AND f.landing_time IS NOT NULL) OR count(f.id) = 0 as seconds_complete
-               FROM gliders g
-                    LEFT JOIN flights f ON g.id = f.glider_id
-              WHERE g.id = $1
-              GROUP BY g.id",
-        )
+    sql_query(gliders_with_stats_query("g.id = $1", ""))
         .bind::<Integer, _>(id)
         .get_result(conn)
         .expect("Error loading glider with stats by id")
@@ -509,6 +521,79 @@ pub fn delete_location_by_id(conn: &mut PgConnection, id: i32) -> QueryResult<()
     let delete_count = diesel::delete(locations::table.filter(locations::id.eq(&id))).execute(conn)?;
     assert_eq!(delete_count, 1); // Sanity check
     Ok(())
+}
+
+/// Retrieve a glider event by ID.
+pub fn get_glider_event_by_id(conn: &mut PgConnection, id: i32) -> Option<GliderEvent> {
+    glider_events::table
+        .find(id)
+        .first(conn)
+        .optional()
+        .expect("Error loading glider event by id")
+}
+
+/// Save an updated glider event.
+pub fn update_glider_event(conn: &mut PgConnection, event: &GliderEvent) -> QueryResult<()> {
+    diesel::update(event).set(event).execute(conn)?;
+    Ok(())
+}
+
+/// Delete a glider event by ID.
+pub fn delete_glider_event_by_id(conn: &mut PgConnection, id: i32) -> QueryResult<()> {
+    let delete_count = diesel::delete(glider_events::table.filter(glider_events::id.eq(id))).execute(conn)?;
+    assert_eq!(delete_count, 1); // Sanity check
+    Ok(())
+}
+
+/// Create a new glider event.
+pub fn create_glider_event(conn: &mut PgConnection, event: &NewGliderEvent) -> QueryResult<GliderEvent> {
+    diesel::insert_into(glider_events::table)
+        .values(event)
+        .get_result(conn)
+}
+
+/// List a glider's event history, newest first.
+pub fn get_glider_events_for_glider(conn: &mut PgConnection, glider_id: i32) -> Vec<GliderEvent> {
+    glider_events::table
+        .filter(glider_events::glider_id.eq(glider_id))
+        .order((glider_events::event_date.desc(), glider_events::id.desc()))
+        .load(conn)
+        .expect("Error loading glider events")
+}
+
+/// A short reference to a flight: ID, flight number and launch date.
+pub type FlightReference = (i32, Option<i32>, Option<jiff::civil::Date>);
+
+/// Return the history of a glider, newest first, with a reference to each
+/// linked flight.
+pub fn get_glider_events_with_flights_for_glider(
+    conn: &mut PgConnection,
+    glider_id: i32,
+) -> Vec<(GliderEvent, Option<FlightReference>)> {
+    glider_events::table
+        .left_join(flights::table)
+        .filter(glider_events::glider_id.eq(glider_id))
+        .order((glider_events::event_date.desc(), glider_events::id.desc()))
+        .select((
+            glider_events::all_columns,
+            (flights::id, flights::number, flights::launch_date).nullable(),
+        ))
+        .load(conn)
+        .expect("Error loading glider events")
+}
+
+/// Return references to all flights flown with a glider, newest first.
+pub fn get_flight_references_for_glider(conn: &mut PgConnection, glider_id: i32) -> Vec<FlightReference> {
+    flights::table
+        .filter(flights::glider_id.eq(glider_id))
+        .order((
+            flights::launch_date.desc().nulls_last(),
+            flights::number.desc().nulls_last(),
+            flights::id.desc(),
+        ))
+        .select((flights::id, flights::number, flights::launch_date))
+        .load(conn)
+        .expect("Error loading flights for glider")
 }
 
 /// Create a new glider.

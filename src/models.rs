@@ -1,12 +1,21 @@
-use std::fmt::{self, Display};
+use std::{
+    fmt::{self, Display},
+    io::Write,
+};
 
-use diesel::sql_types::{BigInt, Bool, Date, Double, Integer, Nullable, Text};
-use diesel::{Associations, Identifiable, Queryable, Selectable};
+use diesel::{
+    deserialize::{self, FromSql, FromSqlRow},
+    expression::AsExpression,
+    pg::{Pg, PgValue},
+    serialize::{self, IsNull, Output, ToSql},
+    sql_types::{BigInt, Bool, Date, Double, Integer, Nullable, Text},
+    Associations, Identifiable, Queryable, Selectable,
+};
 use jiff::{civil, Timestamp};
 use postgis_diesel::{sql_types::Geography, types::Point};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-use crate::schema::{flights, gliders, igcs, locations, users};
+use crate::schema::{flights, glider_events, gliders, igcs, locations, users};
 
 #[derive(Identifiable, Queryable, Serialize, PartialEq, Debug, Clone)]
 #[diesel(table_name = users)]
@@ -49,6 +58,125 @@ pub struct Glider {
     pub comment: Option<String>,
 }
 
+/// Type of a glider maintenance or incident event.
+///
+/// Stored in the `glider_event_type` text domain and serialized with the same
+/// snake_case identifiers in the API.
+#[derive(AsExpression, FromSqlRow, Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
+#[diesel(sql_type = Text)]
+#[serde(rename_all = "snake_case")]
+pub enum GliderEventType {
+    OfficialInspection,
+    ProfessionalInspection,
+    SelfInspection,
+    Repair,
+    TreeLanding,
+    Other,
+}
+
+impl GliderEventType {
+    pub const ALL: [Self; 6] = [
+        Self::OfficialInspection,
+        Self::ProfessionalInspection,
+        Self::SelfInspection,
+        Self::Repair,
+        Self::TreeLanding,
+        Self::Other,
+    ];
+
+    /// The stable identifier, as stored in the database and used in the API.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::OfficialInspection => "official_inspection",
+            Self::ProfessionalInspection => "professional_inspection",
+            Self::SelfInspection => "self_inspection",
+            Self::Repair => "repair",
+            Self::TreeLanding => "tree_landing",
+            Self::Other => "other",
+        }
+    }
+
+    /// Whether an event of this type determines the next inspection.
+    ///
+    /// Official inspections always do, professional inspections only when
+    /// explicitly marked. Keep in sync with [`Self::qualifies_sql`].
+    pub fn qualifies_for_next_inspection(self, counts_for_next_inspection: bool) -> bool {
+        match self {
+            Self::OfficialInspection => true,
+            Self::ProfessionalInspection => counts_for_next_inspection,
+            Self::SelfInspection | Self::Repair | Self::TreeLanding | Self::Other => false,
+        }
+    }
+
+    /// SQL condition equivalent to [`Self::qualifies_for_next_inspection`] for
+    /// the `glider_events` table aliased as `alias`.
+    pub fn qualifies_sql(alias: &str) -> String {
+        format!(
+            "({alias}.event_type = '{official}' \
+             OR ({alias}.event_type = '{professional}' AND {alias}.counts_for_next_inspection))",
+            official = Self::OfficialInspection.as_str(),
+            professional = Self::ProfessionalInspection.as_str(),
+        )
+    }
+}
+
+impl ToSql<Text, Pg> for GliderEventType {
+    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
+        out.write_all(self.as_str().as_bytes())?;
+        Ok(IsNull::No)
+    }
+}
+
+impl FromSql<Text, Pg> for GliderEventType {
+    fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
+        let value = std::str::from_utf8(bytes.as_bytes())?;
+        match Self::ALL
+            .iter()
+            .copied()
+            .find(|event_type| event_type.as_str() == value)
+        {
+            Some(event_type) => Ok(event_type),
+            None => Err(format!("Unknown glider event type: {value}").into()),
+        }
+    }
+}
+
+#[derive(Identifiable, Queryable, Associations, AsChangeset, Serialize, PartialEq, Debug, Clone)]
+#[diesel(treat_none_as_null = true)]
+#[diesel(belongs_to(Glider, foreign_key = glider_id))]
+#[diesel(table_name = glider_events)]
+pub struct GliderEvent {
+    pub id: i32,
+    pub glider_id: i32,
+    pub event_type: GliderEventType,
+    pub event_date: civil::Date,
+    pub performed_by: Option<String>,
+    pub cost: Option<i32>,
+    pub notes: Option<String>,
+    pub flight_id: Option<i32>,
+    /// Whether a professional inspection determines the next inspection.
+    pub counts_for_next_inspection: bool,
+    /// Calendar months until the next inspection.
+    pub next_inspection_months: Option<i32>,
+    /// Total accumulated flight hours at which the next inspection is due.
+    pub next_inspection_hours: Option<i32>,
+}
+
+#[derive(Insertable)]
+#[diesel(table_name = glider_events)]
+pub struct NewGliderEvent {
+    pub glider_id: i32,
+    pub event_type: GliderEventType,
+    pub event_date: civil::Date,
+    pub performed_by: Option<String>,
+    pub cost: Option<i32>,
+    pub notes: Option<String>,
+    pub flight_id: Option<i32>,
+    pub counts_for_next_inspection: bool,
+    pub next_inspection_months: Option<i32>,
+    pub next_inspection_hours: Option<i32>,
+}
+
 impl Display for Glider {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
         write!(f, "{} {}", self.manufacturer, self.model)
@@ -83,6 +211,10 @@ pub struct GliderWithStats {
     pub seconds: i64,
     #[diesel(sql_type = Bool)]
     pub seconds_complete: bool,
+    #[diesel(sql_type = Nullable<Date>)]
+    pub next_inspection_due_date: Option<civil::Date>,
+    #[diesel(sql_type = Nullable<Integer>)]
+    pub next_inspection_hours: Option<i32>,
 }
 
 #[derive(Insertable, Default)]
