@@ -246,7 +246,8 @@
       "2026-12-06": "Tu peux maintenant enregistrer des vols avec une date, sans heure de décollage ni d'atterrissage.",
       "2026-12-10": "Flugbuech a un mode sombre! Dans la barre de navigation, choisis entre un thème clair, un thème sombre ou le réglage de ton système. En plus, un avertissement s'affiche maintenant avant que tu quittes un formulaire avec des modifications non enregistrées.",
       "2026-12-16": "Quand tu ajoutes ou modifies un site, le code pays et l'altitude sont maintenant remplis automatiquement dès que tu places la position sur la carte ou que tu entres les coordonnées.",
-      "2026-12-17": "Flugbuech est maintenant aussi disponible en espagnol, en français, en italien et en espéranto! En plus, quand tu ajoutes un vol, tu peux maintenant chercher le décollage et l'atterrissage en tapant une partie de leur nom."
+      "2026-12-17": "Flugbuech est maintenant aussi disponible en espagnol, en français, en italien et en espéranto! En plus, quand tu ajoutes un vol, tu peux maintenant chercher le décollage et l'atterrissage en tapant une partie de leur nom.",
+      "2026-12-18": "Chaque aile a maintenant un historique d'entretien pour les inspections, les réparations et les incidents comme les atterrissages dans un arbre. Si tu indiques lors d'une inspection le temps ou les heures de vol jusqu'à la prochaine, la <1>liste des ailes</1> te montre quand elle est à faire."
     },
     "prose--intro": "Bienvenue sur <1>Flugbuech</1>! C'est une plateforme gratuite, open source et sans pub pour noter tes vols libres (parapente ou delta).",
     "prose--screenshots": "Pour voir à quoi ça ressemble, jette un œil aux <1>captures d'écran</1>. La liste des fonctions et l'état actuel du projet se trouvent <2>sur la page GitHub du projet</2>.",

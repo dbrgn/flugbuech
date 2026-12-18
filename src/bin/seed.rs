@@ -2,7 +2,8 @@
 //!
 //! Usage: `cargo run --bin seed`
 //!
-//! The demo user (and with it all its gliders, locations and flights) is
+//! The demo user (and with it all its gliders, glider events, locations and
+//! flights) is
 //! deleted and recreated on every run. The generated data is deterministic.
 //! Refuses to run against a non-local database unless `--force` is passed.
 
@@ -12,7 +13,7 @@ use anyhow::{bail, Context, Result};
 use diesel::{prelude::*, PgConnection};
 use flugbuech_api::{
     data, migrate,
-    models::{NewFlight, NewGlider, NewLocation},
+    models::{GliderEventType, NewFlight, NewGlider, NewGliderEvent, NewLocation},
     schema::users,
     utc_date, utc_timestamp,
 };
@@ -158,6 +159,138 @@ const GLIDERS: &[GliderDef] = &[
     ("Advance", "Pi 3", (2019, 6, 1), None, 3500, "Testival", true),
 ];
 
+/// Glider events: (glider model, type, date, performed by, cost, notes,
+/// counts for next inspection, next inspection months, next inspection hours)
+type GliderEventDef = (
+    &'static str,
+    GliderEventType,
+    (i16, i8, i8),
+    Option<&'static str>,
+    Option<i32>,
+    Option<&'static str>,
+    bool,
+    Option<i32>,
+    Option<i32>,
+);
+const GLIDER_EVENTS: &[GliderEventDef] = &[
+    // Retired glider: an old official inspection that no longer matters
+    (
+        "Alpha 7",
+        GliderEventType::OfficialInspection,
+        (2016, 4, 15),
+        Some("Para-Check Bern"),
+        Some(180),
+        None,
+        false,
+        Some(24),
+        None,
+    ),
+    // Retired glider with an incident, the resulting repair and a later inspection
+    (
+        "Rush 5",
+        GliderEventType::TreeLanding,
+        (2018, 8, 12),
+        None,
+        None,
+        Some("Beim Toplanden in einer Tanne hängen geblieben."),
+        false,
+        None,
+        None,
+    ),
+    (
+        "Rush 5",
+        GliderEventType::Repair,
+        (2018, 8, 25),
+        Some("Flugschule Interlaken"),
+        Some(60),
+        Some("Zwei Stammleinen ersetzt."),
+        false,
+        None,
+        None,
+    ),
+    (
+        "Rush 5",
+        GliderEventType::OfficialInspection,
+        (2019, 5, 10),
+        Some("Para-Check Bern"),
+        Some(200),
+        None,
+        false,
+        Some(24),
+        Some(150),
+    ),
+    (
+        "Iota DLS",
+        GliderEventType::SelfInspection,
+        (2022, 3, 20),
+        None,
+        None,
+        Some("Leinen und Tuch nach der Winterpause kontrolliert."),
+        false,
+        None,
+        None,
+    ),
+    // Current glider: a marked professional inspection supersedes the official
+    // one, and both its calendar and total-hours thresholds are reached. The
+    // unmarked professional inspection does not affect it.
+    (
+        "Klimber 3P",
+        GliderEventType::OfficialInspection,
+        (2024, 3, 15),
+        Some("Para-Check Bern"),
+        Some(220),
+        None,
+        false,
+        Some(24),
+        Some(150),
+    ),
+    (
+        "Klimber 3P",
+        GliderEventType::ProfessionalInspection,
+        (2025, 4, 10),
+        Some("Flugschule Interlaken"),
+        Some(150),
+        Some("Nach Ablauf der Garantie."),
+        true,
+        Some(12),
+        Some(100),
+    ),
+    (
+        "Klimber 3P",
+        GliderEventType::ProfessionalInspection,
+        (2025, 9, 1),
+        Some("Flugschule Interlaken"),
+        None,
+        Some("Porositätsmessung nach einem Flug im Regen."),
+        false,
+        None,
+        None,
+    ),
+    (
+        "Klimber 3P",
+        GliderEventType::SelfInspection,
+        (2026, 3, 1),
+        None,
+        None,
+        None,
+        false,
+        None,
+        None,
+    ),
+    // Hike & fly glider: neither threshold is reached yet
+    (
+        "Pi 3",
+        GliderEventType::OfficialInspection,
+        (2025, 6, 1),
+        Some("Advance Service Center"),
+        Some(190),
+        None,
+        false,
+        Some(36),
+        Some(40),
+    ),
+];
+
 /// Period covered by the generated flights (fixed for deterministic output)
 const START: (i16, i8, i8) = (2015, 4, 20);
 const END: (i16, i8, i8) = (2026, 10, 31);
@@ -229,12 +362,13 @@ fn is_local_database(url: &str) -> bool {
 fn seed(conn: &mut PgConnection) -> Result<usize> {
     let mut rng = ChaCha8Rng::seed_from_u64(RNG_SEED);
 
-    // Recreate user (deletes cascade to gliders, locations and flights)
+    // Recreate user (deletes cascade to gliders, glider events, locations and flights)
     diesel::delete(users::table.filter(users::username.eq(USERNAME))).execute(conn)?;
     let user = data::create_user(conn, USERNAME, EMAIL, PASSWORD, false);
 
     // Gliders
     let mut gliders = Vec::new();
+    let mut glider_ids = HashMap::new();
     for &(manufacturer, model, since, until, cost, source, hikeandfly) in GLIDERS {
         let since = date(since);
         let until = until.map(date);
@@ -252,6 +386,26 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
             },
         )?;
         gliders.push((glider.id, since, until, hikeandfly));
+        glider_ids.insert(model, glider.id);
+    }
+
+    // Glider events
+    for &(model, event_type, event_date, performed_by, cost, notes, counts, months, hours) in GLIDER_EVENTS {
+        data::create_glider_event(
+            conn,
+            &NewGliderEvent {
+                glider_id: glider_ids[model],
+                event_type,
+                event_date: date(event_date),
+                performed_by: performed_by.map(Into::into),
+                cost,
+                notes: notes.map(Into::into),
+                flight_id: None,
+                counts_for_next_inspection: counts,
+                next_inspection_months: months,
+                next_inspection_hours: hours,
+            },
+        )?;
     }
 
     // Locations

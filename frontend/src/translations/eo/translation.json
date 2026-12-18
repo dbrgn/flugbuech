@@ -246,7 +246,8 @@
       "2026-12-06": "Nun vi povas registri flugojn kun dato, sen ekfluga aŭ surteriĝa horo.",
       "2026-12-10": "Flugbuech havas malhelan reĝimon! En la navigada breto vi povas elekti inter hela etoso, malhela etoso aŭ la sistema agordo. Krome vi nun ricevas averton antaŭ ol forlasi formularon kun nekonservitaj ŝanĝoj.",
       "2026-12-16": "Kiam vi aldonas aŭ redaktas lokon, la landokodo kaj la alteco nun pleniĝas aŭtomate, kiam vi metas la pozicion sur la mapo aŭ entajpas la koordinatojn.",
-      "2026-12-17": "Flugbuech nun estas disponebla ankaŭ en la hispana, la franca, la itala kaj en Esperanto! Krome, kiam vi aldonas flugon, vi nun povas serĉi la ekflugejon kaj la surteriĝejon, tajpante parton de ilia nomo."
+      "2026-12-17": "Flugbuech nun estas disponebla ankaŭ en la hispana, la franca, la itala kaj en Esperanto! Krome, kiam vi aldonas flugon, vi nun povas serĉi la ekflugejon kaj la surteriĝejon, tajpante parton de ilia nomo.",
+      "2026-12-18": "Ĉiu glisilo nun havas prizorgan historion por inspektoj, riparoj kaj okazaĵoj kiel arbelandadoj. Se vi registras inspekton kun la tempo aŭ la flughoroj ĝis la sekva, la <1>glisilolisto</1> montras al vi, kiam ĝi estas farenda."
     },
     "prose--intro": "Bonvenon al <1>Flugbuech</1>! Ĉi tio estas senpaga, malfermitkoda kaj senreklama platformo por registri viajn liberajn flugojn (parapentado aŭ deltaplanado).",
     "prose--screenshots": "Por vidi, kiel ĝi aspektas, rigardu <1>la ekrankopiojn</1>. La liston de funkcioj kaj la nunan staton de la projekto vi trovas <2>en la GitHub-paĝo de la projekto</2>.",

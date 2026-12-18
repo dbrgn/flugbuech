@@ -246,7 +246,8 @@
       "2026-12-06": "Ora puoi registrare voli con una data, senza ora di decollo o di atterraggio.",
       "2026-12-10": "Flugbuech ha una modalità scura! Nella barra di navigazione puoi scegliere tra tema chiaro, tema scuro o l'impostazione del tuo sistema. Inoltre ora ricevi un avviso prima di lasciare un modulo con modifiche non salvate.",
       "2026-12-16": "Quando aggiungi o modifichi un luogo, il codice del paese e l'altitudine ora vengono compilati automaticamente se imposti la posizione sulla carta o inserisci le coordinate.",
-      "2026-12-17": "Flugbuech ora è disponibile anche in spagnolo, francese, italiano ed esperanto! Inoltre, quando aggiungi un volo, ora puoi cercare il decollo e l'atterraggio digitando una parte del nome."
+      "2026-12-17": "Flugbuech ora è disponibile anche in spagnolo, francese, italiano ed esperanto! Inoltre, quando aggiungi un volo, ora puoi cercare il decollo e l'atterraggio digitando una parte del nome.",
+      "2026-12-18": "Ogni ala ora ha uno storico di manutenzione per ispezioni, riparazioni e incidenti come gli atterraggi su un albero. Se registri un'ispezione con il tempo o le ore di volo fino alla prossima, l'<1>elenco delle ali</1> ti mostra quando va fatta."
     },
     "prose--intro": "Benvenuti su <1>Flugbuech</1>! È una piattaforma gratuita, open source e senza pubblicità per registrare i tuoi voli liberi (parapendio o deltaplano).",
     "prose--screenshots": "Per vedere com'è, dai un'occhiata agli <1>screenshot</1>. La lista delle funzioni e lo stato attuale del progetto li trovi <2>sulla pagina GitHub del progetto</2>.",

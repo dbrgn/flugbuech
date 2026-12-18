@@ -246,7 +246,8 @@
       "2026-12-06": "Ahora puedes registrar vuelos con fecha, sin hora de despegue ni de aterrizaje.",
       "2026-12-10": "¡Flugbuech tiene modo oscuro! En la barra de navegación puedes elegir entre tema claro, tema oscuro o el ajuste de tu sistema. Además, ahora recibes un aviso antes de salir de un formulario con cambios sin guardar.",
       "2026-12-16": "Al añadir o editar un lugar, el código de país y la altitud ahora se rellenan solos cuando pones la posición en el mapa o escribes las coordenadas.",
-      "2026-12-17": "¡Flugbuech ya está disponible también en español, francés, italiano y esperanto! Además, al añadir un vuelo, ahora puedes buscar el despegue y el aterrizaje escribiendo una parte del nombre."
+      "2026-12-17": "¡Flugbuech ya está disponible también en español, francés, italiano y esperanto! Además, al añadir un vuelo, ahora puedes buscar el despegue y el aterrizaje escribiendo una parte del nombre.",
+      "2026-12-18": "Cada ala tiene ahora un historial de mantenimiento para inspecciones, reparaciones e incidentes como aterrizajes en árboles. Si al registrar una inspección indicas el tiempo o las horas de vuelo hasta la siguiente, la <1>lista de alas</1> te muestra cuándo toca."
     },
     "prose--intro": "¡Hola! Esto es <1>Flugbuech</1>, una plataforma gratuita, de código abierto y sin anuncios para registrar tus vuelos libres (parapente o ala delta).",
     "prose--screenshots": "Para ver cómo es, echa un vistazo a <1>las capturas de pantalla</1>. La lista de funciones y el estado actual del proyecto están <2>en la página de GitHub del proyecto</2>.",
