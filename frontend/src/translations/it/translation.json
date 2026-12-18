@@ -200,14 +200,20 @@
     "column--hours": "Ore",
     "column--manufacturer": "Produttore",
     "column--model": "Modello",
+    "column--next-inspection": "Prossima ispezione",
     "column--since": "Dal",
     "column--until": "Al",
     "prose--delete-confirm": "Vuoi davvero eliminare l'ala «{manufacturer} {model}»?",
     "prose--delete-error": "Non è stato possibile eliminare l'ala a causa di un errore sul server: {message}",
     "prose--delete-success": "Ala «{manufacturer} {model}» eliminata",
+    "prose--flight-time-incomplete": "tempo di volo incompleto",
     "prose--glider-count": "Finora hai volato con {count, plural, =1 {# ala} other {# ali}}!",
     "prose--warning-incomplete": "Attenzione: nel tuo libretto di volo ci sono voli senza ora di decollo o di atterraggio. Questi non contano nelle ore di volo per ala.",
-    "title--your-gliders": "Le tue ali"
+    "status--due": "Da fare",
+    "status--overdue": "In ritardo",
+    "title--your-gliders": "Le tue ali",
+    "value--inspection-hours": "{known} / {threshold} h",
+    "value--inspection-hours-incomplete": "{known}+ / {threshold} h"
   },
   "home": {
     "faq": {

@@ -200,14 +200,20 @@
     "column--hours": "Horoj",
     "column--manufacturer": "Fabrikanto",
     "column--model": "Modelo",
+    "column--next-inspection": "Sekva inspekto",
     "column--since": "Ekde",
     "column--until": "Ĝis",
     "prose--delete-confirm": "Ĉu vi vere volas forigi la glisilon “{manufacturer} {model}”?",
     "prose--delete-error": "Ne eblis forigi la glisilon pro servila eraro: {message}",
     "prose--delete-success": "Glisilo “{manufacturer} {model}” forigita",
+    "prose--flight-time-incomplete": "flugotempo nekompleta",
     "prose--glider-count": "Vi flugis per {count, plural, =1 {# glisilo} other {# glisiloj}} ĝis nun!",
     "prose--warning-incomplete": "Atentu: en via flugtaglibro estas flugoj sen ekfluga aŭ surteriĝa horo. Ili ne estas kalkulataj en la flughoroj por glisiloj.",
-    "title--your-gliders": "Viaj glisiloj"
+    "status--due": "Farenda",
+    "status--overdue": "Malfrua",
+    "title--your-gliders": "Viaj glisiloj",
+    "value--inspection-hours": "{known} / {threshold} h",
+    "value--inspection-hours-incomplete": "{known}+ / {threshold} h"
   },
   "home": {
     "faq": {

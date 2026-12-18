@@ -15,6 +15,53 @@ export function canSetNextInspection(
     );
 }
 
+/** Whether a next-inspection threshold is not yet reached, reached right now, or exceeded. */
+export type ThresholdStatus = 'upcoming' | 'due' | 'overdue';
+
+const STATUS_SEVERITY: Record<ThresholdStatus, number> = {upcoming: 0, due: 1, overdue: 2};
+
+/** Format a date as ISO `YYYY-MM-DD` using its local calendar components (not UTC). */
+export function formatLocalDate(date: Date): string {
+    const year = date.getFullYear().toString().padStart(4, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+/** Compare an ISO due date with today's ISO date (both `YYYY-MM-DD`, so comparable as strings). */
+export function getDateThresholdStatus(dueDate: string, today: string): ThresholdStatus {
+    if (dueDate < today) {
+        return 'overdue';
+    }
+    return dueDate === today ? 'due' : 'upcoming';
+}
+
+/** Compare known flight seconds with a total flight hour threshold, without rounding. */
+export function getHourThresholdStatus(
+    thresholdHours: number,
+    knownSeconds: number,
+): ThresholdStatus {
+    const thresholdSeconds = thresholdHours * 3600;
+    if (knownSeconds > thresholdSeconds) {
+        return 'overdue';
+    }
+    return knownSeconds === thresholdSeconds ? 'due' : 'upcoming';
+}
+
+/** Whole known flight hours, for display only. */
+export function getKnownFlightHours(seconds: number): number {
+    return Math.floor(seconds / 3600);
+}
+
+/** The most severe of the given statuses, i.e. a reminder is reached as soon as any threshold is. */
+export function getCombinedThresholdStatus(statuses: ThresholdStatus[]): ThresholdStatus {
+    return statuses.reduce<ThresholdStatus>(
+        (combined, status) =>
+            STATUS_SEVERITY[status] > STATUS_SEVERITY[combined] ? status : combined,
+        'upcoming',
+    );
+}
+
 /** Upper limit for the months until the next inspection, enforced by the backend as well. */
 export const MAX_NEXT_INSPECTION_MONTHS = 120;
 
@@ -37,6 +84,19 @@ export function gliderEventTypeLabel(eventType: GliderEventType, i18n: I18nextTy
             return i18n.t('gliderEvent.type--tree_landing');
         case 'other':
             return i18n.t('gliderEvent.type--other');
+    }
+}
+
+/** Translated label of a reached threshold status. */
+export function reachedThresholdLabel(
+    status: Exclude<ThresholdStatus, 'upcoming'>,
+    i18n: I18nextType,
+): string {
+    switch (status) {
+        case 'due':
+            return i18n.t('gliders.status--due');
+        case 'overdue':
+            return i18n.t('gliders.status--overdue');
     }
 }
 

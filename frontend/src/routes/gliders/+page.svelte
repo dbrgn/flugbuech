@@ -1,4 +1,6 @@
 <script lang="ts">
+  import {onMount} from 'svelte';
+
   import {apiDelete, extractResponseError} from '#lib/api.ts';
   import DialogModal from '#lib/components/DialogModal.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
@@ -12,10 +14,67 @@
 
   import type {Data} from './+page';
   import type {Glider} from './api';
+  import {
+    formatLocalDate,
+    getCombinedThresholdStatus,
+    getDateThresholdStatus,
+    getHourThresholdStatus,
+    getKnownFlightHours,
+    reachedThresholdLabel,
+    type ThresholdStatus,
+  } from './glider-events';
 
   export let data: Data;
 
   let flashes: Flashes;
+
+  interface NextInspectionView {
+    status: ThresholdStatus;
+    date?: {dueDate: string; status: ThresholdStatus};
+    hours?: {known: number; threshold: number; complete: boolean; status: ThresholdStatus};
+  }
+
+  // Keep the date current, so that due/overdue states also update in long-lived tabs
+  let today = formatLocalDate(new Date());
+  onMount(() => {
+    const interval = setInterval(() => (today = formatLocalDate(new Date())), 60_000);
+    return () => clearInterval(interval);
+  });
+
+  function getNextInspectionView(
+    glider: Glider,
+    currentDate: string,
+  ): NextInspectionView | undefined {
+    // A glider with an "until" date is no longer owned, so its inspections don't matter anymore
+    if (glider.until !== undefined) {
+      return undefined;
+    }
+    const {dueDate, flightHours} = glider.nextInspection ?? {};
+    if (dueDate === undefined && flightHours === undefined) {
+      return undefined;
+    }
+    const date =
+      dueDate === undefined
+        ? undefined
+        : {dueDate, status: getDateThresholdStatus(dueDate, currentDate)};
+    const hours =
+      flightHours === undefined
+        ? undefined
+        : {
+            known: getKnownFlightHours(glider.stats.seconds),
+            threshold: flightHours,
+            complete: glider.stats.secondsComplete,
+            status: getHourThresholdStatus(flightHours, glider.stats.seconds),
+          };
+    const statuses = [date?.status, hours?.status].filter((status) => status !== undefined);
+    return {status: getCombinedThresholdStatus(statuses), date, hours};
+  }
+
+  const STATUS_TAG_CLASSES: Record<ThresholdStatus, string> = {
+    upcoming: '',
+    due: 'is-warning',
+    overdue: 'is-danger',
+  };
 
   let gliderToDelete: Glider | undefined;
   let deleting = false;
@@ -140,11 +199,13 @@
           <th>{$i18n.t('gliders.column--until')}</th>
           <th>{$i18n.t('gliders.column--flights')}</th>
           <th>{$i18n.t('gliders.column--hours')}</th>
+          <th>{$i18n.t('gliders.column--next-inspection')}</th>
           <th>{$i18n.t('gliders.column--actions')}</th>
         </tr>
       </thead>
       <tbody>
         {#each data.gliders as glider (glider.id)}
+          {@const inspection = getNextInspectionView(glider, today)}
           <tr>
             <td>{glider.manufacturer}</td>
             <td>{glider.model}</td>
@@ -162,6 +223,42 @@
                   glider.stats.seconds,
                 )}{:else}-{/if}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
             </td>
+            {#if inspection === undefined}
+              <td class="next-inspection">-</td>
+            {:else}
+              <td class="next-inspection" data-status={inspection.status}>
+                {#if inspection.date !== undefined}
+                  <div data-threshold="date" data-status={inspection.date.status}>
+                    {inspection.date.dueDate}
+                    {#if inspection.date.status !== 'upcoming'}
+                      <span class="tag {STATUS_TAG_CLASSES[inspection.date.status]}">
+                        {reachedThresholdLabel(inspection.date.status, $i18n)}
+                      </span>
+                    {/if}
+                  </div>
+                {/if}
+                {#if inspection.hours !== undefined}
+                  <div data-threshold="hours" data-status={inspection.hours.status}>
+                    {$i18n.t(
+                      inspection.hours.complete
+                        ? 'gliders.value--inspection-hours'
+                        : 'gliders.value--inspection-hours-incomplete',
+                      {known: inspection.hours.known, threshold: inspection.hours.threshold},
+                    )}
+                    {#if inspection.hours.status !== 'upcoming'}
+                      <span class="tag {STATUS_TAG_CLASSES[inspection.hours.status]}">
+                        {reachedThresholdLabel(inspection.hours.status, $i18n)}
+                      </span>
+                    {/if}
+                    {#if !inspection.hours.complete}
+                      <br /><small class="has-text-grey">
+                        {$i18n.t('gliders.prose--flight-time-incomplete')}
+                      </small>
+                    {/if}
+                  </div>
+                {/if}
+              </td>
+            {/if}
             <td>
               <a class="button is-small history-link" href={resolve(`gliders/${glider.id}/`)}>
                 {$i18n.t('gliders.action--history')}
@@ -211,6 +308,10 @@
 
   table button:hover i {
     color: #c41e1e;
+  }
+
+  .next-inspection {
+    white-space: nowrap;
   }
 
   .history-link {

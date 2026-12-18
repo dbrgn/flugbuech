@@ -200,14 +200,20 @@
     "column--hours": "Hours",
     "column--manufacturer": "Manufacturer",
     "column--model": "Model",
+    "column--next-inspection": "Next inspection",
     "column--since": "Since",
     "column--until": "Until",
     "prose--delete-confirm": "Are you sure that you want to delete the glider “{manufacturer} {model}”?",
     "prose--delete-error": "The glider could not be deleted due to an error on the server: {message}",
     "prose--delete-success": "Glider “{manufacturer} {model}” successfully deleted",
+    "prose--flight-time-incomplete": "flight time incomplete",
     "prose--glider-count": "You flew {count, plural, =1 {# glider} other {# gliders}} so far!",
     "prose--warning-incomplete": "Warning: There are flights without launch or landing date/time in your flight book, these will not contribute towards the glider hour stats.",
-    "title--your-gliders": "Your Gliders"
+    "status--due": "Due",
+    "status--overdue": "Overdue",
+    "title--your-gliders": "Your Gliders",
+    "value--inspection-hours": "{known} / {threshold} h",
+    "value--inspection-hours-incomplete": "{known}+ / {threshold} h"
   },
   "home": {
     "faq": {
