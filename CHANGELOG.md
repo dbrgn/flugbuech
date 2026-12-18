@@ -12,6 +12,10 @@ Security.
 
 ## [Unreleased]
 
+### Fixed
+
+- Return the correct 404 status code when requesting an invalid page
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
