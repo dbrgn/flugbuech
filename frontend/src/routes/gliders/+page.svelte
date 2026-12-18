@@ -163,6 +163,9 @@
                 )}{:else}-{/if}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
             </td>
             <td>
+              <a class="button is-small history-link" href={resolve(`gliders/${glider.id}/`)}>
+                {$i18n.t('gliders.action--history')}
+              </a>
               <a
                 class="icon"
                 title={$i18n.t('gliders.action--edit-glider')}
@@ -208,6 +211,10 @@
 
   table button:hover i {
     color: #c41e1e;
+  }
+
+  .history-link {
+    margin-right: 0.3rem;
   }
 
   .incomplete-warning {
