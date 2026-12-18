@@ -2,7 +2,7 @@ on:
   workflow_call:
   pull_request:
   schedule:
-    - cron: '30 3 * * 2'
+    - cron: "30 3 * * 2"
 
 name: Frontend
 
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '26'
+  NODE_VERSION: "26"
 
 jobs:
   build:
@@ -24,6 +24,16 @@ jobs:
       - name: Install npm dependencies
         run: cd frontend && npm ci
       - run: cd frontend && npm run build
+      - name: Ensure that the generated Nginx routes are up to date
+        run: |
+          DIFF="$(git diff nginx-dynamic-routes.conf)"
+          if [[ -n "$DIFF" ]]; then
+            echo -e "\e[31mFound local changes after running 'npm run build'. Commit nginx-dynamic-routes.conf!\e[0m"
+            echo -e "\n$ git diff:\n$DIFF"
+            exit 1
+          else
+            echo -e "\e[32mNo changes detected after running 'npm run build'\e[0m"
+          fi
       - run: cd frontend && npm run check
 
   eslint:

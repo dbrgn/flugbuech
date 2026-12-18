@@ -22,9 +22,20 @@ Security.
   inspection, or with a professional inspection explicitly marked as counting
   toward it
 
+### Changed
+
+- Migration note for self-hosters with a customized Nginx config (nothing to
+  do if you use the provided `nginx.conf` and `docker-compose.yml`): To get
+  the correct 404 status code for invalid pages, adopt the changes to
+  `nginx.conf`. It now includes the generated `nginx-dynamic-routes.conf`,
+  which serves the pages with parameters (e.g. `/flights/123/`). Mount it at
+  `/etc/nginx/flugbuech/dynamic-routes.conf` (see `docker-compose.yml`), or
+  change the `include` path. Without the file, Nginx won't start.
+
 ### Fixed
 
 - Add side margins to the update notice on small screens
+- Return the correct 404 status code when requesting an invalid page
 
 ## [1.2.0] - 2026-12-17
 
