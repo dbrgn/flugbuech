@@ -146,14 +146,10 @@
 {:else if gliderToDelete !== undefined}
   <DialogModal
     title={$i18n.t('gliders.action--delete-glider')}
-    message={$i18n.t(
-      'gliders.prose--delete-confirm',
-      'Are you sure that you want to delete the glider «{manufacturer} {model}»?',
-      {
-        manufacturer: gliderToDelete.manufacturer,
-        model: gliderToDelete.model,
-      },
-    )}
+    message={`${$i18n.t('gliders.prose--delete-confirm', {
+      manufacturer: gliderToDelete.manufacturer,
+      model: gliderToDelete.model,
+    })} ${$i18n.t('gliders.prose--delete-history-warning')}`}
     dialogClass="is-danger"
   >
     <section slot="buttons">

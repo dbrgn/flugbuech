@@ -205,6 +205,7 @@
     "column--until": "Ĝis",
     "prose--delete-confirm": "Ĉu vi vere volas forigi la glisilon “{manufacturer} {model}”?",
     "prose--delete-error": "Ne eblis forigi la glisilon pro servila eraro: {message}",
+    "prose--delete-history-warning": "Ankaŭ la prizorga historio de ĉi tiu glisilo estos forigita.",
     "prose--delete-success": "Glisilo “{manufacturer} {model}” forigita",
     "prose--flight-time-incomplete": "flugotempo nekompleta",
     "prose--glider-count": "Vi flugis per {count, plural, =1 {# glisilo} other {# glisiloj}} ĝis nun!",

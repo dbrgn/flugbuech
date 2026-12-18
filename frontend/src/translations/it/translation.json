@@ -205,6 +205,7 @@
     "column--until": "Al",
     "prose--delete-confirm": "Vuoi davvero eliminare l'ala «{manufacturer} {model}»?",
     "prose--delete-error": "Non è stato possibile eliminare l'ala a causa di un errore sul server: {message}",
+    "prose--delete-history-warning": "Anche lo storico di manutenzione di questa ala verrà eliminato.",
     "prose--delete-success": "Ala «{manufacturer} {model}» eliminata",
     "prose--flight-time-incomplete": "tempo di volo incompleto",
     "prose--glider-count": "Finora hai volato con {count, plural, =1 {# ala} other {# ali}}!",
