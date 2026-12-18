@@ -117,6 +117,12 @@
 <h4 class="title is-size-5">2026</h4>
 <ul class="content">
   <li>
+    <strong>18.12.</strong>
+    <SubstitutableText text={$i18n.t('home.news.2026-12-18')}>
+      <a slot="1" href={resolve('gliders/')} let:text>{text}</a>
+    </SubstitutableText>
+  </li>
+  <li>
     <strong>17.12.</strong>
     {$i18n.t('home.news.2026-12-17')}
   </li>

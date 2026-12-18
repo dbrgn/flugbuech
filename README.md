@@ -34,6 +34,8 @@ If you have any question, you can contact me at
 - Add/edit/delete launch/landing locations
 - Map of all locations
 - Add/edit/delete gliders/wings
+- Glider maintenance history (inspections, repairs, incidents) with
+  next-inspection reminders
 - Stats about the past flights
 - Import flights from CSV
 - Translation support: English, German, Spanish, French, Italian and
