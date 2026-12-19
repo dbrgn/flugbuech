@@ -12,6 +12,10 @@ Security.
 
 ## [Unreleased]
 
+### Fixed
+
+- Add side margins to the update notice on small screens
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

@@ -179,15 +179,17 @@
 
 <!-- New version notice -->
 {#if updated.current}
-  <div class="container update-notice">
-    <div class="notification is-info is-light">
-      <span>
-        <i class="fa-solid fa-circle-info"></i>&nbsp;
-        {$i18n.t('layout.update-available', 'A new version of Flugbuech is available.')}
-      </span>
-      <button class="button is-small is-info" on:click={() => location.reload()}>
-        {$i18n.t('layout.update-reload', 'Reload')}
-      </button>
+  <div class="section update-notice">
+    <div class="container">
+      <div class="notification is-info is-light">
+        <span>
+          <i class="fa-solid fa-circle-info"></i>&nbsp;
+          {$i18n.t('layout.update-available', 'A new version of Flugbuech is available.')}
+        </span>
+        <button class="button is-small is-info" on:click={() => location.reload()}>
+          {$i18n.t('layout.update-reload', 'Reload')}
+        </button>
+      </div>
     </div>
   </div>
 {/if}
@@ -247,8 +249,10 @@
     color: #eee;
   }
 
+  /* Reuse the section's horizontal padding, so the notice aligns with the content */
   .update-notice {
-    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 0;
   }
 
   .update-notice .notification {
