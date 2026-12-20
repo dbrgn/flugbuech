@@ -550,10 +550,13 @@ pub fn get_glider_event_by_id(conn: &mut PgConnection, id: i32) -> Option<Glider
         .expect("Error loading glider event by id")
 }
 
-/// Save an updated glider event. Returns [`Error::NotFound`] if the event no
-/// longer exists.
-pub fn update_glider_event(conn: &mut PgConnection, event: &GliderEvent) -> QueryResult<()> {
-    match diesel::update(event).set(event).execute(conn)? {
+/// Replace the values of a glider event. Returns [`Error::NotFound`] if the
+/// event no longer exists.
+pub fn update_glider_event(conn: &mut PgConnection, id: i32, event: &NewGliderEvent) -> QueryResult<()> {
+    match diesel::update(glider_events::table.find(id))
+        .set(event)
+        .execute(conn)?
+    {
         0 => Err(Error::NotFound),
         _ => Ok(()),
     }

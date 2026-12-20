@@ -188,8 +188,7 @@ impl FromSql<Text, Pg> for GliderEventType {
 }
 
 /// An entry in the maintenance and incident history of a glider.
-#[derive(Identifiable, Queryable, Associations, AsChangeset, Serialize, PartialEq, Debug, Clone)]
-#[diesel(treat_none_as_null = true)]
+#[derive(Identifiable, Queryable, Associations, Serialize, PartialEq, Debug, Clone)]
 #[diesel(belongs_to(Glider, foreign_key = glider_id))]
 #[diesel(table_name = glider_events)]
 pub struct GliderEvent {
@@ -226,7 +225,9 @@ pub struct GliderEvent {
     pub next_inspection_hours: Option<i32>,
 }
 
-#[derive(Insertable)]
+/// A glider event to create, or the new values of an event to update.
+#[derive(Insertable, AsChangeset)]
+#[diesel(treat_none_as_null = true)]
 #[diesel(table_name = glider_events)]
 pub struct NewGliderEvent {
     pub glider_id: i32,
