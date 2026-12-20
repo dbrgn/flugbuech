@@ -1,0 +1,270 @@
+import {expect, test, type Locator, type Page} from '@playwright/test';
+
+import {logIn} from './helpers';
+
+const GLIDER = {
+    id: 1,
+    manufacturer: 'Ozone',
+    model: 'Enzo 2',
+    since: '2024-03-01',
+    source: 'Flight school',
+    cost: 4200,
+    comment: 'Bought used',
+    stats: {flights: 42, seconds: 453_600, secondsComplete: true},
+    nextInspection: {
+        dueDate: '2099-03-01',
+        dueAfterFlightHours: 150,
+        flightSecondsSinceInspection: 113 * 3600,
+        flightSecondsSinceInspectionComplete: false,
+        source: {eventType: 'official_inspection', eventDate: '2024-04-01'},
+    },
+};
+
+function eventFixtures(): Record<string, unknown>[] {
+    return [
+        {
+            id: 40,
+            gliderId: 1,
+            eventType: 'professional_inspection',
+            eventDate: '2026-06-01',
+            countsForNextInspection: true,
+            nextInspectionMonths: 18,
+            nextInspectionHours: 170,
+            performedBy: 'Flight School',
+        },
+        {
+            id: 30,
+            gliderId: 1,
+            eventType: 'professional_inspection',
+            eventDate: '2026-05-01',
+            countsForNextInspection: false,
+        },
+        {
+            id: 80,
+            gliderId: 1,
+            eventType: 'repair',
+            eventDate: '2026-01-01',
+            countsForNextInspection: false,
+        },
+        {
+            id: 70,
+            gliderId: 1,
+            eventType: 'tree_landing',
+            eventDate: '2026-01-01',
+            countsForNextInspection: false,
+            flight: {
+                id: 42,
+                number: 7,
+                launchDate: '2025-12-31',
+                launchAt: 'Niesen',
+                landingAt: 'Mülenen',
+            },
+        },
+        {
+            id: 60,
+            gliderId: 1,
+            eventType: 'other_incident',
+            eventDate: '2025-12-01',
+            countsForNextInspection: false,
+            flight: {id: 43},
+        },
+        {
+            id: 50,
+            gliderId: 1,
+            eventType: 'other',
+            eventDate: '2025-06-01',
+            countsForNextInspection: false,
+            performedBy: 'SHV',
+        },
+        {
+            id: 20,
+            gliderId: 1,
+            eventType: 'self_inspection',
+            eventDate: '2025-01-01',
+            countsForNextInspection: false,
+        },
+        {
+            id: 10,
+            gliderId: 1,
+            eventType: 'official_inspection',
+            eventDate: '2024-04-01',
+            countsForNextInspection: false,
+            nextInspectionMonths: 24,
+            nextInspectionHours: 150,
+            performedBy: 'Check Center',
+            cost: 250,
+            notes: 'All good',
+        },
+    ];
+}
+
+/**
+ * Expect a detail row with the label and the exact value, including non-breaking spaces.
+ */
+async function expectDetail(event: Locator, label: string, value: string): Promise<void> {
+    const dt = event.locator('dt', {hasText: label});
+    await expect(dt).toHaveCount(1);
+    const dd = dt.locator('xpath=following-sibling::dd[1]');
+    expect(await dd.evaluate((node) => node.textContent?.trim())).toBe(value);
+}
+
+async function mockGlider(page: Page): Promise<void> {
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [GLIDER]}}));
+}
+
+async function openHistory(page: Page, events: Record<string, unknown>[]): Promise<void> {
+    await mockGlider(page);
+    await page.route('/api/v1/gliders/1/events', (route) => route.fulfill({json: {events}}));
+    await logIn(page);
+    await page.goto('/gliders/1/');
+    await expect(page.getByRole('heading', {name: 'Ozone Enzo 2', exact: true})).toBeVisible();
+}
+
+test('history shows all event types in the order from the API', async ({page}) => {
+    await openHistory(page, eventFixtures());
+    const cards = page.locator('[data-event-id]');
+    await expect(cards).toHaveCount(8);
+    await expect(
+        cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-event-id'))),
+    ).resolves.toEqual(['40', '30', '80', '70', '60', '50', '20', '10']);
+
+    for (const [id, label] of [
+        ['10', 'Official inspection'],
+        ['40', 'Professional inspection'],
+        ['20', 'Self-inspection'],
+        ['80', 'Repair'],
+        ['70', 'Tree landing'],
+        ['60', 'Other incident'],
+        ['50', 'Other event'],
+    ] as const) {
+        await expect(page.locator(`[data-event-id="${id}"] h3`)).toHaveText(label);
+    }
+
+    const official = page.locator('[data-event-id="10"]');
+    await expectDetail(official, 'Months until next inspection', '24\u00a0months');
+    await expectDetail(official, 'Flight hours until next inspection', '150\u00a0h');
+    await expect(official).toContainText('Check Center');
+    await expect(official).toContainText('250');
+    await expectDetail(official, 'Notes', 'All good');
+    await expect(official).not.toContainText('two years');
+
+    const markedProfessional = page.locator('[data-event-id="40"]');
+    await expect(markedProfessional).toContainText('non-official');
+    await expect(markedProfessional).toContainText('Counts toward the next inspection');
+    await expectDetail(markedProfessional, 'Months until next inspection', '18\u00a0months');
+    await expectDetail(markedProfessional, 'Flight hours until next inspection', '170\u00a0h');
+    const unmarkedProfessional = page.locator('[data-event-id="30"]');
+    await expect(unmarkedProfessional).toContainText('non-official');
+    await expect(unmarkedProfessional).not.toContainText('Counts toward the next inspection');
+
+    const flightLink = page.locator('[data-event-id="70"]').getByRole('link', {name: /Flight 7/});
+    await expect(flightLink).toHaveAttribute('href', '/flights/42/');
+    await expect(flightLink).toHaveText('Flight 7 from Niesen to Mülenen · 2025-12-31');
+    const flightWithoutNumber = page
+        .locator('[data-event-id="60"]')
+        .getByRole('link', {name: 'Flight with ID 43'});
+    await expect(flightWithoutNumber).toHaveAttribute('href', '/flights/43/');
+});
+
+test('history shows an empty state', async ({page}) => {
+    await openHistory(page, []);
+    await expect(page.getByText('No events recorded yet.')).toBeVisible();
+});
+
+test('deleting an event removes it after confirmation', async ({page}) => {
+    const events = eventFixtures();
+    await openHistory(page, events);
+    let deletedId: number | undefined;
+    await page.route('/api/v1/gliders/1/events/10', (route) => {
+        if (route.request().method() !== 'DELETE') {
+            return route.continue();
+        }
+        deletedId = 10;
+        events.splice(
+            events.findIndex((event) => event.id === deletedId),
+            1,
+        );
+        return route.fulfill({status: 204});
+    });
+
+    await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
+    await page.getByRole('button', {name: 'Yes, delete'}).click();
+    await expect.poll(() => deletedId).toBe(10);
+    await expect(page.locator('[data-event-id="10"]')).toHaveCount(0);
+    await expect(page.getByText('Event successfully deleted')).toBeVisible();
+});
+
+test('the glider list links to the glider page', async ({page}) => {
+    await mockGlider(page);
+    await logIn(page);
+    await page.goto('/gliders/');
+    await expect(page.getByRole('link', {name: 'View Glider'})).toHaveAttribute(
+        'href',
+        '/gliders/1/',
+    );
+});
+
+test('the glider page shows the glider details and next inspection', async ({page}) => {
+    await openHistory(page, []);
+    const details = page.locator('.glider-details');
+    await expectDetail(details, 'Since', '2024-03-01');
+    await expectDetail(details, 'Source', 'Flight school');
+    await expectDetail(details, 'Cost', '4200');
+    await expectDetail(details, 'Flights', '42');
+    await expectDetail(details, 'Flight hours', '126:00');
+    await expectDetail(details, 'Comment', 'Bought used');
+    await expect(details.locator('dt', {hasText: 'Until'})).toHaveCount(0);
+
+    // The next inspection is shown as progress bars for time and flight hours
+    const nextInspection = details.locator('.next-inspection');
+    const time = nextInspection.locator('[data-threshold="date"]');
+    await expect(time).toContainText('Time');
+    await expect(time).toContainText('due in');
+    await expect(time.locator('progress')).toHaveClass(/is-info/);
+    const hours = nextInspection.locator('[data-threshold="hours"]');
+    await expect(hours).toContainText('113 of 150 flight hours flown');
+    await expect(hours.locator('sup')).toHaveText('1');
+    await expect(hours.locator('progress')).toHaveAttribute('value', String(113 * 3600));
+    await expect(hours.locator('progress')).toHaveAttribute('max', String(150 * 3600));
+    // Incomplete flight time since the inspection is explained in the footnote
+    await expect(
+        page.getByText('Warning: There are flights without launch or landing date/time'),
+    ).toBeVisible();
+
+    await expect(page.getByRole('link', {name: 'Edit this glider'})).toHaveAttribute(
+        'href',
+        '/gliders/1/edit/',
+    );
+    await expect(page.getByRole('heading', {name: 'History'})).toBeVisible();
+});
+
+test('the glider edit page points to the history on the glider page', async ({page}) => {
+    await mockGlider(page);
+    await logIn(page);
+    await page.goto('/gliders/1/edit/');
+    await expect(page.getByText('Checks, repairs and incidents are recorded')).toBeVisible();
+    await expect(page.getByRole('link', {name: 'glider page'})).toHaveAttribute(
+        'href',
+        '/gliders/1/',
+    );
+});
+
+test('a network failure while deleting shows an error and allows retrying', async ({page}) => {
+    await openHistory(page, eventFixtures());
+    let attempts = 0;
+    await page.route('/api/v1/gliders/1/events/10', (route) => {
+        attempts += 1;
+        return attempts === 1 ? route.abort('internetdisconnected') : route.fulfill({status: 204});
+    });
+
+    await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
+    await page.getByRole('button', {name: 'Yes, delete'}).click();
+    await expect(page.getByText('The event could not be deleted')).toBeVisible();
+    await page.getByRole('button', {name: 'Close'}).click();
+
+    // The event is still there, and deleting it again works
+    await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
+    await expect(page.getByRole('button', {name: 'Yes, delete'})).toBeEnabled();
+    await page.getByRole('button', {name: 'Yes, delete'}).click();
+    await expect.poll(() => attempts).toBe(2);
+});

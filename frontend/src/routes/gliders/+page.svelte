@@ -165,6 +165,14 @@
             <td>
               <a
                 class="icon"
+                title={$i18n.t('gliders.action--view-glider')}
+                aria-label={$i18n.t('gliders.action--view-glider')}
+                href={resolve(`gliders/${glider.id}/`)}
+              >
+                <i class="fa-solid fa-eye"></i>
+              </a>
+              <a
+                class="icon"
                 title={$i18n.t('gliders.action--edit-glider')}
                 aria-label={$i18n.t('gliders.action--edit-glider')}
                 href={resolve(`gliders/${glider.id}/edit/`)}
