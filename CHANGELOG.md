@@ -12,6 +12,16 @@ Security.
 
 ## [Unreleased]
 
+### Added
+
+- Maintenance history per glider, with official, professional and
+  self-inspections, repairs, tree landings and other incidents, optionally
+  linked to a flight
+- Next-inspection reminders in the glider list, based on the months and/or
+  flight hours until the next inspection recorded with the latest official
+  inspection, or with a professional inspection explicitly marked as counting
+  toward it
+
 ### Fixed
 
 - Add side margins to the update notice on small screens

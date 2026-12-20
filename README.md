@@ -34,6 +34,11 @@ If you have any question, you can contact me at
 - Add/edit/delete launch/landing locations
 - Map of all locations
 - Add/edit/delete gliders/wings
+- Glider pages with a maintenance history: official, professional and
+  self-inspections, repairs, incidents like tree landings (optionally linked
+  to the flight during which they happened) and other events
+- Reminders for the next inspection, after a number of months and/or flight
+  hours since the last inspection (whichever comes first)
 - Stats about the past flights
 - Import flights from CSV
 - Translation support: English, German, Spanish, French, Italian and
@@ -87,7 +92,7 @@ You're set up! To start the development API server:
     cargo run
 
 To create a `demo` user (password `demo`) with realistic test data
-(gliders, locations and 350 flights), run:
+(gliders with their maintenance history, locations and 350 flights), run:
 
     cargo run --bin seed
 

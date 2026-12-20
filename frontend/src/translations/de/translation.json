@@ -261,12 +261,14 @@
       "2026-12-06": "Flüge können jetzt mit einem Datum ohne Start- oder Landezeit erfasst werden.",
       "2026-12-10": "Flugbuech hat einen Dark Mode! In der Navigationsleiste kannst du zwischen hellem und dunklem Farbschema oder der Systemeinstellung wählen. Ausserdem wirst du jetzt gewarnt, bevor du ein Formular mit ungespeicherten Änderungen verlässt.",
       "2026-12-16": "Beim Erfassen oder Bearbeiten eines Standorts werden Ländercode und Höhe jetzt automatisch ausgefüllt, wenn du die Position auf der Karte setzt oder die Koordinaten eingibst.",
-      "2026-12-17": "Flugbuech ist jetzt auch auf Spanisch, Französisch, Italienisch und Esperanto verfügbar! Ausserdem kannst du beim Erfassen eines Fluges Start- und Landeplatz suchen, indem du einen Teil des Namens eintippst."
+      "2026-12-17": "Flugbuech ist jetzt auch auf Spanisch, Französisch, Italienisch und Esperanto verfügbar! Ausserdem kannst du beim Erfassen eines Fluges Start- und Landeplatz suchen, indem du einen Teil des Namens eintippst.",
+      "2026-12-20": "Jedes Fluggerät hat neu eine Wartungshistorie für Checks, Reparaturen und Vorfälle wie Baumlandungen. Wenn du bei einem Check die Zeit oder die Flugstunden bis zum nächsten erfasst, zeigt dir die <1>Fluggeräteliste</1>, wann er fällig ist."
     },
     "prose--intro": "Willkommen bei <1>Flugbuech</1>! Dies ist eine kostenlose, quelloffene und werbefreie Plattform zur Eintragung deiner Gleitschirm- oder Drachenflüge.",
     "prose--screenshots": "Um unverbindlich einen Blick auf die Benutzeroberfläche zu werfen, schau dir <1>die Screenshots</1> an. Die Liste der Funktionen und den aktuellen Projektstatus findest du <2>auf der GitHub-Seite des Projekts</2>.",
     "prose--what-is": "Was ist <1>Flugbuech</1> genau?",
     "prose--what-is-additional-information": "Zusätzlich kannst du <1>weitere Informationen zum Flug ergänzen</1>: Kommentar, XContest-URL, ob es ein Hike&Fly war, Links zu YouTube-Videos von diesem Flug, usw.",
+    "prose--what-is-gliders": "Du kannst <1>deine Fluggeräte verwalten</1>, zusammen mit relevanten Ereignissen wie Wartung, Reparaturen, Baumlandungen. Du wirst auch an den nächsten offiziellen Check erinnert.",
     "prose--what-is-goal": "Das Ziel: Flüge zu protokollieren sollte <1>so mühelos wie möglich</1> sein. Ich erreiche das durch die Auswertung einer IGC-Datei von deinem Variometer. Durch das Hochladen einer IGC-Datei kann Flugbuech Startplatz, Landeplatz, Flugdistanz, Flugdauer usw. extrahieren. (Aber natürlich kannst du Flüge auch manuell ohne eine IGC-Datei eintragen.)",
     "prose--what-is-no-ads": "Ich entwickle das Tool hauptsächlich für mich selbst und für die Gleitschirm-Community. Es gibt <1>keine Werbung und kein Tracking</1>.",
     "prose--what-is-stats": "Es bietet auch einige <1>nette Statistiken</1>: Wie viele Flüge und Flugstunden hast du pro Jahr? Was sind deine meistbesuchten Fluggebiete? Wie viele Flugstunden hast du mit einem bestimmten Gleitschirm? usw.",

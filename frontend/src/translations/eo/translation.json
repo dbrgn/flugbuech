@@ -261,12 +261,14 @@
       "2026-12-06": "Nun vi povas registri flugojn kun dato, sen ekfluga aŭ surteriĝa horo.",
       "2026-12-10": "Flugbuech havas malhelan reĝimon! En la navigada breto vi povas elekti inter hela etoso, malhela etoso aŭ la sistema agordo. Krome vi nun ricevas averton antaŭ ol forlasi formularon kun nekonservitaj ŝanĝoj.",
       "2026-12-16": "Kiam vi aldonas aŭ redaktas lokon, la landokodo kaj la alteco nun pleniĝas aŭtomate, kiam vi metas la pozicion sur la mapo aŭ entajpas la koordinatojn.",
-      "2026-12-17": "Flugbuech nun estas disponebla ankaŭ en la hispana, la franca, la itala kaj en Esperanto! Krome, kiam vi aldonas flugon, vi nun povas serĉi la ekflugejon kaj la surteriĝejon, tajpante parton de ilia nomo."
+      "2026-12-17": "Flugbuech nun estas disponebla ankaŭ en la hispana, la franca, la itala kaj en Esperanto! Krome, kiam vi aldonas flugon, vi nun povas serĉi la ekflugejon kaj la surteriĝejon, tajpante parton de ilia nomo.",
+      "2026-12-20": "Ĉiu glisilo nun havas prizorgan historion por inspektoj, riparoj kaj okazaĵoj kiel arbelandadoj. Se vi registras inspekton kun la tempo aŭ la flughoroj ĝis la sekva, la <1>glisilolisto</1> montras al vi, kiam ĝi estas farenda."
     },
     "prose--intro": "Bonvenon al <1>Flugbuech</1>! Ĉi tio estas senpaga, malfermitkoda kaj senreklama platformo por registri viajn liberajn flugojn (parapentado aŭ deltaplanado).",
     "prose--screenshots": "Por vidi, kiel ĝi aspektas, rigardu <1>la ekrankopiojn</1>. La liston de funkcioj kaj la nunan staton de la projekto vi trovas <2>en la GitHub-paĝo de la projekto</2>.",
     "prose--what-is": "Kio precize estas <1>Flugbuech</1>?",
     "prose--what-is-additional-information": "Krome vi povas <1>noti utilajn informojn pri la flugo</1>: komenton, XContest-URL, ĉu temis pri hike & fly, ligilojn al YouTube-filmetoj de la flugo, ktp.",
+    "prose--what-is-gliders": "Vi povas <1>administri viajn glisilojn</1>, kune kun gravaj okazaĵoj kiel prizorgado, riparoj kaj arbelandadoj. Vi ankaŭ estos memorigita pri la sekva oficiala inspekto.",
     "prose--what-is-goal": "La celo: registri flugojn estu <1>kiel eble plej facile</1>. Por tio mi legas ĉion, kion mi povas, el IGC-dosiero (kreita de via variometro). Kiam vi alŝutas IGC-dosieron, la ilo povas eltiri la ekflugejon, la surteriĝejon, la distancon, la daŭron de la flugo, ktp. (Sed kompreneble vi ankaŭ povas registri flugojn permane, sen IGC-dosiero.)",
     "prose--what-is-no-ads": "Mi evoluigas la ilon ĉefe por mi mem kaj por la liberfluga komunumo. Estas <1>nek reklamoj, nek spurado</1>.",
     "prose--what-is-stats": "Ĝi ankaŭ havas <1>belajn statistikojn</1>: kiom da flugoj kaj flughoroj vi havas jare? Kiuj estas viaj plej vizitataj flugejoj? Kiom da flughoroj vi havas per certa glisilo? ktp.",

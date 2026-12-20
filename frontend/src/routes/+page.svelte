@@ -49,6 +49,11 @@
       </SubstitutableText>
     </li>
     <li>
+      <SubstitutableText text={$i18n.t('home.prose--what-is-gliders')}>
+        <strong slot="1" let:text>{text}</strong>
+      </SubstitutableText>
+    </li>
+    <li>
       <SubstitutableText text={$i18n.t('home.prose--what-is-stats')}>
         <strong slot="1" let:text>{text}</strong>
       </SubstitutableText>
@@ -116,6 +121,12 @@
 
 <h4 class="title is-size-5">2026</h4>
 <ul class="content">
+  <li>
+    <strong>20.12.</strong>
+    <SubstitutableText text={$i18n.t('home.news.2026-12-20')}>
+      <a slot="1" href={resolve('gliders/')} let:text>{text}</a>
+    </SubstitutableText>
+  </li>
   <li>
     <strong>17.12.</strong>
     {$i18n.t('home.news.2026-12-17')}

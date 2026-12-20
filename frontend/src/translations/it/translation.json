@@ -261,12 +261,14 @@
       "2026-12-06": "Ora puoi registrare voli con una data, senza ora di decollo o di atterraggio.",
       "2026-12-10": "Flugbuech ha una modalità scura! Nella barra di navigazione puoi scegliere tra tema chiaro, tema scuro o l'impostazione del tuo sistema. Inoltre ora ricevi un avviso prima di lasciare un modulo con modifiche non salvate.",
       "2026-12-16": "Quando aggiungi o modifichi un luogo, il codice del paese e l'altitudine ora vengono compilati automaticamente se imposti la posizione sulla carta o inserisci le coordinate.",
-      "2026-12-17": "Flugbuech ora è disponibile anche in spagnolo, francese, italiano ed esperanto! Inoltre, quando aggiungi un volo, ora puoi cercare il decollo e l'atterraggio digitando una parte del nome."
+      "2026-12-17": "Flugbuech ora è disponibile anche in spagnolo, francese, italiano ed esperanto! Inoltre, quando aggiungi un volo, ora puoi cercare il decollo e l'atterraggio digitando una parte del nome.",
+      "2026-12-20": "Ogni ala ora ha uno storico di manutenzione per ispezioni, riparazioni e incidenti come gli atterraggi su un albero. Se registri un'ispezione con il tempo o le ore di volo fino alla prossima, l'<1>elenco delle ali</1> ti mostra quando va fatta."
     },
     "prose--intro": "Benvenuti su <1>Flugbuech</1>! È una piattaforma gratuita, open source e senza pubblicità per registrare i tuoi voli liberi (parapendio o deltaplano).",
     "prose--screenshots": "Per vedere com'è, dai un'occhiata agli <1>screenshot</1>. La lista delle funzioni e lo stato attuale del progetto li trovi <2>sulla pagina GitHub del progetto</2>.",
     "prose--what-is": "Cos'è <1>Flugbuech</1> esattamente?",
     "prose--what-is-additional-information": "Inoltre puoi <1>registrare informazioni utili sul volo</1>: commento, URL XContest, se era un hike & fly, link a video YouTube del volo, ecc.",
+    "prose--what-is-gliders": "Puoi <1>gestire le tue ali</1>, insieme agli eventi importanti come manutenzione, riparazioni o atterraggi su un albero. Flugbuech ti ricorda anche la prossima ispezione ufficiale.",
     "prose--what-is-goal": "L'obiettivo: registrare i voli deve essere <1>il più semplice possibile</1>. Per questo leggo tutto quello che posso da un file IGC (creato dal tuo variometro). Se carichi un file IGC, lo strumento può ricavare decollo, atterraggio, distanza, durata del volo, ecc. (Ma naturalmente puoi anche registrare i voli a mano, senza file IGC.)",
     "prose--what-is-no-ads": "Sviluppo lo strumento soprattutto per me e per la comunità del volo libero. Non c'è <1>né pubblicità né tracking</1>.",
     "prose--what-is-stats": "Ci sono anche delle <1>belle statistiche</1>: quanti voli e quante ore di volo fai ogni anno? Quali sono i tuoi luoghi di volo preferiti? Quante ore di volo hai con una certa ala? ecc.",

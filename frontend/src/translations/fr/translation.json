@@ -261,12 +261,14 @@
       "2026-12-06": "Tu peux maintenant enregistrer des vols avec une date, sans heure de décollage ni d'atterrissage.",
       "2026-12-10": "Flugbuech a un mode sombre! Dans la barre de navigation, choisis entre un thème clair, un thème sombre ou le réglage de ton système. En plus, un avertissement s'affiche maintenant avant que tu quittes un formulaire avec des modifications non enregistrées.",
       "2026-12-16": "Quand tu ajoutes ou modifies un site, le code pays et l'altitude sont maintenant remplis automatiquement dès que tu places la position sur la carte ou que tu entres les coordonnées.",
-      "2026-12-17": "Flugbuech est maintenant aussi disponible en espagnol, en français, en italien et en espéranto! En plus, quand tu ajoutes un vol, tu peux maintenant chercher le décollage et l'atterrissage en tapant une partie de leur nom."
+      "2026-12-17": "Flugbuech est maintenant aussi disponible en espagnol, en français, en italien et en espéranto! En plus, quand tu ajoutes un vol, tu peux maintenant chercher le décollage et l'atterrissage en tapant une partie de leur nom.",
+      "2026-12-20": "Chaque aile a maintenant un historique d'entretien pour les inspections, les réparations et les incidents comme les atterrissages dans un arbre. Si tu indiques lors d'une inspection le temps ou les heures de vol jusqu'à la prochaine, la <1>liste des ailes</1> te montre quand elle est à faire."
     },
     "prose--intro": "Bienvenue sur <1>Flugbuech</1>! C'est une plateforme gratuite, open source et sans pub pour noter tes vols libres (parapente ou delta).",
     "prose--screenshots": "Pour voir à quoi ça ressemble, jette un œil aux <1>captures d'écran</1>. La liste des fonctions et l'état actuel du projet se trouvent <2>sur la page GitHub du projet</2>.",
     "prose--what-is": "C'est quoi, <1>Flugbuech</1>, au juste?",
     "prose--what-is-additional-information": "En plus, tu peux <1>noter des infos utiles sur le vol</1>: commentaire, URL XContest, si c'était un hike & fly, liens vers des vidéos YouTube du vol, etc.",
+    "prose--what-is-gliders": "Tu peux <1>gérer tes ailes</1>, avec les événements importants comme l'entretien, les réparations ou les atterrissages dans un arbre. Flugbuech te rappelle aussi la prochaine inspection officielle.",
     "prose--what-is-goal": "Le but: noter ses vols doit être <1>aussi simple que possible</1>. Pour ça, je lis tout ce que je peux dans un fichier IGC (créé par ton vario). Quand tu charges un fichier IGC, l'outil peut en tirer le décollage, l'atterrissage, la distance, la durée du vol, etc. (Mais bien sûr, tu peux aussi noter tes vols à la main, sans fichier IGC.)",
     "prose--what-is-no-ads": "Je développe cet outil surtout pour moi, et pour la communauté du vol libre. Il n'y a <1>ni pub, ni tracking</1>.",
     "prose--what-is-stats": "Il y a aussi de <1>chouettes statistiques</1>: combien de vols et d'heures de vol tu fais par année? Quels sont tes sites préférés? Combien d'heures as-tu volé avec une aile précise? etc.",
