@@ -225,6 +225,7 @@
     "inspection--time": "Tempo",
     "prose--delete-confirm": "Vuoi davvero eliminare l'ala «{manufacturer} {model}»?",
     "prose--delete-error": "Non è stato possibile eliminare l'ala a causa di un errore sul server: {message}",
+    "prose--delete-history-warning": "Anche lo storico di manutenzione di questa ala verrà eliminato.",
     "prose--delete-success": "Ala «{manufacturer} {model}» eliminata",
     "prose--glider-count": "Finora hai volato con {count, plural, =1 {# ala} other {# ali}}!",
     "prose--warning-incomplete": "Attenzione: nel tuo libretto di volo ci sono voli senza ora di decollo o di atterraggio. Questi non contano nelle ore di volo per ala.",

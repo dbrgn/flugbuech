@@ -225,6 +225,7 @@
     "inspection--time": "Time",
     "prose--delete-confirm": "Are you sure that you want to delete the glider “{manufacturer} {model}”?",
     "prose--delete-error": "The glider could not be deleted due to an error on the server: {message}",
+    "prose--delete-history-warning": "Any maintenance history of this glider will be deleted as well.",
     "prose--delete-success": "Glider “{manufacturer} {model}” successfully deleted",
     "prose--glider-count": "You flew {count, plural, =1 {# glider} other {# gliders}} so far!",
     "prose--warning-incomplete": "Warning: There are flights without launch or landing date/time in your flight book, these will not contribute towards the glider hour stats.",

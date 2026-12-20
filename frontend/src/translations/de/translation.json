@@ -225,6 +225,7 @@
     "inspection--time": "Zeit",
     "prose--delete-confirm": "Bist du sicher, dass du das Fluggerät «{manufacturer} {model}» löschen möchtest?",
     "prose--delete-error": "Das Fluggerät konnte aufgrund eines Serverfehlers nicht gelöscht werden: {message}",
+    "prose--delete-history-warning": "Die Wartungshistorie dieses Fluggeräts wird ebenfalls gelöscht.",
     "prose--delete-success": "Fluggerät «{manufacturer} {model}» erfolgreich gelöscht",
     "prose--glider-count": "Du bist bisher {count, plural, =1 {# Fluggerät} other {# Fluggeräte}} geflogen!",
     "prose--warning-incomplete": "Warnung: Es gibt Flüge ohne Start- oder Landezeit in deinem Flugbuch. Diese werden bei den Flugstunden nicht berücksichtigt.",

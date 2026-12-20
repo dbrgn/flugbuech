@@ -225,6 +225,7 @@
     "inspection--time": "Temps",
     "prose--delete-confirm": "Tu veux vraiment supprimer l'aile «{manufacturer} {model}»?",
     "prose--delete-error": "L'aile n'a pas pu être supprimée à cause d'une erreur sur le serveur: {message}",
+    "prose--delete-history-warning": "L'historique d'entretien de cette aile sera aussi supprimé.",
     "prose--delete-success": "Aile «{manufacturer} {model}» supprimée",
     "prose--glider-count": "Tu as volé avec {count, plural, =1 {# aile} other {# ailes}} jusqu'ici!",
     "prose--warning-incomplete": "Attention: il y a des vols sans heure de décollage ou d'atterrissage dans ton carnet de vol. Ils ne comptent pas dans les heures de vol par aile.",

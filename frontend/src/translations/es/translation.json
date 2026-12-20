@@ -225,6 +225,7 @@
     "inspection--time": "Tiempo",
     "prose--delete-confirm": "¿Seguro que quieres borrar el ala «{manufacturer} {model}»?",
     "prose--delete-error": "No se pudo borrar el ala por un error en el servidor: {message}",
+    "prose--delete-history-warning": "También se borrará el historial de mantenimiento de esta ala.",
     "prose--delete-success": "Ala «{manufacturer} {model}» borrada",
     "prose--glider-count": "¡Hasta ahora has volado con {count, plural, =1 {# ala} other {# alas}}!",
     "prose--warning-incomplete": "Atención: hay vuelos sin hora de despegue o de aterrizaje en tu libro de vuelo. No cuentan para las horas de vuelo por ala.",

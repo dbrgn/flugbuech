@@ -270,3 +270,22 @@ test('gliders that are no longer owned omit the reminder', async ({page}) => {
     await expect(cell).toHaveText('-');
     await expect(cell).not.toHaveAttribute('data-status');
 });
+
+test('deleting a glider warns that its history is deleted as well', async ({page}) => {
+    const glider = {
+        id: 1,
+        manufacturer: 'Ozone',
+        model: 'Unflown',
+        stats: {flights: 0, seconds: 0, secondsComplete: true},
+    };
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
+    await logIn(page);
+    await page.goto('/gliders/');
+    await page.getByRole('button', {name: 'Delete Glider'}).click();
+    await expect(
+        page.getByText(
+            'Are you sure that you want to delete the glider “Ozone Unflown”? Any maintenance ' +
+                'history of this glider will be deleted as well.',
+        ),
+    ).toBeVisible();
+});
