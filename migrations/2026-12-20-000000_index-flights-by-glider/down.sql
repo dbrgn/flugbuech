@@ -1,0 +1,1 @@
+DROP INDEX flights_glider_id_launch_date;
