@@ -3,6 +3,7 @@
   import DialogModal from '#lib/components/DialogModal.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
+  import {today} from '#lib/dates.ts';
   import {formatDuration} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
@@ -11,7 +12,9 @@
   import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
+  import NextInspection from './NextInspection.svelte';
   import type {Glider} from './api';
+  import {getNextInspectionView} from './glider-events';
 
   export let data: Data;
 
@@ -140,11 +143,13 @@
           <th>{$i18n.t('gliders.column--until')}</th>
           <th>{$i18n.t('gliders.column--flights')}</th>
           <th>{$i18n.t('gliders.column--hours')}</th>
+          <th>{$i18n.t('gliders.column--next-inspection')}</th>
           <th>{$i18n.t('gliders.column--actions')}</th>
         </tr>
       </thead>
       <tbody>
         {#each data.gliders as glider (glider.id)}
+          {@const inspection = getNextInspectionView(glider, $today)}
           <tr>
             <td>{glider.manufacturer}</td>
             <td>{glider.model}</td>
@@ -162,6 +167,13 @@
                   glider.stats.seconds,
                 )}{:else}-{/if}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
             </td>
+            {#if inspection === undefined}
+              <td class="next-inspection">-</td>
+            {:else}
+              <td class="next-inspection" data-status={inspection.status}>
+                <NextInspection {inspection} today={$today} />
+              </td>
+            {/if}
             <td>
               <a
                 class="icon"
@@ -216,6 +228,10 @@
 
   table button:hover i {
     color: #c41e1e;
+  }
+
+  .next-inspection {
+    white-space: nowrap;
   }
 
   .incomplete-warning {
