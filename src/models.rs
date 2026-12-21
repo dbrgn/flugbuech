@@ -12,7 +12,7 @@ use jiff::{civil, Timestamp};
 use postgis_diesel::{sql_types::Geography, types::Point};
 use serde::{Deserialize, Serialize};
 
-use crate::schema::{flights, glider_events, gliders, igcs, locations, users};
+use crate::schema::{flights, glider_event_documents, glider_events, gliders, igcs, locations, users};
 
 #[derive(Identifiable, Queryable, Serialize, PartialEq, Debug, Clone)]
 #[diesel(table_name = users)]
@@ -339,6 +339,113 @@ pub struct NewGliderEvent {
     pub counts_for_next_inspection: bool,
     pub next_inspection_months: Option<i32>,
     pub next_inspection_hours: Option<i32>,
+}
+
+/// Maximum size of a glider event document.
+pub const MAX_DOCUMENT_BYTES: usize = 8 * 1024 * 1024;
+
+/// Maximum number of documents attached to one glider event.
+pub const MAX_DOCUMENTS_PER_EVENT: i64 = 5;
+
+/// The file type of a glider event document.
+#[derive(AsExpression, FromSqlRow, Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
+#[diesel(sql_type = Text)]
+pub enum DocumentContentType {
+    #[serde(rename = "application/pdf")]
+    Pdf,
+    #[serde(rename = "image/png")]
+    Png,
+    #[serde(rename = "image/jpeg")]
+    Jpeg,
+}
+
+impl DocumentContentType {
+    pub const ALL: [Self; 3] = [Self::Pdf, Self::Png, Self::Jpeg];
+
+    /// The MIME type, as stored in the database and used in the API.
+    pub fn as_mime(self) -> &'static str {
+        match self {
+            Self::Pdf => "application/pdf",
+            Self::Png => "image/png",
+            Self::Jpeg => "image/jpeg",
+        }
+    }
+
+    /// The conventional file extension, without the dot.
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Pdf => "pdf",
+            Self::Png => "png",
+            Self::Jpeg => "jpg",
+        }
+    }
+}
+
+impl ToSql<Text, Pg> for DocumentContentType {
+    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
+        out.write_all(self.as_mime().as_bytes())?;
+        Ok(IsNull::No)
+    }
+}
+
+impl FromSql<Text, Pg> for DocumentContentType {
+    fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
+        let value = std::str::from_utf8(bytes.as_bytes())?;
+        match Self::ALL.iter().copied().find(|t| t.as_mime() == value) {
+            Some(content_type) => Ok(content_type),
+            None => Err(format!("Unknown document content type: {value}").into()),
+        }
+    }
+}
+
+/// The metadata of a document attached to a glider event, without its data.
+#[derive(Queryable, Selectable, Serialize, PartialEq, Debug, Clone)]
+#[diesel(table_name = glider_event_documents)]
+pub struct GliderEventDocumentInfo {
+    /// Database ID of the document
+    pub id: i32,
+    /// The event this document is attached to
+    pub glider_event_id: i32,
+    /// The original file name, sanitized
+    pub filename: String,
+    /// The file type, determined from the file contents
+    pub content_type: DocumentContentType,
+    /// Size of the file in bytes
+    pub size_bytes: i32,
+    /// When the document was uploaded
+    pub uploaded_at: Timestamp,
+}
+
+/// A document attached to a glider event, including its data. Only meant for
+/// downloads, listings use [`GliderEventDocumentInfo`].
+#[derive(Queryable, Selectable, PartialEq, Debug, Clone)]
+#[diesel(table_name = glider_event_documents)]
+pub struct GliderEventDocument {
+    /// Database ID of the document
+    pub id: i32,
+    /// The event this document is attached to
+    pub glider_event_id: i32,
+    /// The original file name, sanitized
+    pub filename: String,
+    /// The file type, determined from the file contents
+    pub content_type: DocumentContentType,
+    /// Size of the file in bytes
+    pub size_bytes: i32,
+    /// When the document was uploaded
+    pub uploaded_at: Timestamp,
+    /// The file contents
+    pub data: Vec<u8>,
+}
+
+/// A document to attach to a glider event.
+#[derive(Insertable)]
+#[diesel(table_name = glider_event_documents)]
+pub struct NewGliderEventDocument {
+    pub glider_event_id: i32,
+    pub filename: String,
+    pub content_type: DocumentContentType,
+    pub size_bytes: i32,
+    pub data: Vec<u8>,
 }
 
 #[derive(Debug, QueryableByName, Serialize)]
