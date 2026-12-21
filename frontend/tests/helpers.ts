@@ -1,4 +1,31 @@
-import {expect, type Page} from '@playwright/test';
+import {expect, type Locator, type Page} from '@playwright/test';
+
+/**
+ * The value cell of the table row with the given header, e.g. on the flight or glider page.
+ */
+export function tableValue(table: Locator, header: string): Locator {
+    const escaped = header.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    return table
+        .locator('tr')
+        .filter({
+            has: table.page().locator('th', {hasText: new RegExp(`^\\s*${escaped}\\s*$`, 'u')}),
+        })
+        .locator('td');
+}
+
+/**
+ * Expect the table row with the given header to have the exact value, including non-breaking
+ * spaces.
+ */
+export async function expectTableValue(
+    table: Locator,
+    header: string,
+    value: string,
+): Promise<void> {
+    const cell = tableValue(table, header);
+    await expect(cell).toHaveCount(1);
+    expect(await cell.evaluate((node) => node.textContent?.trim())).toBe(value);
+}
 
 /**
  * Log in by setting the user name cookie.

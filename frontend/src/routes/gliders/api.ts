@@ -28,6 +28,27 @@ const SCHEMA_NEXT_INSPECTION = z.object({
 
 export type NextInspection = z.infer<typeof SCHEMA_NEXT_INSPECTION>;
 
+const SCHEMA_GLIDER_CERTIFICATION = z.enum([
+    'en_a',
+    'en_b',
+    'en_c',
+    'en_d',
+    'ccc',
+    'ltf_1',
+    'ltf_1_2',
+    'ltf_2',
+    'ltf_2_3',
+    'ltf_3',
+    'uncertified',
+    'other',
+]);
+
+export type GliderCertification = z.infer<typeof SCHEMA_GLIDER_CERTIFICATION>;
+
+/** All certification classes, in the order they are offered to the user. */
+export const GLIDER_CERTIFICATIONS: readonly GliderCertification[] =
+    SCHEMA_GLIDER_CERTIFICATION.options;
+
 const SCHEMA_API_GLIDER = z.object({
     id: z.number(),
     manufacturer: z.string(),
@@ -37,6 +58,17 @@ const SCHEMA_API_GLIDER = z.object({
     source: z.string().optional(),
     cost: z.number().optional(),
     comment: z.string().optional(),
+    serialNumber: z.string().optional(),
+    size: z.string().optional(),
+    color: z.string().optional(),
+    certification: SCHEMA_GLIDER_CERTIFICATION.optional(),
+    /** Certified takeoff weight range, e.g. "75-95 kg" */
+    weightRange: z.string().optional(),
+    yearOfManufacture: z.number().optional(),
+    /** Flights before the glider was logged here, e.g. by a previous owner */
+    priorFlights: z.number().optional(),
+    /** Whole flight hours before the glider was logged here */
+    priorHours: z.number().optional(),
     stats: z.object({
         flights: z.number(),
         seconds: z.number(),

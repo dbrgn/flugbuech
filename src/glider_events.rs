@@ -8,6 +8,7 @@ use crate::{
     auth,
     data::{self, FlightReference},
     models::{GliderEvent, GliderEventType, NewGliderEvent},
+    normalize_optional_text,
     responders::ApiError,
 };
 
@@ -110,11 +111,6 @@ pub struct ApiGliderEvents {
 #[derive(Serialize, Deserialize)]
 pub struct ApiGliderFlights {
     flights: Vec<ApiFlightReference>,
-}
-
-/// Treat empty or whitespace-only text as no text.
-fn normalize_optional_text(value: Option<String>) -> Option<String> {
-    value.filter(|text| !text.trim().is_empty())
 }
 
 impl GliderEventCreateUpdateForm {
