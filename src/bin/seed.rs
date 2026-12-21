@@ -7,13 +7,18 @@
 //! deleted and recreated on every run. The generated data is deterministic.
 //! Refuses to run against a non-local database unless `--force` is passed.
 
-use std::{collections::HashMap, env};
+use std::{collections::HashMap, convert::TryFrom, env};
 
 use anyhow::{bail, Context, Result};
 use diesel::{prelude::*, PgConnection};
 use flugbuech_api::{
-    data, migrate,
-    models::{GliderCertification, GliderEventType, NewFlight, NewGlider, NewGliderEvent, NewLocation},
+    data,
+    glider_event_documents::detect_document_type,
+    migrate,
+    models::{
+        GliderCertification, GliderEventType, NewFlight, NewGlider, NewGliderEvent, NewGliderEventDocument,
+        NewLocation,
+    },
     schema::users,
     utc_date, utc_timestamp,
 };
@@ -370,6 +375,49 @@ const COMMENTS: &[&str] = &[
     "Aufstieg 2.5 h.\n\nStart ab Gipfel bei leichtem Gegenwind, ruhiger Abgleiter.",
 ];
 
+/// 2x2 pixel RGB PNG (8 bit): red and green on top, blue and yellow below.
+///
+/// Generated once with a throwaway Python script (zlib and struct) and
+/// embedded here, so that the seed needs no image tooling.
+const SEED_PNG: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00,
+    0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x08, 0x02, 0x00, 0x00, 0x00, 0xfd, 0xd4, 0x9a, 0x73, 0x00,
+    0x00, 0x00, 0x14, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0xf8, 0xcf, 0xc0, 0xc0, 0x00, 0xc2, 0x0c,
+    0xff, 0xff, 0xff, 0x67, 0x00, 0x00, 0x1e, 0xef, 0x04, 0xfc, 0x73, 0x1c, 0x53, 0xcc, 0x00, 0x00, 0x00,
+    0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+];
+
+/// Build a minimal one-page PDF containing the text "Inspection report".
+fn seed_pdf() -> Vec<u8> {
+    let content = "BT /F1 24 Tf 72 700 Td (Inspection report) Tj ET";
+    let objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_string(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] \
+         /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>"
+            .to_string(),
+        format!("<< /Length {} >>\nstream\n{content}\nendstream", content.len()),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_string(),
+    ];
+
+    let mut pdf = String::from("%PDF-1.4\n");
+    let mut offsets = Vec::new();
+    for (i, object) in objects.iter().enumerate() {
+        offsets.push(pdf.len());
+        pdf.push_str(&format!("{} 0 obj\n{object}\nendobj\n", i + 1));
+    }
+    let xref_offset = pdf.len();
+    pdf.push_str(&format!("xref\n0 {}\n0000000000 65535 f \n", objects.len() + 1));
+    for offset in offsets {
+        pdf.push_str(&format!("{offset:010} 00000 n \n"));
+    }
+    pdf.push_str(&format!(
+        "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF",
+        objects.len() + 1
+    ));
+    pdf.into_bytes()
+}
+
 fn main() -> Result<()> {
     let _ = dotenvy::dotenv();
     let force = env::args().any(|arg| arg == "--force");
@@ -405,7 +453,7 @@ fn is_local_database(url: &str) -> bool {
 fn seed(conn: &mut PgConnection) -> Result<usize> {
     let mut rng = ChaCha8Rng::seed_from_u64(RNG_SEED);
 
-    // Recreate user (deletes cascade to gliders, glider events, locations and flights)
+    // Recreate user (deletes cascade to gliders, glider events and their documents, locations and flights)
     diesel::delete(users::table.filter(users::username.eq(USERNAME))).execute(conn)?;
     let user = data::create_user(conn, USERNAME, EMAIL, PASSWORD, false);
 
@@ -442,7 +490,7 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
 
     // Glider events
     for &(model, event_type, event_date, performed_by, cost, notes, counts, months, hours) in GLIDER_EVENTS {
-        data::create_glider_event(
+        let event = data::create_glider_event(
             conn,
             &NewGliderEvent {
                 glider_id: glider_ids[model],
@@ -457,6 +505,28 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
                 next_inspection_hours: hours,
             },
         )?;
+
+        // Attach demo documents to selected events
+        let document = match (model, event_date) {
+            ("Klimber 3P", (2024, 3, 15)) => Some(("inspection-report.pdf", seed_pdf())),
+            ("Rush 5", (2018, 8, 25)) => Some(("repair-photo.png", SEED_PNG.to_vec())),
+            _ => None,
+        };
+        if let Some((filename, bytes)) = document {
+            let content_type = detect_document_type(&bytes)
+                .with_context(|| format!("Seed document {filename} has an unknown type"))?;
+            data::create_glider_event_document(
+                conn,
+                &NewGliderEventDocument {
+                    glider_event_id: event.id,
+                    filename: filename.into(),
+                    content_type,
+                    size_bytes: i32::try_from(bytes.len())?,
+                    data: bytes,
+                },
+            )
+            .map_err(|e| anyhow::anyhow!("Could not create seed document {filename}: {e:?}"))?;
+        }
     }
 
     // Locations
@@ -707,7 +777,18 @@ fn weighted<'a, T>(rng: &mut ChaCha8Rng, items: &'a [(T, u32)]) -> &'a T {
 
 #[cfg(test)]
 mod tests {
-    use super::is_local_database;
+    use flugbuech_api::{glider_event_documents::detect_document_type, models::DocumentContentType};
+
+    use super::{is_local_database, seed_pdf, SEED_PNG};
+
+    #[test]
+    fn seed_documents_are_valid() {
+        assert!(SEED_PNG.starts_with(b"\x89PNG\r\n\x1a\n"));
+        assert_eq!(detect_document_type(SEED_PNG), Some(DocumentContentType::Png));
+        let pdf = seed_pdf();
+        assert_eq!(detect_document_type(&pdf), Some(DocumentContentType::Pdf));
+        assert!(pdf.ends_with(b"%%EOF"));
+    }
 
     #[test]
     fn local_database_detection() {
