@@ -180,7 +180,7 @@ async function submitGliderEvent(
     url: string,
     expectedStatus: number,
     data: GliderEventFormData,
-): Promise<void> {
+): Promise<Response> {
     let response;
     try {
         response = await apiPost(url, data);
@@ -192,7 +192,7 @@ async function submitGliderEvent(
         });
     }
     if (response.status === expectedStatus) {
-        return;
+        return response;
     }
     if (response.status === 401) {
         throw new SubmitError('API authentication failed', {type: 'authentication'});
@@ -203,11 +203,33 @@ async function submitGliderEvent(
     });
 }
 
+/**
+ * Parse a JSON response body, converting failures (e.g. a connection lost while reading it) into
+ * a {@link SubmitError}.
+ */
+async function parseResponseBody<S extends z.ZodType>(
+    response: Response,
+    schema: S,
+): Promise<z.output<S>> {
+    try {
+        return schema.parse(await response.json());
+    } catch (parseError) {
+        throw new SubmitError('Invalid API response', {
+            type: 'api-error',
+            message: parseError instanceof Error ? parseError.message : String(parseError),
+        });
+    }
+}
+
+const SCHEMA_API_CREATED_ID = z.object({id: z.number()});
+
+/** Create a glider event and return its ID. */
 export async function addApiGliderEvent(
     gliderId: number,
     data: GliderEventFormData,
-): Promise<void> {
-    await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/`, 201, data);
+): Promise<number> {
+    const response = await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/`, 201, data);
+    return (await parseResponseBody(response, SCHEMA_API_CREATED_ID)).id;
 }
 
 export async function editApiGliderEvent(

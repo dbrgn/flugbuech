@@ -57,7 +57,9 @@ async function mockEventPage(page: Page): Promise<void> {
     );
     await page.route('/api/v1/gliders/1/events/9', (route) => route.fulfill({status: 204}));
     await page.route('/api/v1/gliders/1/events/11', (route) => route.fulfill({status: 204}));
-    await page.route('/api/v1/gliders/1/events/', (route) => route.fulfill({status: 201}));
+    await page.route('/api/v1/gliders/1/events/', (route) =>
+        route.fulfill({status: 201, json: {id: 12}}),
+    );
     await logIn(page);
 }
 
@@ -69,7 +71,7 @@ async function recordSubmissions(page: Page): Promise<() => number> {
     let count = 0;
     await page.route('/api/v1/gliders/1/events/', (route) => {
         count += 1;
-        return route.fulfill({status: 201});
+        return route.fulfill({status: 201, json: {id: 12}});
     });
     return () => count;
 }
