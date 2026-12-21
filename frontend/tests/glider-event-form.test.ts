@@ -21,6 +21,7 @@ const FLIGHT_WITHOUT_NUMBER = {id: 43};
 const EDIT_EVENT = {
     id: 9,
     gliderId: 1,
+    documents: [],
     eventType: 'professional_inspection',
     eventDate: '2025-02-15',
     countsForNextInspection: true,
@@ -41,6 +42,7 @@ const UNMARKED_EVENT = {
 const MOVED_FLIGHT_EVENT = {
     id: 11,
     gliderId: 1,
+    documents: [],
     eventType: 'tree_landing',
     eventDate: '2025-06-01',
     countsForNextInspection: false,

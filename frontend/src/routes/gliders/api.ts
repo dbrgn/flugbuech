@@ -2,7 +2,7 @@ import {error} from '@sveltejs/kit';
 import {z} from 'zod';
 
 import type {SvelteKitFetch} from '#lib';
-import {apiPost, extractResponseError} from '#lib/api.ts';
+import {apiDelete, apiPost, apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
 import {SCHEMA_DATE_STRING} from '#lib/zod-helpers.ts';
 
@@ -160,6 +160,18 @@ export type GliderEventFormData = {
     nextInspectionHours?: number;
 };
 
+const SCHEMA_GLIDER_EVENT_DOCUMENT = z.object({
+    id: z.number(),
+    filename: z.string(),
+    contentType: z.enum(['application/pdf', 'image/png', 'image/jpeg']),
+    sizeBytes: z.number(),
+    /** Upload time as RFC 3339 string */
+    uploadedAt: z.string(),
+});
+
+/** A document (PDF or image) attached to a glider event. */
+export type GliderEventDocument = z.infer<typeof SCHEMA_GLIDER_EVENT_DOCUMENT>;
+
 const SCHEMA_API_GLIDER_EVENT = z.object({
     id: z.number(),
     gliderId: z.number(),
@@ -172,6 +184,7 @@ const SCHEMA_API_GLIDER_EVENT = z.object({
     countsForNextInspection: z.boolean(),
     nextInspectionMonths: z.number().int().positive().optional(),
     nextInspectionHours: z.number().int().positive().optional(),
+    documents: z.array(SCHEMA_GLIDER_EVENT_DOCUMENT),
 });
 
 export type GliderEvent = z.infer<typeof SCHEMA_API_GLIDER_EVENT>;
@@ -238,6 +251,66 @@ export async function editApiGliderEvent(
     data: GliderEventFormData,
 ): Promise<void> {
     await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/${eventId}`, 204, data);
+}
+
+/** URL to download a glider event document. */
+export function gliderEventDocumentUrl(
+    gliderId: number,
+    eventId: number,
+    documentId: number,
+): string {
+    return `/api/v1/gliders/${gliderId}/events/${eventId}/documents/${documentId}`;
+}
+
+/** Run an API request and convert network errors into a {@link SubmitError}. */
+async function sendDocumentRequest(request: () => Promise<Response>): Promise<Response> {
+    try {
+        return await request();
+    } catch (requestError) {
+        // E.g. no network connection
+        throw new SubmitError('API request failed', {
+            type: 'api-error',
+            message: requestError instanceof Error ? requestError.message : String(requestError),
+        });
+    }
+}
+
+async function documentResponseError(response: Response): Promise<SubmitError> {
+    if (response.status === 401) {
+        return new SubmitError('API authentication failed', {type: 'authentication'});
+    }
+    return new SubmitError('API error', {
+        type: 'api-error',
+        message: await extractResponseError(response),
+    });
+}
+
+/** Upload a document to a glider event. */
+export async function uploadApiGliderEventDocument(
+    gliderId: number,
+    eventId: number,
+    file: File,
+): Promise<GliderEventDocument> {
+    const url = `/api/v1/gliders/${gliderId}/events/${eventId}/documents?filename=${encodeURIComponent(file.name)}`;
+    const response = await sendDocumentRequest(() => apiPostBlob(url, file));
+    if (response.status !== 201) {
+        throw await documentResponseError(response);
+    }
+    return await parseResponseBody(response, SCHEMA_GLIDER_EVENT_DOCUMENT);
+}
+
+/** Delete a document of a glider event. A document that is already gone counts as deleted. */
+export async function deleteApiGliderEventDocument(
+    gliderId: number,
+    eventId: number,
+    documentId: number,
+): Promise<void> {
+    const response = await sendDocumentRequest(() =>
+        apiDelete(gliderEventDocumentUrl(gliderId, eventId, documentId)),
+    );
+    if (response.status !== 204 && response.status !== 404) {
+        throw await documentResponseError(response);
+    }
 }
 
 const SCHEMA_API_GLIDER_EVENTS_RESPONSE = z.object({

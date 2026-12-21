@@ -319,3 +319,61 @@ export function gliderTimelineEntryLabel(entry: GliderTimelineEntry, i18n: I18ne
             return i18n.t('gliderEvent.type--end_of_ownership');
     }
 }
+
+/** Maximum size of one event document. */
+export const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
+
+/** Maximum number of documents per event. */
+export const MAX_DOCUMENTS_PER_EVENT = 5;
+
+/** Value for the `accept` attribute of the document file input. */
+export const DOCUMENT_ACCEPT = '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';
+
+export type DocumentRejectionReason = 'too-large' | 'wrong-type' | 'too-many' | 'empty';
+
+const DOCUMENT_MIME_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg']);
+const DOCUMENT_EXTENSIONS = new Set(['pdf', 'png', 'jpg', 'jpeg']);
+
+function hasAllowedDocumentType(file: File): boolean {
+    if (DOCUMENT_MIME_TYPES.has(file.type)) {
+        return true;
+    }
+    // Some browsers report an empty MIME type, so fall back to the extension
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return file.name.includes('.') && DOCUMENT_EXTENSIONS.has(extension);
+}
+
+function getDocumentRejection(file: File): DocumentRejectionReason | undefined {
+    if (file.size === 0) {
+        return 'empty';
+    }
+    if (file.size > MAX_DOCUMENT_BYTES) {
+        return 'too-large';
+    }
+    return hasAllowedDocumentType(file) ? undefined : 'wrong-type';
+}
+
+/**
+ * Check files selected for upload, in order.
+ *
+ * @param keptCount Documents that stay on the event: existing ones, minus those marked for
+ *   removal, plus those already pending upload.
+ */
+export function checkDocumentFiles(
+    files: readonly File[],
+    keptCount: number,
+): {accepted: File[]; rejected: {file: File; reason: DocumentRejectionReason}[]} {
+    const accepted: File[] = [];
+    const rejected: {file: File; reason: DocumentRejectionReason}[] = [];
+    for (const file of files) {
+        const reason =
+            getDocumentRejection(file) ??
+            (keptCount + accepted.length >= MAX_DOCUMENTS_PER_EVENT ? 'too-many' : undefined);
+        if (reason) {
+            rejected.push({file, reason});
+        } else {
+            accepted.push(file);
+        }
+    }
+    return {accepted, rejected};
+}
