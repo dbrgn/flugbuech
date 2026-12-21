@@ -179,6 +179,8 @@
     "title--notes": "Notizen",
     "title--performed-by": "Durchgeführt von",
     "title--type": "Eintragstyp",
+    "type--acquisition": "Anschaffung",
+    "type--end_of_ownership": "Nutzungsende",
     "type--official_inspection": "Offizieller Check",
     "type--other": "Anderes Ereignis",
     "type--other_incident": "Anderer Vorfall",

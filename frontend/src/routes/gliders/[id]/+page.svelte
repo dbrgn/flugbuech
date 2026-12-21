@@ -13,7 +13,12 @@
 
   import NextInspectionProgress from '../NextInspectionProgress.svelte';
   import type {GliderEvent, GliderEventType} from '../api';
-  import {flightReferenceName, getNextInspectionView, gliderEventTypeLabel} from '../glider-events';
+  import {
+    flightReferenceName,
+    getGliderTimeline,
+    getNextInspectionView,
+    gliderTimelineEntryLabel,
+  } from '../glider-events';
 
   import type {Data} from './+page';
 
@@ -21,10 +26,16 @@
 
   $: glider = data.glider;
   $: inspection = getNextInspectionView(glider, $today);
+  $: timeline = getGliderTimeline(glider, data.events);
   $: flightTimeIncomplete = !glider.stats.secondsComplete || inspection?.hours?.complete === false;
 
   // Timeline dot colour (by kind of event) and icon per event type
-  const DOTS: Record<GliderEventType, {colour: string; icon: string}> = {
+  const DOTS: Record<
+    GliderEventType | 'acquisition' | 'end_of_ownership',
+    {colour: string; icon: string}
+  > = {
+    acquisition: {colour: 'is-ownership', icon: 'fa-cart-shopping'},
+    end_of_ownership: {colour: 'is-ownership', icon: 'fa-box-archive'},
     official_inspection: {colour: 'is-official', icon: 'fa-stamp'},
     professional_inspection: {colour: 'is-professional', icon: 'fa-clipboard-check'},
     self_inspection: {colour: 'is-self', icon: 'fa-magnifying-glass'},
@@ -192,77 +203,101 @@
   </a>
 </p>
 
-{#if data.events.length === 0}
+{#if timeline.length === 0}
   <p class="content">{$i18n.t('gliderEvent.prose--empty')}</p>
 {:else}
   <ol class="timeline">
-    {#each data.events as event (event.id)}
-      <li class="timeline-item" data-event-id={event.id}>
-        <span class="timeline-dot {DOTS[event.eventType].colour}" aria-hidden="true">
-          <i class="fa-solid {DOTS[event.eventType].icon}"></i>
+    {#each timeline as entry (entry.kind === 'event' ? entry.event.id : entry.kind)}
+      {@const dot = DOTS[entry.kind === 'event' ? entry.event.eventType : entry.kind]}
+      <li
+        class="timeline-item"
+        data-timeline-entry={entry.kind}
+        data-event-id={entry.kind === 'event' ? entry.event.id : undefined}
+      >
+        <span class="timeline-dot {dot.colour}" aria-hidden="true">
+          <i class="fa-solid {dot.icon}"></i>
         </span>
         <article class="event-box">
-          <h3 class="title is-4">{gliderEventTypeLabel(event.eventType, $i18n)}</h3>
-          <p class="subtitle is-6">{event.eventDate}</p>
+          <h3 class="title is-4">{gliderTimelineEntryLabel(entry, $i18n)}</h3>
+          <p class="subtitle is-6">{entry.date}</p>
 
-          {#if event.eventType === 'professional_inspection'}
-            <p class="professional-note">
-              <span class="icon is-small" aria-hidden="true">
-                <i class="fa-solid fa-circle-info"></i>
-              </span>
-              <em>{$i18n.t('gliderEvent.hint--professional-inspection')}</em>
-            </p>
-            {#if event.countsForNextInspection}
-              <span class="tag is-info">
-                {$i18n.t('gliderEvent.prose--counts-for-next-inspection')}
-              </span>
-            {/if}
-          {/if}
-
-          {#if event.performedBy !== undefined || event.cost !== undefined || event.flight !== undefined || event.nextInspectionMonths !== undefined || event.nextInspectionHours !== undefined || event.notes !== undefined}
+          {#if entry.kind === 'acquisition' && (glider.source !== undefined || glider.cost !== undefined)}
             <dl class="details">
-              {#if event.performedBy !== undefined}
-                <dt>{$i18n.t('gliderEvent.title--performed-by')}</dt>
-                <dd>{event.performedBy}</dd>
+              {#if glider.source !== undefined}
+                <dt>{$i18n.t('glider.title--source')}</dt>
+                <dd>{glider.source}</dd>
               {/if}
-              {#if event.cost !== undefined}
-                <dt>{$i18n.t('gliderEvent.title--cost')}</dt>
-                <dd>{event.cost}</dd>
-              {/if}
-              {#if event.flight !== undefined}
-                <dt>{$i18n.t('gliderEvent.title--flight')}</dt>
-                <dd>
-                  <a href={resolve(`flights/${event.flight.id}/`)}>
-                    {flightReferenceName(event.flight, $i18n)}
-                  </a>
-                </dd>
-              {/if}
-              {#if event.nextInspectionMonths !== undefined}
-                <dt>{$i18n.t('gliderEvent.title--months-until-next')}</dt>
-                <dd>{$i18n.t('gliderEvent.value--months', {count: event.nextInspectionMonths})}</dd>
-              {/if}
-              {#if event.nextInspectionHours !== undefined}
-                <dt>{$i18n.t('gliderEvent.title--hours-until-next')}</dt>
-                <dd>{$i18n.t('gliderEvent.value--hours', {hours: event.nextInspectionHours})}</dd>
-              {/if}
-              {#if event.notes !== undefined}
-                <dt>{$i18n.t('gliderEvent.title--notes')}</dt>
-                <dd class="multiline">{event.notes}</dd>
+              {#if glider.cost !== undefined}
+                <dt>{$i18n.t('glider.title--cost')}</dt>
+                <dd>{glider.cost}</dd>
               {/if}
             </dl>
           {/if}
 
-          <div class="buttons are-small event-actions">
-            <a
-              class="button is-light"
-              href={resolve(`gliders/${data.glider.id}/events/${event.id}/edit/`)}
-            >
-              {$i18n.t('gliderEvent.action--edit-event')}
-            </a>
-            <button class="button is-light is-danger" on:click={() => (eventToDelete = event)}>
-              {$i18n.t('gliderEvent.action--delete-event')}
-            </button>
-          </div>
+          {#if entry.kind === 'event'}
+            {@const event = entry.event}
+
+            {#if event.eventType === 'professional_inspection'}
+              <p class="professional-note">
+                <span class="icon is-small" aria-hidden="true">
+                  <i class="fa-solid fa-circle-info"></i>
+                </span>
+                <em>{$i18n.t('gliderEvent.hint--professional-inspection')}</em>
+              </p>
+              {#if event.countsForNextInspection}
+                <span class="tag is-info">
+                  {$i18n.t('gliderEvent.prose--counts-for-next-inspection')}
+                </span>
+              {/if}
+            {/if}
+
+            {#if event.performedBy !== undefined || event.cost !== undefined || event.flight !== undefined || event.nextInspectionMonths !== undefined || event.nextInspectionHours !== undefined || event.notes !== undefined}
+              <dl class="details">
+                {#if event.performedBy !== undefined}
+                  <dt>{$i18n.t('gliderEvent.title--performed-by')}</dt>
+                  <dd>{event.performedBy}</dd>
+                {/if}
+                {#if event.cost !== undefined}
+                  <dt>{$i18n.t('gliderEvent.title--cost')}</dt>
+                  <dd>{event.cost}</dd>
+                {/if}
+                {#if event.flight !== undefined}
+                  <dt>{$i18n.t('gliderEvent.title--flight')}</dt>
+                  <dd>
+                    <a href={resolve(`flights/${event.flight.id}/`)}>
+                      {flightReferenceName(event.flight, $i18n)}
+                    </a>
+                  </dd>
+                {/if}
+                {#if event.nextInspectionMonths !== undefined}
+                  <dt>{$i18n.t('gliderEvent.title--months-until-next')}</dt>
+                  <dd>
+                    {$i18n.t('gliderEvent.value--months', {count: event.nextInspectionMonths})}
+                  </dd>
+                {/if}
+                {#if event.nextInspectionHours !== undefined}
+                  <dt>{$i18n.t('gliderEvent.title--hours-until-next')}</dt>
+                  <dd>{$i18n.t('gliderEvent.value--hours', {hours: event.nextInspectionHours})}</dd>
+                {/if}
+                {#if event.notes !== undefined}
+                  <dt>{$i18n.t('gliderEvent.title--notes')}</dt>
+                  <dd class="multiline">{event.notes}</dd>
+                {/if}
+              </dl>
+            {/if}
+
+            <div class="buttons are-small event-actions">
+              <a
+                class="button is-light"
+                href={resolve(`gliders/${data.glider.id}/events/${event.id}/edit/`)}
+              >
+                {$i18n.t('gliderEvent.action--edit-event')}
+              </a>
+              <button class="button is-light is-danger" on:click={() => (eventToDelete = event)}>
+                {$i18n.t('gliderEvent.action--delete-event')}
+              </button>
+            </div>
+          {/if}
         </article>
       </li>
     {/each}
@@ -338,6 +373,11 @@
   .timeline-dot.is-other {
     color: #fff;
     background: hsl(271, 55%, 58%);
+  }
+
+  .timeline-dot.is-ownership {
+    color: var(--bulma-success-invert);
+    background: var(--bulma-success);
   }
 
   .timeline-dot.is-incident {

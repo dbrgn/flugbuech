@@ -3,7 +3,7 @@ import type {i18n as I18nextType} from 'i18next';
 import {getDaysBetween, getRelativeDate} from '#lib/dates.ts';
 import {flightName} from '#lib/flights.ts';
 
-import type {FlightReference, Glider, GliderEventType, InspectionSource} from './api';
+import type {FlightReference, Glider, GliderEvent, GliderEventType, InspectionSource} from './api';
 
 /** Whether this event can determine the next inspection threshold. */
 export function canSetNextInspection(
@@ -262,4 +262,60 @@ export function getNextInspectionView(
               };
     const statuses = [date?.status, hours?.status].filter((status) => status !== undefined);
     return {status: getCombinedThresholdStatus(statuses), source, date, hours};
+}
+
+/**
+ * An entry in the history timeline of a glider: a recorded event, or the acquisition or end of
+ * ownership, derived from the glider's "since" and "until" dates.
+ */
+export type GliderTimelineEntry =
+    | {readonly kind: 'event'; readonly date: string; readonly event: GliderEvent}
+    | {readonly kind: 'acquisition'; readonly date: string}
+    | {readonly kind: 'end_of_ownership'; readonly date: string};
+
+/** Order of entries on the same day: ownership ends after and starts before that day's events. */
+const TIMELINE_SAME_DAY_RANK: Record<GliderTimelineEntry['kind'], number> = {
+    end_of_ownership: 0,
+    event: 1,
+    acquisition: 2,
+};
+
+/**
+ * The history timeline of a glider, newest first. Events keep their order from the API on the
+ * same day.
+ */
+export function getGliderTimeline(glider: Glider, events: GliderEvent[]): GliderTimelineEntry[] {
+    const entries: GliderTimelineEntry[] = events.map((event) => ({
+        kind: 'event',
+        date: event.eventDate,
+        event,
+    }));
+    if (glider.since !== undefined) {
+        entries.push({kind: 'acquisition', date: glider.since});
+    }
+    if (glider.until !== undefined) {
+        entries.push({kind: 'end_of_ownership', date: glider.until});
+    }
+    // ISO dates are comparable as strings, and the sort is stable
+    return entries.sort(
+        (a, b) =>
+            b.date.localeCompare(a.date) ||
+            TIMELINE_SAME_DAY_RANK[a.kind] - TIMELINE_SAME_DAY_RANK[b.kind],
+    );
+}
+
+/**
+ * Translated label of a timeline entry.
+ *
+ * Note: Translation keys are spelled out, so that the i18n extractor finds them.
+ */
+export function gliderTimelineEntryLabel(entry: GliderTimelineEntry, i18n: I18nextType): string {
+    switch (entry.kind) {
+        case 'event':
+            return gliderEventTypeLabel(entry.event.eventType, i18n);
+        case 'acquisition':
+            return i18n.t('gliderEvent.type--acquisition');
+        case 'end_of_ownership':
+            return i18n.t('gliderEvent.type--end_of_ownership');
+    }
 }

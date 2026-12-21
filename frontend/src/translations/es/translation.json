@@ -179,6 +179,8 @@
     "title--notes": "Notas",
     "title--performed-by": "Realizada por",
     "title--type": "Tipo de evento",
+    "type--acquisition": "Adquisición",
+    "type--end_of_ownership": "Fin de la posesión",
     "type--official_inspection": "Inspección oficial",
     "type--other": "Otro evento",
     "type--other_incident": "Otro incidente",

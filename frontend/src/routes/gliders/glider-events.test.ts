@@ -1,6 +1,6 @@
 import {describe, expect, test} from 'vitest';
 
-import type {GliderEventType} from './api';
+import type {Glider, GliderEvent, GliderEventType} from './api';
 import {
     getTimeProgress,
     canHavePerformerAndCost,
@@ -10,6 +10,7 @@ import {
     getDateThresholdStatus,
     getHourThresholdStatus,
     getHoursProgress,
+    getGliderTimeline,
 } from './glider-events';
 
 const EVENT_TYPES: GliderEventType[] = [
@@ -115,5 +116,63 @@ describe('getTimeProgress', () => {
 
     test('is complete for an inspection due on its own date', () => {
         expect(getTimeProgress('2024-01-01', '2024-01-01', '2024-01-01')).toBe(1);
+    });
+});
+
+describe('getGliderTimeline', () => {
+    const glider: Glider = {
+        id: 1,
+        manufacturer: 'Ozone',
+        model: 'Enzo 2',
+        stats: {flights: 0, seconds: 0, secondsComplete: true},
+    };
+
+    function event(id: number, eventDate: string): GliderEvent {
+        return {id, gliderId: 1, eventType: 'repair', eventDate, countsForNextInspection: false};
+    }
+
+    /** Kind and ID (for events) of each entry */
+    function summary(timelineGlider: Glider, events: GliderEvent[]): string[] {
+        return getGliderTimeline(timelineGlider, events).map((entry) =>
+            entry.kind === 'event' ? `event ${entry.event.id}` : entry.kind,
+        );
+    }
+
+    test('without since and until, only the events are shown', () => {
+        expect(summary(glider, [event(2, '2025-01-01'), event(1, '2024-01-01')])).toEqual([
+            'event 2',
+            'event 1',
+        ]);
+    });
+
+    test('acquisition and end of ownership are sorted by date', () => {
+        const owned = {...glider, since: '2024-06-01', until: '2025-06-01'};
+        const events = [event(3, '2026-01-01'), event(2, '2025-01-01'), event(1, '2024-01-01')];
+        expect(summary(owned, events)).toEqual([
+            'event 3',
+            'end_of_ownership',
+            'event 2',
+            'acquisition',
+            'event 1',
+        ]);
+    });
+
+    test('on the same day, ownership ends after and starts before the events', () => {
+        const owned = {...glider, since: '2024-01-01', until: '2024-01-01'};
+        const events = [event(2, '2024-01-01'), event(1, '2024-01-01')];
+        expect(summary(owned, events)).toEqual([
+            'end_of_ownership',
+            'event 2',
+            'event 1',
+            'acquisition',
+        ]);
+    });
+
+    test('dates are kept', () => {
+        const owned = {...glider, since: '2024-06-01', until: '2025-06-01'};
+        expect(getGliderTimeline(owned, []).map((entry) => entry.date)).toEqual([
+            '2025-06-01',
+            '2024-06-01',
+        ]);
     });
 });
