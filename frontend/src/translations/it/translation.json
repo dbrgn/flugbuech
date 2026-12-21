@@ -299,7 +299,8 @@
       "2026-12-16": "Quando aggiungi o modifichi un luogo, il codice del paese e l'altitudine ora vengono compilati automaticamente se imposti la posizione sulla carta o inserisci le coordinate.",
       "2026-12-17": "Flugbuech ora è disponibile anche in spagnolo, francese, italiano ed esperanto! Inoltre, quando aggiungi un volo, ora puoi cercare il decollo e l'atterraggio digitando una parte del nome.",
       "2026-12-20": "Ogni ala ora ha uno storico di manutenzione per ispezioni, riparazioni e incidenti come gli atterraggi su un albero. Se registri un'ispezione con il tempo o le ore di volo fino alla prossima, l'<1>elenco delle ali</1> ti mostra quando va fatta.",
-      "2026-12-21": "Ora puoi registrare più dettagli sulle tue ali, come il numero di serie, la taglia, il colore, l'omologazione e l'intervallo di peso al decollo. Per un'ala usata puoi anche indicare i voli e le ore di volo precedenti."
+      "2026-12-21": "Ora puoi registrare più dettagli sulle tue ali, come il numero di serie, la taglia, il colore, l'omologazione e l'intervallo di peso al decollo. Per un'ala usata puoi anche indicare i voli e le ore di volo precedenti.",
+      "2026-12-22": "Ora puoi allegare documenti come rapporti di ispezione e fatture agli eventi dello storico di manutenzione delle tue ali e scaricarli più tardi."
     },
     "prose--intro": "Benvenuti su <1>Flugbuech</1>! È una piattaforma gratuita, open source e senza pubblicità per registrare i tuoi voli liberi (parapendio o deltaplano).",
     "prose--screenshots": "Per vedere com'è, dai un'occhiata agli <1>screenshot</1>. La lista delle funzioni e lo stato attuale del progetto li trovi <2>sulla pagina GitHub del progetto</2>.",

@@ -299,7 +299,8 @@
       "2026-12-16": "Beim Erfassen oder Bearbeiten eines Standorts werden Ländercode und Höhe jetzt automatisch ausgefüllt, wenn du die Position auf der Karte setzt oder die Koordinaten eingibst.",
       "2026-12-17": "Flugbuech ist jetzt auch auf Spanisch, Französisch, Italienisch und Esperanto verfügbar! Ausserdem kannst du beim Erfassen eines Fluges Start- und Landeplatz suchen, indem du einen Teil des Namens eintippst.",
       "2026-12-20": "Jedes Fluggerät hat neu eine Wartungshistorie für Checks, Reparaturen und Vorfälle wie Baumlandungen. Wenn du bei einem Check die Zeit oder die Flugstunden bis zum nächsten erfasst, zeigt dir die <1>Fluggeräteliste</1>, wann er fällig ist.",
-      "2026-12-21": "Du kannst jetzt mehr Details zu deinen Fluggeräten erfassen, z.B. Seriennummer, Grösse, Farbe, Klassifizierung und Startgewichtsbereich. Bei einem gebrauchten Fluggerät kannst du auch die früheren Flüge und Flugstunden eintragen."
+      "2026-12-21": "Du kannst jetzt mehr Details zu deinen Fluggeräten erfassen, z.B. Seriennummer, Grösse, Farbe, Klassifizierung und Startgewichtsbereich. Bei einem gebrauchten Fluggerät kannst du auch die früheren Flüge und Flugstunden eintragen.",
+      "2026-12-22": "Du kannst jetzt Dokumente wie Check-Berichte und Rechnungen an die Einträge in der Wartungshistorie deiner Fluggeräte anhängen und später wieder herunterladen."
     },
     "prose--intro": "Willkommen bei <1>Flugbuech</1>! Dies ist eine kostenlose, quelloffene und werbefreie Plattform zur Eintragung deiner Gleitschirm- oder Drachenflüge.",
     "prose--screenshots": "Um unverbindlich einen Blick auf die Benutzeroberfläche zu werfen, schau dir <1>die Screenshots</1> an. Die Liste der Funktionen und den aktuellen Projektstatus findest du <2>auf der GitHub-Seite des Projekts</2>.",

@@ -299,7 +299,8 @@
       "2026-12-16": "When adding or editing a location, the country code and elevation are now filled in automatically when you set the position on the map or enter the coordinates.",
       "2026-12-17": "Flugbuech is now also available in Spanish, French, Italian and Esperanto! Also, when adding a flight, you can now search for the launch and landing site by typing part of its name.",
       "2026-12-20": "Each glider now has a maintenance history for inspections, repairs and incidents like tree landings. When you record an inspection with the time or flight hours until the next one, the <1>glider list</1> shows when it's due.",
-      "2026-12-21": "You can now record more details about your gliders, like the serial number, size, color, certification and takeoff weight range. For a used glider, you can also enter its flights and flight hours from before."
+      "2026-12-21": "You can now record more details about your gliders, like the serial number, size, color, certification and takeoff weight range. For a used glider, you can also enter its flights and flight hours from before.",
+      "2026-12-22": "You can now attach documents like inspection reports and invoices to the events in the maintenance history of your gliders, and download them again later."
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",
