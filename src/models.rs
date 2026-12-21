@@ -379,6 +379,17 @@ impl DocumentContentType {
             Self::Jpeg => "jpg",
         }
     }
+
+    /// Whether a file extension (without the dot, in any case) is common for
+    /// this type.
+    pub fn accepts_extension(self, extension: &str) -> bool {
+        let extension = extension.to_ascii_lowercase();
+        match self {
+            Self::Pdf => extension == "pdf",
+            Self::Png => extension == "png",
+            Self::Jpeg => extension == "jpg" || extension == "jpeg",
+        }
+    }
 }
 
 impl ToSql<Text, Pg> for DocumentContentType {
