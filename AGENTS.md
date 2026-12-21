@@ -39,6 +39,9 @@ Located in the `frontend/` directory.
 - Frontend: Apply Prettier code style using `npm run format`
 - Avoid deeply nested logic by using early returns for error cases
 - Write clean, high-quality code with concise comments and clear variable names
+- Backend: When adding a model to `src/models.rs`, document every field with
+  rustdoc. `New<Model>` insert structs are exempt, since they largely
+  duplicate the model's fields.
 - Frontend: Import from `src/lib` via `#lib/...` with an explicit file extension
   (e.g. `#lib/auth.ts`), since subpath imports don't resolve extensions
 

@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     auth, data,
-    models::{GliderWithStats, NewGlider},
+    models::{GliderEventType, GliderWithStats, NewGlider},
     responders::{ApiError, RocketError},
 };
 
@@ -49,6 +49,31 @@ pub struct ApiGlider {
     #[serde(skip_serializing_if = "Option::is_none")]
     comment: Option<String>,
     stats: ApiGliderStats,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    next_inspection: Option<ApiNextInspection>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ApiNextInspection {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    due_date: Option<String>,
+    /// Flight hours after the source inspection
+    #[serde(skip_serializing_if = "Option::is_none")]
+    due_after_flight_hours: Option<i32>,
+    /// Known flight time after the source inspection
+    flight_seconds_since_inspection: i64,
+    /// Whether all flights after the source inspection have launch and landing times
+    flight_seconds_since_inspection_complete: bool,
+    /// The inspection that set these thresholds
+    source: ApiInspectionSource,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ApiInspectionSource {
+    event_type: GliderEventType,
+    event_date: civil::Date,
 }
 
 impl From<GliderWithStats> for ApiGlider {
@@ -66,6 +91,27 @@ impl From<GliderWithStats> for ApiGlider {
                 flights: glider.flights,
                 seconds: glider.seconds,
                 seconds_complete: glider.seconds_complete,
+            },
+            next_inspection: match (
+                glider.next_inspection_due_date,
+                glider.next_inspection_due_after_flight_hours,
+                glider.next_inspection_event_type,
+                glider.next_inspection_event_date,
+            ) {
+                (None, None, ..) | (_, _, None, _) | (_, _, _, None) => None,
+                (due_date, due_after_flight_hours, Some(event_type), Some(event_date)) => {
+                    Some(ApiNextInspection {
+                        due_date: due_date.map(|date| date.to_string()),
+                        due_after_flight_hours,
+                        flight_seconds_since_inspection: glider.next_inspection_flight_seconds_since,
+                        flight_seconds_since_inspection_complete: glider
+                            .next_inspection_flight_seconds_since_complete,
+                        source: ApiInspectionSource {
+                            event_type,
+                            event_date,
+                        },
+                    })
+                }
             },
         }
     }
@@ -292,8 +338,8 @@ mod tests {
     use rocket::{self, http::ContentType, local::blocking::Client};
 
     use crate::{
-        models::NewFlight,
-        test_utils::{make_test_config, DbTestContext},
+        models::{GliderEventType, NewFlight, NewGliderEvent},
+        test_utils::{make_test_config, utc_datetime, DbTestContext},
         utc_date,
     };
 
@@ -503,5 +549,327 @@ mod tests {
         assert_eq!(gliders[0].stats.flights, 3);
         assert_eq!(gliders[0].stats.seconds, 800);
         assert!(!gliders[0].stats.seconds_complete);
+    }
+
+    /// Create a glider for test user 1 and return its ID.
+    fn add_glider(ctx: &DbTestContext) -> i32 {
+        data::create_glider(
+            &mut ctx.force_get_conn(),
+            NewGlider {
+                user_id: ctx.testuser1.user.id,
+                manufacturer: "Ozone".into(),
+                model: "Enzo 2".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .id
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn add_inspection(
+        ctx: &DbTestContext,
+        glider_id: i32,
+        event_type: GliderEventType,
+        event_date: civil::Date,
+        counts_for_next_inspection: bool,
+        next_inspection_months: Option<i32>,
+        next_inspection_hours: Option<i32>,
+    ) -> i32 {
+        data::create_glider_event(
+            &mut ctx.force_get_conn(),
+            &NewGliderEvent {
+                glider_id,
+                event_type,
+                event_date,
+                performed_by: None,
+                cost: None,
+                notes: None,
+                flight_id: None,
+                counts_for_next_inspection,
+                next_inspection_months,
+                next_inspection_hours,
+            },
+        )
+        .unwrap()
+        .id
+    }
+
+    fn assert_next_inspection(
+        ctx: &DbTestContext,
+        client: &Client,
+        glider_id: i32,
+        expected_date: Option<&str>,
+        expected_hours: Option<i32>,
+    ) -> ApiNextInspection {
+        let resp = client
+            .get("/gliders")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Ok);
+        let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
+        let glider = gliders.iter().find(|glider| glider.id == glider_id).unwrap();
+        let next = glider.next_inspection.clone().unwrap();
+        assert_eq!(next.due_date.as_deref(), expected_date);
+        assert_eq!(next.due_after_flight_hours, expected_hours);
+        next
+    }
+
+    fn assert_no_next_inspection(ctx: &DbTestContext, client: &Client, glider_id: i32) {
+        let resp = client
+            .get("/gliders")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
+        let glider = gliders.iter().find(|glider| glider.id == glider_id).unwrap();
+        assert!(glider.next_inspection.is_none());
+    }
+
+    #[test]
+    fn next_inspection_uses_latest_qualifying_inspection() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx);
+
+        // An official inspection sets the next inspection (month-end clamping:
+        // 2024-02-29 + 24 months = 2026-02-28). A later unmarked professional
+        // inspection and a self-inspection don't qualify and change nothing.
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2024, 2, 29),
+            false,
+            Some(24),
+            Some(150),
+        );
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 1, 1),
+            false,
+            None,
+            None,
+        );
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::SelfInspection,
+            civil::date(2025, 2, 1),
+            false,
+            None,
+            None,
+        );
+        let next = assert_next_inspection(&ctx, &client, glider_id, Some("2026-02-28"), Some(150));
+        assert_eq!(next.source.event_type, GliderEventType::OfficialInspection);
+        assert_eq!(next.source.event_date, civil::date(2024, 2, 29));
+
+        // A newer official inspection replaces it, including its flight hours
+        // (none this time)
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 6, 1),
+            false,
+            Some(30),
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2027-12-01"), None);
+
+        // A professional inspection marked as qualifying replaces it as well
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 7, 1),
+            true,
+            Some(18),
+            Some(170),
+        );
+        let next = assert_next_inspection(&ctx, &client, glider_id, Some("2027-01-01"), Some(170));
+        assert_eq!(next.source.event_type, GliderEventType::ProfessionalInspection);
+        assert_eq!(next.source.event_date, civil::date(2025, 7, 1));
+
+        // A newer unmarked professional inspection doesn't qualify: unchanged
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 7, 15),
+            false,
+            None,
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2027-01-01"), Some(170));
+
+        // A newer marked professional inspection without intervals clears the
+        // reminder instead of inheriting the older one
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2025, 8, 1),
+            true,
+            None,
+            None,
+        );
+        assert_no_next_inspection(&ctx, &client, glider_id);
+
+        // An official inspection with intervals sets a reminder again ...
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 9, 1),
+            false,
+            Some(12),
+            None,
+        );
+        assert_next_inspection(&ctx, &client, glider_id, Some("2026-09-01"), None);
+
+        // ... and a newer official inspection without intervals clears it
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 10, 1),
+            false,
+            None,
+            None,
+        );
+        assert_no_next_inspection(&ctx, &client, glider_id);
+    }
+
+    #[test]
+    fn next_inspection_same_date_tie_breaker() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx);
+
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2024, 5, 31),
+            false,
+            Some(12),
+            None,
+        );
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::ProfessionalInspection,
+            civil::date(2024, 5, 31),
+            true,
+            Some(18),
+            None,
+        );
+
+        assert_next_inspection(&ctx, &client, glider_id, Some("2025-11-30"), None);
+    }
+
+    /// Add a flight on the given day, lasting `minutes` if set, or without times otherwise.
+    fn add_flight_on(ctx: &DbTestContext, glider_id: i32, day: Option<civil::Date>, minutes: Option<u64>) {
+        let launch = day.map(|day| utc_datetime(day.year(), day.month(), day.day(), 12, 0, 0));
+        data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                glider_id: Some(glider_id),
+                launch_date: day,
+                launch_time: launch.filter(|_| minutes.is_some()),
+                landing_time: launch
+                    .zip(minutes)
+                    .map(|(launch, minutes)| launch + Duration::from_secs(minutes * 60)),
+                ..Default::default()
+            },
+            None,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn next_inspection_counts_flights_after_the_inspection() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx);
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 3, 1),
+            false,
+            None,
+            Some(150),
+        );
+        // Before and on the inspection date, or without date: not counted
+        add_flight_on(&ctx, glider_id, Some(civil::date(2025, 2, 28)), Some(600));
+        add_flight_on(&ctx, glider_id, Some(civil::date(2025, 3, 1)), Some(600));
+        add_flight_on(&ctx, glider_id, None, None);
+        // Without times before the inspection: doesn't make the flight time incomplete
+        add_flight_on(&ctx, glider_id, Some(civil::date(2025, 2, 1)), None);
+        // After the inspection: counted
+        add_flight_on(&ctx, glider_id, Some(civil::date(2025, 3, 2)), Some(60));
+        add_flight_on(&ctx, glider_id, Some(civil::date(2025, 6, 1)), Some(30));
+
+        let next = assert_next_inspection(&ctx, &client, glider_id, None, Some(150));
+        assert_eq!(next.flight_seconds_since_inspection, 90 * 60);
+        assert!(next.flight_seconds_since_inspection_complete);
+
+        // A flight without times after the inspection makes it incomplete
+        add_flight_on(&ctx, glider_id, Some(civil::date(2025, 7, 1)), None);
+        let next = assert_next_inspection(&ctx, &client, glider_id, None, Some(150));
+        assert_eq!(next.flight_seconds_since_inspection, 90 * 60);
+        assert!(!next.flight_seconds_since_inspection_complete);
+
+        // A newer inspection starts counting again
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2025, 7, 1),
+            false,
+            None,
+            Some(100),
+        );
+        let next = assert_next_inspection(&ctx, &client, glider_id, None, Some(100));
+        assert_eq!(next.flight_seconds_since_inspection, 0);
+        assert!(next.flight_seconds_since_inspection_complete);
+    }
+
+    #[test]
+    fn glider_without_inspection_has_no_next_inspection() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx);
+        assert_no_next_inspection(&ctx, &client, glider_id);
+    }
+
+    #[test]
+    fn glider_delete_cascades_events() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx);
+        add_inspection(
+            &ctx,
+            glider_id,
+            GliderEventType::OfficialInspection,
+            civil::date(2024, 2, 29),
+            false,
+            Some(24),
+            Some(150),
+        );
+
+        let resp = client
+            .delete(format!("/gliders/{glider_id}"))
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::NoContent);
+        assert!(data::get_glider_events_for_glider(&mut ctx.force_get_conn(), glider_id).is_empty());
     }
 }

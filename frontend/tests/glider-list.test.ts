@@ -1,0 +1,291 @@
+import {expect, test, type Locator, type Page} from '@playwright/test';
+
+import {logIn} from './helpers';
+
+const HOUR = 3600;
+
+// All relative dates are relative to this (local) day
+const NOW = new Date(2026, 11, 18, 12, 0);
+
+const OFFICIAL_SOURCE = {eventType: 'official_inspection', eventDate: '2025-05-18'};
+
+interface GliderFixture {
+    model: string;
+    until?: string;
+    // Incomplete flight time in total, but not necessarily since the inspection
+    secondsComplete?: boolean;
+    nextInspection?: {
+        dueDate?: string;
+        dueAfterFlightHours?: number;
+        flightSecondsSinceInspection: number;
+        flightSecondsSinceInspectionComplete?: boolean;
+        source: {eventType: string; eventDate: string};
+    };
+}
+
+const FIXTURES: GliderFixture[] = [
+    {
+        model: 'Both overdue',
+        nextInspection: {
+            dueDate: '2026-04-10',
+            dueAfterFlightHours: 100,
+            flightSecondsSinceInspection: 112.5 * HOUR,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Date overdue',
+        nextInspection: {
+            dueDate: '2026-12-08',
+            dueAfterFlightHours: 150,
+            flightSecondsSinceInspection: 126 * HOUR,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Nothing reached',
+        nextInspection: {
+            dueDate: '2028-05-18',
+            dueAfterFlightHours: 150,
+            flightSecondsSinceInspection: 113.5 * HOUR,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Due today',
+        nextInspection: {
+            dueDate: '2026-12-18',
+            flightSecondsSinceInspection: 0,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Due in years',
+        nextInspection: {
+            dueDate: '2029-06-01',
+            flightSecondsSinceInspection: 0,
+            source: {eventType: 'professional_inspection', eventDate: '2026-06-01'},
+        },
+    },
+    {model: 'No inspection'},
+    {
+        model: 'No longer owned',
+        until: '2020-04-30',
+        nextInspection: {
+            dueDate: '2000-01-01',
+            dueAfterFlightHours: 100,
+            flightSecondsSinceInspection: 126 * HOUR,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Incomplete upcoming',
+        secondsComplete: false,
+        nextInspection: {
+            dueAfterFlightHours: 150,
+            flightSecondsSinceInspection: 126 * HOUR,
+            flightSecondsSinceInspectionComplete: false,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Incomplete before inspection only',
+        secondsComplete: false,
+        nextInspection: {
+            dueAfterFlightHours: 150,
+            flightSecondsSinceInspection: 126 * HOUR,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Incomplete due',
+        secondsComplete: false,
+        nextInspection: {
+            dueAfterFlightHours: 100,
+            flightSecondsSinceInspection: 100 * HOUR,
+            flightSecondsSinceInspectionComplete: false,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+    {
+        model: 'Incomplete overdue',
+        secondsComplete: false,
+        nextInspection: {
+            dueAfterFlightHours: 100,
+            flightSecondsSinceInspection: 100 * HOUR + 1,
+            flightSecondsSinceInspectionComplete: false,
+            source: OFFICIAL_SOURCE,
+        },
+    },
+];
+
+async function openGliderList(page: Page): Promise<void> {
+    await page.clock.setFixedTime(NOW);
+    const gliders = FIXTURES.map((fixture, index) => ({
+        id: index + 1,
+        manufacturer: 'Ozone',
+        model: fixture.model,
+        until: fixture.until,
+        // The total flight time is much higher than the time flown since the inspection
+        stats: {
+            flights: 10,
+            seconds: 500 * HOUR,
+            secondsComplete: fixture.secondsComplete ?? true,
+        },
+        nextInspection:
+            fixture.nextInspection === undefined
+                ? undefined
+                : {
+                      ...fixture.nextInspection,
+                      flightSecondsSinceInspectionComplete:
+                          fixture.nextInspection.flightSecondsSinceInspectionComplete ?? true,
+                  },
+    }));
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders}}));
+    await logIn(page);
+    await page.goto('/gliders/');
+    await expect(page.getByRole('columnheader', {name: 'Next inspection'})).toBeVisible();
+}
+
+function nextInspectionCell(page: Page, model: string): Locator {
+    return page.getByRole('row').filter({hasText: model}).locator('td.next-inspection');
+}
+
+function dateLine(cell: Locator): Locator {
+    return cell.locator('[data-threshold="date"]');
+}
+
+function hoursLine(cell: Locator): Locator {
+    return cell.locator('[data-threshold="hours"]');
+}
+
+/** The single tag shown once the inspection is due, with the reached reasons on hover. */
+function reachedTag(cell: Locator): Locator {
+    return cell.locator('[data-reached]');
+}
+
+test('reached thresholds are shown as a single overdue tag', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Both overdue');
+    await expect(cell).toHaveAttribute('data-status', 'overdue');
+    await expect(reachedTag(cell)).toHaveText('Overdue');
+    await expect(reachedTag(cell)).toHaveClass(/is-danger/);
+    await expect(reachedTag(cell)).toHaveAttribute(
+        'title',
+        '8 months overdue · 12 flight hours overdue · Set by the official inspection on 2025-05-18',
+    );
+    // No "or" alternatives once the inspection is due
+    await expect(dateLine(cell)).toHaveCount(0);
+    await expect(hoursLine(cell)).toHaveCount(0);
+});
+
+test('one reached threshold is enough, the other one does not matter', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Date overdue');
+    await expect(cell).toHaveAttribute('data-status', 'overdue');
+    await expect(cell).toHaveText('Overdue');
+    await expect(reachedTag(cell)).toHaveAttribute(
+        'title',
+        '10 days overdue · Set by the official inspection on 2025-05-18',
+    );
+});
+
+test('unreached thresholds are upcoming, with details on hover', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Nothing reached');
+    await expect(cell).toHaveAttribute('data-status', 'upcoming');
+    await expect(dateLine(cell)).toHaveText('due in 17 months');
+    await expect(dateLine(cell)).toHaveAttribute(
+        'title',
+        '2028-05-18 · Set by the official inspection on 2025-05-18',
+    );
+    await expect(hoursLine(cell)).toHaveText('or after 37 flight hours');
+    await expect(hoursLine(cell)).toHaveAttribute(
+        'title',
+        '113 of 150 flight hours flown · Set by the official inspection on 2025-05-18',
+    );
+    await expect(cell.locator('.tag')).toHaveCount(0);
+});
+
+test('a due date of today is due, but not overdue', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Due today');
+    await expect(cell).toHaveAttribute('data-status', 'due');
+    await expect(reachedTag(cell)).toHaveText('Due');
+    await expect(reachedTag(cell)).toHaveClass(/is-warning/);
+    await expect(reachedTag(cell)).toHaveAttribute('title', /^due today · /);
+});
+
+test('distant due dates are shown in years, with a professional source', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Due in years');
+    await expect(dateLine(cell)).toHaveText('due in 2 years');
+    await expect(dateLine(cell)).toHaveAttribute(
+        'title',
+        '2029-06-01 · Set by the professional inspection on 2026-06-01',
+    );
+});
+
+test('gliders without a qualifying threshold show a dash', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'No inspection');
+    await expect(cell).toHaveText('-');
+    await expect(cell).not.toHaveAttribute('data-status');
+});
+
+test('incomplete flight time refers to the footnote', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Incomplete upcoming');
+    await expect(dateLine(cell)).toHaveCount(0);
+    await expect(hoursLine(cell)).toHaveText('due after 24 flight hours 1');
+    await expect(hoursLine(cell).locator('sup')).toHaveText('1');
+    await expect(cell).toHaveAttribute('data-status', 'upcoming');
+});
+
+test('incomplete flight time before the inspection does not matter', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'Incomplete before inspection only');
+    await expect(hoursLine(cell)).toHaveText('due after 24 flight hours');
+    await expect(hoursLine(cell).locator('sup')).toHaveCount(0);
+});
+
+test('known hours reaching the threshold are due despite incomplete flight time', async ({
+    page,
+}) => {
+    await openGliderList(page);
+    const due = nextInspectionCell(page, 'Incomplete due');
+    await expect(due).toHaveAttribute('data-status', 'due');
+    await expect(reachedTag(due)).toHaveText('Due');
+    await expect(reachedTag(due)).toHaveAttribute('title', /^flight hours reached · /);
+    await expect(due.locator('sup')).toHaveText('1');
+
+    const overdue = nextInspectionCell(page, 'Incomplete overdue');
+    await expect(overdue).toHaveAttribute('data-status', 'overdue');
+    await expect(reachedTag(overdue)).toHaveText('Overdue');
+});
+
+test('gliders that are no longer owned omit the reminder', async ({page}) => {
+    await openGliderList(page);
+    const cell = nextInspectionCell(page, 'No longer owned');
+    await expect(cell).toHaveText('-');
+    await expect(cell).not.toHaveAttribute('data-status');
+});
+
+test('deleting a glider warns that its history is deleted as well', async ({page}) => {
+    const glider = {
+        id: 1,
+        manufacturer: 'Ozone',
+        model: 'Unflown',
+        stats: {flights: 0, seconds: 0, secondsComplete: true},
+    };
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
+    await logIn(page);
+    await page.goto('/gliders/');
+    await page.getByRole('button', {name: 'Delete Glider'}).click();
+    await expect(
+        page.getByText(
+            'Are you sure that you want to delete the glider “Ozone Unflown”? Any maintenance ' +
+                'history of this glider will be deleted as well.',
+        ),
+    ).toBeVisible();
+});

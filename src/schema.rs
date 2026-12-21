@@ -29,6 +29,25 @@ table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
 
+    glider_events (id) {
+        id -> Int4,
+        glider_id -> Int4,
+        event_type -> Text,
+        event_date -> Date,
+        performed_by -> Nullable<Text>,
+        cost -> Nullable<Int4>,
+        notes -> Nullable<Text>,
+        flight_id -> Nullable<Int4>,
+        counts_for_next_inspection -> Bool,
+        next_inspection_months -> Nullable<Int4>,
+        next_inspection_hours -> Nullable<Int4>,
+    }
+}
+
+table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
     gliders (id) {
         id -> Int4,
         user_id -> Int4,
@@ -95,8 +114,18 @@ table! {
 }
 
 joinable!(flights -> gliders (glider_id));
+joinable!(glider_events -> flights (flight_id));
+joinable!(glider_events -> gliders (glider_id));
 joinable!(flights -> users (user_id));
 joinable!(igcs -> flights (flight_id));
 joinable!(locations -> users (user_id));
 
-allow_tables_to_appear_in_same_query!(flights, gliders, igcs, locations, spatial_ref_sys, users,);
+allow_tables_to_appear_in_same_query!(
+    flights,
+    glider_events,
+    gliders,
+    igcs,
+    locations,
+    spatial_ref_sys,
+    users,
+);

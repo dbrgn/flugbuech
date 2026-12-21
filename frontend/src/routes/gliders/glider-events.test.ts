@@ -1,0 +1,119 @@
+import {describe, expect, test} from 'vitest';
+
+import type {GliderEventType} from './api';
+import {
+    getTimeProgress,
+    canHavePerformerAndCost,
+    canLinkFlight,
+    canSetNextInspection,
+    getCombinedThresholdStatus,
+    getDateThresholdStatus,
+    getHourThresholdStatus,
+    getHoursProgress,
+} from './glider-events';
+
+const EVENT_TYPES: GliderEventType[] = [
+    'official_inspection',
+    'professional_inspection',
+    'self_inspection',
+    'repair',
+    'tree_landing',
+    'other_incident',
+    'other',
+];
+
+describe('canSetNextInspection', () => {
+    for (const eventType of EVENT_TYPES) {
+        for (const countsForNextInspection of [false, true]) {
+            const expected =
+                eventType === 'official_inspection' ||
+                (eventType === 'professional_inspection' && countsForNextInspection);
+            test(`${eventType} with flag ${countsForNextInspection}`, () => {
+                expect(canSetNextInspection(eventType, countsForNextInspection)).toBe(expected);
+            });
+        }
+    }
+});
+
+describe('getDateThresholdStatus', () => {
+    test.each([
+        ['2024-05-09', 'overdue'],
+        ['2024-05-10', 'due'],
+        ['2024-05-11', 'upcoming'],
+    ] as const)('due date %s relative to 2024-05-10 is %s', (dueDate, expected) => {
+        expect(getDateThresholdStatus(dueDate, '2024-05-10')).toBe(expected);
+    });
+});
+
+describe('getHourThresholdStatus', () => {
+    test.each([
+        [359_999, 'upcoming'],
+        [360_000, 'due'],
+        [360_001, 'overdue'],
+    ] as const)('%i seconds at a 100 h threshold is %s', (seconds, expected) => {
+        expect(getHourThresholdStatus(100, seconds)).toBe(expected);
+    });
+});
+
+describe('getCombinedThresholdStatus', () => {
+    test.each([
+        [[], 'upcoming'],
+        [['upcoming', 'upcoming'], 'upcoming'],
+        [['upcoming', 'due'], 'due'],
+        [['due', 'overdue'], 'overdue'],
+        [['overdue', 'upcoming'], 'overdue'],
+    ] as const)('%j combines to %s', (statuses, expected) => {
+        expect(getCombinedThresholdStatus([...statuses])).toBe(expected);
+    });
+});
+
+describe('getHoursProgress', () => {
+    test.each([
+        [100, 359_999, {kind: 'left', hours: 1}],
+        [100, 360_000, {kind: 'reached'}],
+        [100, 360_001, {kind: 'reached'}],
+        [100, 363_600, {kind: 'over', hours: 1}],
+        [150, 126 * 3600, {kind: 'left', hours: 24}],
+        [40, 12_720, {kind: 'left', hours: 37}],
+    ] as const)('threshold %i h with %i s flown', (threshold, seconds, expected) => {
+        expect(getHoursProgress(threshold, seconds)).toEqual(expected);
+    });
+});
+
+describe('canHavePerformerAndCost', () => {
+    for (const eventType of EVENT_TYPES) {
+        test(eventType, () => {
+            expect(canHavePerformerAndCost(eventType)).toBe(
+                ['official_inspection', 'professional_inspection', 'repair', 'other'].includes(
+                    eventType,
+                ),
+            );
+        });
+    }
+});
+
+describe('canLinkFlight', () => {
+    for (const eventType of EVENT_TYPES) {
+        test(eventType, () => {
+            expect(canLinkFlight(eventType)).toBe(
+                ['tree_landing', 'other_incident'].includes(eventType),
+            );
+        });
+    }
+});
+
+describe('getTimeProgress', () => {
+    test.each([
+        ['2024-01-01', 0],
+        ['2024-07-01', 182 / 366],
+        ['2025-01-01', 1],
+        ['2026-01-01', 1],
+        ['2023-12-01', 0],
+    ] as const)('on %s', (currentDate, expected) => {
+        expect(getTimeProgress('2024-01-01', '2025-01-01', currentDate)).toBeCloseTo(expected);
+    });
+
+    test('is complete for an inspection due on its own date', () => {
+        expect(getTimeProgress('2024-01-01', '2024-01-01', '2024-01-01')).toBe(1);
+    });
+});

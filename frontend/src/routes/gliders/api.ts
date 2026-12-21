@@ -2,8 +2,31 @@ import {error} from '@sveltejs/kit';
 import {z} from 'zod';
 
 import type {SvelteKitFetch} from '#lib';
-import {extractResponseError} from '#lib/api.ts';
+import {apiPost, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
+import {SCHEMA_DATE_STRING} from '#lib/zod-helpers.ts';
+
+import {SubmitError} from '../flights/api';
+
+const SCHEMA_INSPECTION_SOURCE = z.object({
+    eventType: z.enum(['official_inspection', 'professional_inspection']),
+    eventDate: SCHEMA_DATE_STRING,
+});
+
+/** The inspection that set the next inspection thresholds. */
+export type InspectionSource = z.infer<typeof SCHEMA_INSPECTION_SOURCE>;
+
+const SCHEMA_NEXT_INSPECTION = z.object({
+    dueDate: SCHEMA_DATE_STRING.optional(),
+    /** Flight hours after the source inspection */
+    dueAfterFlightHours: z.number().optional(),
+    /** Known flight time after the source inspection */
+    flightSecondsSinceInspection: z.number(),
+    flightSecondsSinceInspectionComplete: z.boolean(),
+    source: SCHEMA_INSPECTION_SOURCE,
+});
+
+export type NextInspection = z.infer<typeof SCHEMA_NEXT_INSPECTION>;
 
 const SCHEMA_API_GLIDER = z.object({
     id: z.number(),
@@ -19,6 +42,7 @@ const SCHEMA_API_GLIDER = z.object({
         seconds: z.number(),
         secondsComplete: z.boolean(),
     }),
+    nextInspection: SCHEMA_NEXT_INSPECTION.optional(),
 });
 
 export type Glider = z.infer<typeof SCHEMA_API_GLIDER>;
@@ -35,8 +59,13 @@ export interface GlidersInfo {
 
 /**
  * Load gliders from API.
+ *
+ * If the user is not logged in, redirect to the login page, which returns to {@link redirectPath}.
  */
-export async function loadApiGliders(fetch: SvelteKitFetch): Promise<GlidersInfo> {
+export async function loadApiGliders(
+    fetch: SvelteKitFetch,
+    redirectPath = '/gliders/',
+): Promise<GlidersInfo> {
     const res = await fetch('/api/v1/gliders');
     switch (res.status) {
         case 200: {
@@ -47,12 +76,174 @@ export async function loadApiGliders(fetch: SvelteKitFetch): Promise<GlidersInfo
             };
         }
         case 401:
-            throw AuthenticationError.redirectToLogin(`/gliders/`);
+            throw AuthenticationError.redirectToLogin(redirectPath);
         default: {
             throw error(
                 ensureClientOrServerErrorCode(res.status),
                 `Could not fetch gliders from API: ${await extractResponseError(res)}`,
             );
         }
+    }
+}
+
+const SCHEMA_GLIDER_EVENT_TYPE = z.enum([
+    'official_inspection',
+    'professional_inspection',
+    'self_inspection',
+    'repair',
+    'tree_landing',
+    'other_incident',
+    'other',
+]);
+
+export type GliderEventType = z.infer<typeof SCHEMA_GLIDER_EVENT_TYPE>;
+
+/** All event types, in the order they are offered to the user. */
+export const GLIDER_EVENT_TYPES: readonly GliderEventType[] = SCHEMA_GLIDER_EVENT_TYPE.options;
+
+const SCHEMA_FLIGHT_REFERENCE = z.object({
+    id: z.number(),
+    number: z.number().optional(),
+    launchDate: SCHEMA_DATE_STRING.optional(),
+    /** Name of the launch location */
+    launchAt: z.string().optional(),
+    /** Name of the landing location */
+    landingAt: z.string().optional(),
+});
+
+/** A short reference to a flight, enough to name and link it. */
+export type FlightReference = z.infer<typeof SCHEMA_FLIGHT_REFERENCE>;
+
+export type GliderEventFormData = {
+    eventType: GliderEventType;
+    eventDate: string;
+    performedBy?: string;
+    cost?: number;
+    notes?: string;
+    flightId?: number;
+    countsForNextInspection: boolean;
+    nextInspectionMonths?: number;
+    nextInspectionHours?: number;
+};
+
+const SCHEMA_API_GLIDER_EVENT = z.object({
+    id: z.number(),
+    gliderId: z.number(),
+    eventType: SCHEMA_GLIDER_EVENT_TYPE,
+    eventDate: SCHEMA_DATE_STRING,
+    performedBy: z.string().optional(),
+    cost: z.number().optional(),
+    notes: z.string().optional(),
+    flight: SCHEMA_FLIGHT_REFERENCE.optional(),
+    countsForNextInspection: z.boolean(),
+    nextInspectionMonths: z.number().int().positive().optional(),
+    nextInspectionHours: z.number().int().positive().optional(),
+});
+
+export type GliderEvent = z.infer<typeof SCHEMA_API_GLIDER_EVENT>;
+
+async function submitGliderEvent(
+    url: string,
+    expectedStatus: number,
+    data: GliderEventFormData,
+): Promise<void> {
+    let response;
+    try {
+        response = await apiPost(url, data);
+    } catch (requestError) {
+        // E.g. no network connection
+        throw new SubmitError('API request failed', {
+            type: 'api-error',
+            message: requestError instanceof Error ? requestError.message : String(requestError),
+        });
+    }
+    if (response.status === expectedStatus) {
+        return;
+    }
+    if (response.status === 401) {
+        throw new SubmitError('API authentication failed', {type: 'authentication'});
+    }
+    throw new SubmitError('API error', {
+        type: 'api-error',
+        message: await extractResponseError(response),
+    });
+}
+
+export async function addApiGliderEvent(
+    gliderId: number,
+    data: GliderEventFormData,
+): Promise<void> {
+    await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/`, 201, data);
+}
+
+export async function editApiGliderEvent(
+    gliderId: number,
+    eventId: number,
+    data: GliderEventFormData,
+): Promise<void> {
+    await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/${eventId}`, 204, data);
+}
+
+const SCHEMA_API_GLIDER_EVENTS_RESPONSE = z.object({
+    events: z.array(SCHEMA_API_GLIDER_EVENT),
+});
+
+/**
+ * Load the history for one glider, newest first.
+ *
+ * If the user is not logged in, redirect to the login page, which returns to {@link redirectPath}.
+ */
+export async function loadApiGliderEvents(
+    fetch: SvelteKitFetch,
+    gliderId: number,
+    redirectPath: string,
+): Promise<GliderEvent[]> {
+    const res = await fetch(`/api/v1/gliders/${gliderId}/events`);
+    switch (res.status) {
+        case 200:
+            return SCHEMA_API_GLIDER_EVENTS_RESPONSE.parse(await res.json()).events;
+        case 401:
+            throw AuthenticationError.redirectToLogin(redirectPath);
+        case 403:
+            throw error(403, 'This is not your glider, viewing its history is not allowed');
+        case 404:
+            throw error(404, `Glider with ID ${gliderId} not found`);
+        default:
+            throw error(
+                ensureClientOrServerErrorCode(res.status),
+                `Could not fetch glider events from API: ${await extractResponseError(res)}`,
+            );
+    }
+}
+
+const SCHEMA_API_GLIDER_FLIGHTS_RESPONSE = z.object({
+    flights: z.array(SCHEMA_FLIGHT_REFERENCE),
+});
+
+/**
+ * Load references to the flights of one glider, newest first.
+ *
+ * If the user is not logged in, redirect to the login page, which returns to {@link redirectPath}.
+ */
+export async function loadApiGliderFlights(
+    fetch: SvelteKitFetch,
+    gliderId: number,
+    redirectPath: string,
+): Promise<FlightReference[]> {
+    const res = await fetch(`/api/v1/gliders/${gliderId}/flights`);
+    switch (res.status) {
+        case 200:
+            return SCHEMA_API_GLIDER_FLIGHTS_RESPONSE.parse(await res.json()).flights;
+        case 401:
+            throw AuthenticationError.redirectToLogin(redirectPath);
+        case 403:
+            throw error(403, 'This is not your glider, viewing its flights is not allowed');
+        case 404:
+            throw error(404, `Glider with ID ${gliderId} not found`);
+        default:
+            throw error(
+                ensureClientOrServerErrorCode(res.status),
+                `Could not fetch glider flights from API: ${await extractResponseError(res)}`,
+            );
     }
 }
