@@ -6,6 +6,11 @@ import {
     canHavePerformerAndCost,
     canLinkFlight,
     canSetNextInspection,
+    checkDocumentFiles,
+    DOCUMENT_ACCEPT,
+    documentContentTypeOfFile,
+    documentIcon,
+    MAX_DOCUMENT_BYTES,
     getCombinedThresholdStatus,
     getDateThresholdStatus,
     getHourThresholdStatus,
@@ -129,7 +134,14 @@ describe('getGliderTimeline', () => {
     };
 
     function event(id: number, eventDate: string): GliderEvent {
-        return {id, gliderId: 1, eventType: 'repair', eventDate, countsForNextInspection: false};
+        return {
+            id,
+            gliderId: 1,
+            eventType: 'repair',
+            eventDate,
+            countsForNextInspection: false,
+            documents: [],
+        };
     }
 
     /** Kind and ID (for events) of each entry */
@@ -175,5 +187,86 @@ describe('getGliderTimeline', () => {
             '2025-06-01',
             '2024-06-01',
         ]);
+    });
+});
+
+function makeFile(name: string, size: number, type: string): File {
+    return new File([new Uint8Array(size)], name, {type});
+}
+
+describe('checkDocumentFiles', () => {
+    test('accepts a small PDF', () => {
+        const file = makeFile('a.pdf', 1, 'application/pdf');
+        expect(checkDocumentFiles([file], 5)).toEqual({accepted: [file], rejected: []});
+    });
+
+    test('rejects files over the size limit, accepts exactly the limit', () => {
+        const ok = makeFile('ok.pdf', MAX_DOCUMENT_BYTES, 'application/pdf');
+        const big = makeFile('big.pdf', MAX_DOCUMENT_BYTES + 1, 'application/pdf');
+        expect(checkDocumentFiles([ok, big], 5)).toEqual({
+            accepted: [ok],
+            rejected: [{file: big, reason: 'too-large'}],
+        });
+    });
+
+    test('accepts a known extension with an empty media type', () => {
+        const file = makeFile('scan.JPG', 10, '');
+        expect(checkDocumentFiles([file], 5).accepted).toEqual([file]);
+    });
+
+    test('rejects unsupported types', () => {
+        const file = makeFile('notes.txt', 10, 'text/plain');
+        expect(checkDocumentFiles([file], 5).rejected).toEqual([{file, reason: 'wrong-type'}]);
+    });
+
+    test('rejects empty files', () => {
+        const file = makeFile('empty.pdf', 0, 'application/pdf');
+        expect(checkDocumentFiles([file], 5).rejected).toEqual([{file, reason: 'empty'}]);
+    });
+
+    test('rejects files beyond the free slots', () => {
+        const files = [1, 2, 3, 4].map((i) => makeFile(`f${i}.png`, 5, 'image/png'));
+        expect(checkDocumentFiles(files, 2)).toEqual({
+            accepted: files.slice(0, 2),
+            rejected: [
+                {file: files[2], reason: 'too-many'},
+                {file: files[3], reason: 'too-many'},
+            ],
+        });
+    });
+});
+
+describe('documentContentTypeOfFile', () => {
+    test('uses the reported media type', () => {
+        expect(documentContentTypeOfFile(makeFile('scan', 1, 'image/png'))).toBe('image/png');
+    });
+
+    test('falls back to the extension', () => {
+        expect(documentContentTypeOfFile(makeFile('scan.JPEG', 1, ''))).toBe('image/jpeg');
+        expect(documentContentTypeOfFile(makeFile('scan.pdf', 1, 'application/x-unknown'))).toBe(
+            'application/pdf',
+        );
+    });
+
+    test('returns undefined for unsupported files', () => {
+        expect(documentContentTypeOfFile(makeFile('notes.txt', 1, 'text/plain'))).toBeUndefined();
+        expect(documentContentTypeOfFile(makeFile('pdf', 1, ''))).toBeUndefined();
+    });
+});
+
+describe('documentIcon', () => {
+    test('returns the icon of the type', () => {
+        expect(documentIcon('application/pdf')).toBe('fa-file-pdf');
+        expect(documentIcon('image/jpeg')).toBe('fa-file-image');
+    });
+
+    test('returns a generic icon for an unknown type', () => {
+        expect(documentIcon(undefined)).toBe('fa-file');
+    });
+});
+
+describe('DOCUMENT_ACCEPT', () => {
+    test('lists all extensions and media types', () => {
+        expect(DOCUMENT_ACCEPT).toBe('.pdf,application/pdf,.png,image/png,.jpg,.jpeg,image/jpeg');
     });
 });

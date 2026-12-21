@@ -26,6 +26,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 40,
             gliderId: 1,
+            documents: [],
             eventType: 'professional_inspection',
             eventDate: '2026-06-01',
             countsForNextInspection: true,
@@ -36,6 +37,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 30,
             gliderId: 1,
+            documents: [],
             eventType: 'professional_inspection',
             eventDate: '2026-05-01',
             countsForNextInspection: false,
@@ -43,6 +45,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 80,
             gliderId: 1,
+            documents: [],
             eventType: 'repair',
             eventDate: '2026-01-01',
             countsForNextInspection: false,
@@ -50,6 +53,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 70,
             gliderId: 1,
+            documents: [],
             eventType: 'tree_landing',
             eventDate: '2026-01-01',
             countsForNextInspection: false,
@@ -64,6 +68,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 60,
             gliderId: 1,
+            documents: [],
             eventType: 'other_incident',
             eventDate: '2025-12-01',
             countsForNextInspection: false,
@@ -72,6 +77,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 50,
             gliderId: 1,
+            documents: [],
             eventType: 'other',
             eventDate: '2025-06-01',
             countsForNextInspection: false,
@@ -80,6 +86,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 20,
             gliderId: 1,
+            documents: [],
             eventType: 'self_inspection',
             eventDate: '2025-01-01',
             countsForNextInspection: false,
@@ -87,6 +94,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 10,
             gliderId: 1,
+            documents: [],
             eventType: 'official_inspection',
             eventDate: '2024-04-01',
             countsForNextInspection: false,
