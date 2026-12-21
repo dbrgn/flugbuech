@@ -69,7 +69,13 @@
           <span class="icon is-small"><i class="fa-solid fa-parachute-box"></i></span>
           &nbsp;{$i18n.t('flight.title--glider')}
         </th>
-        <td>{flight.gliderName || '-'}</td>
+        <td>
+          {#if flight.gliderId !== undefined && flight.gliderName}
+            <a href={resolve(`gliders/${flight.gliderId}/`)}>{flight.gliderName}</a>
+          {:else}
+            {flight.gliderName || '-'}
+          {/if}
+        </td>
       </tr>
       <tr>
         <th>
