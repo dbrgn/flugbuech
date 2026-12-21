@@ -39,6 +39,7 @@ Security.
 ### Changed
 
 - Replace the deprecated "chrono" library with "jiff"
+- Link the glider on the flight detail page to the glider detail page
 
 ### Fixed
 
