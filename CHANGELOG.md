@@ -17,6 +17,8 @@ Security.
 - Maintenance history per glider, with official, professional and
   self-inspections, repairs, tree landings and other incidents, optionally
   linked to a flight
+- The acquisition and end of ownership of a glider are shown in its history,
+  based on its "since" and "until" dates
 - Next-inspection reminders in the glider list, based on the months and/or
   flight hours until the next inspection recorded with the latest official
   inspection, or with a professional inspection explicitly marked as counting

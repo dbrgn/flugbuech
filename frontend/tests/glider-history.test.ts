@@ -108,12 +108,16 @@ async function expectDetail(event: Locator, label: string, value: string): Promi
     expect(await dd.evaluate((node) => node.textContent?.trim())).toBe(value);
 }
 
-async function mockGlider(page: Page): Promise<void> {
-    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [GLIDER]}}));
+async function mockGlider(page: Page, glider: Record<string, unknown> = GLIDER): Promise<void> {
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
 }
 
-async function openHistory(page: Page, events: Record<string, unknown>[]): Promise<void> {
-    await mockGlider(page);
+async function openHistory(
+    page: Page,
+    events: Record<string, unknown>[],
+    glider: Record<string, unknown> = GLIDER,
+): Promise<void> {
+    await mockGlider(page, glider);
     await page.route('/api/v1/gliders/1/events', (route) => route.fulfill({json: {events}}));
     await logIn(page);
     await page.goto('/gliders/1/');
@@ -166,9 +170,55 @@ test('history shows all event types in the order from the API', async ({page}) =
     await expect(flightWithoutNumber).toHaveAttribute('href', '/flights/43/');
 });
 
+test('history shows the acquisition and end of ownership of the glider', async ({page}) => {
+    await openHistory(page, eventFixtures(), {...GLIDER, until: '2026-01-01'});
+    const entries = page.locator('[data-timeline-entry]');
+    await expect(
+        entries.evaluateAll((nodes) =>
+            nodes.map(
+                (node) =>
+                    node.getAttribute('data-event-id') ?? node.getAttribute('data-timeline-entry'),
+            ),
+        ),
+    ).resolves.toEqual([
+        '40',
+        '30',
+        // Ownership ends after the events of the same day
+        'end_of_ownership',
+        '80',
+        '70',
+        '60',
+        '50',
+        '20',
+        '10',
+        'acquisition',
+    ]);
+
+    const acquisition = page.locator('[data-timeline-entry="acquisition"]');
+    await expect(acquisition.locator('h3')).toHaveText('Acquisition');
+    await expect(acquisition).toContainText('2024-03-01');
+    await expectDetail(acquisition, 'Source', 'Flight school');
+    await expectDetail(acquisition, 'Cost', '4200');
+    await expect(acquisition.getByRole('button')).toHaveCount(0);
+    await expect(acquisition.getByRole('link')).toHaveCount(0);
+
+    const endOfOwnership = page.locator('[data-timeline-entry="end_of_ownership"]');
+    await expect(endOfOwnership.locator('h3')).toHaveText('End of ownership');
+    await expect(endOfOwnership).toContainText('2026-01-01');
+    await expect(endOfOwnership.locator('dl')).toHaveCount(0);
+    await expect(endOfOwnership.getByRole('button')).toHaveCount(0);
+    await expect(endOfOwnership.getByRole('link')).toHaveCount(0);
+});
+
 test('history shows an empty state', async ({page}) => {
-    await openHistory(page, []);
+    await openHistory(page, [], {...GLIDER, since: undefined});
     await expect(page.getByText('No events recorded yet.')).toBeVisible();
+});
+
+test('history without events shows the acquisition instead of the empty state', async ({page}) => {
+    await openHistory(page, []);
+    await expect(page.locator('[data-timeline-entry="acquisition"]')).toBeVisible();
+    await expect(page.getByText('No events recorded yet.')).toHaveCount(0);
 });
 
 test('deleting an event removes it after confirmation', async ({page}) => {
