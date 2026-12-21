@@ -47,6 +47,8 @@ services:
       - "api:api"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Included by nginx.conf. Must not be in conf.d/, since it only works inside a server block.
+      - ./nginx-dynamic-routes.conf:/etc/nginx/flugbuech/dynamic-routes.conf:ro
       - frontend-static:/flugbuech/static:ro
 
 volumes:

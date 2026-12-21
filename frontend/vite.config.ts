@@ -4,6 +4,7 @@ import {vitePreprocess} from '@sveltejs/vite-plugin-svelte';
 import {defineConfig} from 'vitest/config';
 
 import packageJson from './package.json' with {type: 'json'};
+import {writeConfig as writeNginxRoutes} from './scripts/nginx-routes.ts';
 
 // Git commit of builds that are not releases (e.g. from the main branch), appended to the version
 // as semver build metadata (e.g. `1.0.0+a345d3c`). Empty for release builds.
@@ -13,6 +14,14 @@ if (gitCommit !== '' && !/^[0-9a-f]{7,64}$/u.test(gitCommit)) {
     throw new Error(`Invalid GIT_COMMIT environment variable: "${gitCommit}"`);
 }
 
+const staticAdapter = adapter({
+    pages: 'build',
+    assets: 'build',
+    fallback: 'fallback.html',
+    precompress: false,
+    strict: true,
+});
+
 export default defineConfig({
     plugins: [
         sveltekit({
@@ -20,13 +29,14 @@ export default defineConfig({
             // for more information about preprocessors
             preprocess: vitePreprocess(),
 
-            adapter: adapter({
-                pages: 'build',
-                assets: 'build',
-                fallback: 'fallback.html',
-                precompress: false,
-                strict: true,
-            }),
+            // Additionally generate the Nginx locations for routes that aren't prerendered
+            adapter: {
+                ...staticAdapter,
+                async adapt(builder) {
+                    await staticAdapter.adapt(builder);
+                    writeNginxRoutes(builder.routes);
+                },
+            },
 
             // Poll for new app versions, so that long-lived tabs notice a new deployment.
             // SvelteKit additionally checks when the tab regains focus or becomes visible.
@@ -44,7 +54,7 @@ export default defineConfig({
         __APP_COMMIT__: JSON.stringify(gitCommit.slice(0, 7)),
     },
     test: {
-        include: ['src/**/*.{test,spec}.{js,ts}'],
+        include: ['{src,scripts}/**/*.{test,spec}.{js,ts}'],
     },
     server: {
         fs: {

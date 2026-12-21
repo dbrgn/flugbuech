@@ -74,6 +74,12 @@ This includes:
 The `seed` binary must be checked and potentially updated when changing the models, schema, or
 anything that could affect the seed data.
 
+### Nginx Routes
+
+`npm run build` regenerates `nginx-dynamic-routes.conf` from the SvelteKit
+routes (routes that aren't prerendered, e.g. `/flights/[id]/edit`). Commit it
+when adding, removing or renaming such routes, CI checks that it's up to date.
+
 ### Translations
 
 Translations live in `frontend/src/translations/<locale>/translation.json`,
