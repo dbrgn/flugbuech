@@ -253,6 +253,29 @@ test('deleting an event removes it after confirmation', async ({page}) => {
     await expect(page.getByText('Event successfully deleted')).toBeVisible();
 });
 
+test('deleting an event warns about its documents only if it has some', async ({page}) => {
+    const events = eventFixtures();
+    events[7].documents = [
+        {
+            id: 901,
+            filename: 'check.pdf',
+            contentType: 'application/pdf',
+            sizeBytes: 2048,
+            uploadedAt: '2024-04-02T10:00:00Z',
+        },
+    ];
+    await openHistory(page, events);
+    const warning = page.getByText('The attached documents will be deleted as well.');
+
+    await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
+    await expect(warning).toBeVisible();
+    await page.getByRole('button', {name: 'No, cancel'}).click();
+
+    await page.locator('[data-event-id="80"]').getByRole('button', {name: 'Delete event'}).click();
+    await expect(page.getByText('Are you sure that you want to delete the event')).toBeVisible();
+    await expect(warning).toHaveCount(0);
+});
+
 test('the glider list links to the glider page', async ({page}) => {
     await mockGlider(page);
     await logIn(page);

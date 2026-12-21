@@ -127,9 +127,12 @@
 {:else if eventToDelete !== undefined}
   <DialogModal
     title={$i18n.t('gliderEvent.action--delete-event')}
-    message={$i18n.t('gliderEvent.prose--delete-confirm', {
-      date: eventToDelete.eventDate,
-    })}
+    message={[
+      $i18n.t('gliderEvent.prose--delete-confirm', {date: eventToDelete.eventDate}),
+      ...(eventToDelete.documents.length > 0
+        ? [$i18n.t('gliderEvent.prose--delete-documents-warning')]
+        : []),
+    ].join(' ')}
     dialogClass="is-danger"
   >
     <section slot="buttons">
