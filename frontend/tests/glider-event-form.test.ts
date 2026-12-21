@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test, type Locator, type Page} from '@playwright/test';
 
 import {logIn} from './helpers';
 
@@ -49,16 +49,39 @@ const MOVED_FLIGHT_EVENT = {
     flight: {id: 99, number: 88, launchDate: '2025-05-31'},
 };
 
+function documentJson(id: number, filename: string): Record<string, unknown> {
+    return {
+        id,
+        filename,
+        contentType: 'application/pdf',
+        sizeBytes: 1_258_291,
+        uploadedAt: '2026-12-21T10:00:00Z',
+    };
+}
+
+// An event with the maximum number of documents
+const FULL_EVENT = {
+    id: 13,
+    gliderId: 1,
+    documents: [1, 2, 3, 4, 5].map((id) => documentJson(id, `doc-${id}.pdf`)),
+    eventType: 'repair',
+    eventDate: '2025-07-01',
+    countsForNextInspection: false,
+};
+
 async function mockEventPage(page: Page): Promise<void> {
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [GLIDER]}}));
     await page.route('/api/v1/gliders/1/flights', (route) =>
         route.fulfill({json: {flights: [GLIDER_FLIGHT, FLIGHT_WITHOUT_NUMBER]}}),
     );
     await page.route('/api/v1/gliders/1/events', (route) =>
-        route.fulfill({json: {events: [MOVED_FLIGHT_EVENT, EDIT_EVENT, UNMARKED_EVENT]}}),
+        route.fulfill({
+            json: {events: [MOVED_FLIGHT_EVENT, EDIT_EVENT, UNMARKED_EVENT, FULL_EVENT]},
+        }),
     );
     await page.route('/api/v1/gliders/1/events/9', (route) => route.fulfill({status: 204}));
     await page.route('/api/v1/gliders/1/events/11', (route) => route.fulfill({status: 204}));
+    await page.route('/api/v1/gliders/1/events/13', (route) => route.fulfill({status: 204}));
     await page.route('/api/v1/gliders/1/events/', (route) =>
         route.fulfill({status: 201, json: {id: 12}}),
     );
@@ -401,4 +424,231 @@ test('a network failure while saving shows an error', async ({page}) => {
     await page.getByRole('button', {name: 'Submit'}).click();
     await expect(page.getByText('The event could not be added')).toBeVisible();
     await expect(page.getByRole('button', {name: 'Submit'})).toBeEnabled();
+});
+
+function pdfFile(name: string, size = 100): {name: string; mimeType: string; buffer: Buffer} {
+    return {name, mimeType: 'application/pdf', buffer: Buffer.alloc(size, 'a')};
+}
+
+/**
+ * Mock the document API and record the document requests as "<method> <path and query>".
+ *
+ * Uploads of files whose name is in {@link failingUploads} fail with HTTP 500.
+ */
+async function mockDocuments(page: Page, failingUploads = new Set<string>()): Promise<string[]> {
+    const requests: string[] = [];
+    let nextId = 100;
+    await page.route(/\/api\/v1\/gliders\/1\/events\/\d+\/documents/, (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        requests.push(`${request.method()} ${url.pathname}${url.search}`);
+        if (request.method() === 'DELETE') {
+            return route.fulfill({status: 204});
+        }
+        const filename = url.searchParams.get('filename') ?? '';
+        if (failingUploads.has(filename)) {
+            return route.fulfill({status: 500});
+        }
+        nextId += 1;
+        return route.fulfill({status: 201, json: documentJson(nextId, filename)});
+    });
+    return requests;
+}
+
+function documentsField(page: Page): Locator {
+    return page.locator('.documents-field');
+}
+
+test('add event with documents', async ({page}) => {
+    await openAdd(page);
+    const requests = await mockDocuments(page);
+    await page.locator('#eventDate').fill('2025-04-01');
+    await page.setInputFiles('#documents', [pdfFile('check 2026.pdf'), pdfFile('invoice.pdf')]);
+    await expect(documentsField(page).getByText('check 2026.pdf')).toBeVisible();
+    await expect(documentsField(page).getByText('invoice.pdf')).toBeVisible();
+
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page).toHaveURL('/gliders/1/');
+    expect(requests).toEqual([
+        'POST /api/v1/gliders/1/events/12/documents?filename=check%202026.pdf',
+        'POST /api/v1/gliders/1/events/12/documents?filename=invoice.pdf',
+    ]);
+});
+
+test('rejects invalid files inline', async ({page}) => {
+    await openAdd(page);
+    const requests = await mockDocuments(page);
+    await page.locator('#eventDate').fill('2025-04-01');
+    await page.setInputFiles('#documents', [
+        pdfFile('huge.pdf', 9 * 1024 * 1024),
+        {name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes')},
+        pdfFile('empty.pdf', 0),
+    ]);
+    const field = documentsField(page);
+    await expect(field.locator('li', {hasText: 'huge.pdf'})).toContainText(
+        'must not be larger than 8 MB',
+    );
+    await expect(field.locator('li', {hasText: 'notes.txt'})).toContainText(
+        'File must be a PDF, PNG or JPEG',
+    );
+    await expect(field.locator('li', {hasText: 'empty.pdf'})).toContainText(
+        'File must not be empty',
+    );
+
+    // Rejections are cleared on the next pick
+    await page.setInputFiles('#documents', [pdfFile('valid.pdf')]);
+    await expect(field.getByText('huge.pdf')).not.toBeVisible();
+    await expect(field.getByText('valid.pdf')).toBeVisible();
+
+    await field.locator('li', {hasText: 'valid.pdf'}).getByRole('button').click();
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page).toHaveURL('/gliders/1/');
+    expect(requests).toEqual([]);
+});
+
+test('replace document when at limit', async ({page}) => {
+    await openEdit(page, 13);
+    const requests = await mockDocuments(page);
+    const field = documentsField(page);
+    await field.locator('li', {hasText: 'doc-1.pdf'}).getByRole('button', {name: 'Remove'}).click();
+    await expect(field.getByText('doc-1.pdf')).not.toBeVisible();
+    await page.setInputFiles('#documents', [pdfFile('new.pdf')]);
+    await expect(field.locator('li', {hasText: 'new.pdf'})).not.toContainText('at most');
+
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page).toHaveURL('/gliders/1/');
+    expect(requests).toEqual([
+        'DELETE /api/v1/gliders/1/events/13/documents/1',
+        'POST /api/v1/gliders/1/events/13/documents?filename=new.pdf',
+    ]);
+});
+
+test('failed deletion shows the reason and is retried', async ({page}) => {
+    await openEdit(page, 13);
+    const requests: string[] = [];
+    let failDeletion = true;
+    await page.route('/api/v1/gliders/1/events/13/documents/1', (route) => {
+        requests.push(route.request().method());
+        return route.fulfill({status: failDeletion ? 500 : 204});
+    });
+
+    await documentsField(page)
+        .locator('li', {hasText: 'doc-1.pdf'})
+        .getByRole('button', {name: 'Remove'})
+        .click();
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('could not be saved: doc-1.pdf (HTTP 500)')).toBeVisible();
+    await expect(page).toHaveURL('/gliders/1/events/13/edit/');
+
+    failDeletion = false;
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page).toHaveURL('/gliders/1/');
+    expect(requests).toEqual(['DELETE', 'DELETE']);
+});
+
+test('too many files rejected', async ({page}) => {
+    await openEdit(page, 13);
+    await page.setInputFiles('#documents', [pdfFile('extra.pdf')]);
+    await expect(documentsField(page).locator('li', {hasText: 'extra.pdf'})).toContainText(
+        'An event can have at most 5 documents',
+    );
+});
+
+test('failed upload keeps event and retries only failed files', async ({page}) => {
+    await openAdd(page);
+    const failingUploads = new Set(['second.pdf']);
+    const requests = await mockDocuments(page, failingUploads);
+    const creations = await recordSubmissions(page);
+    let edits = 0;
+    await page.route('/api/v1/gliders/1/events/12', (route) => {
+        edits += 1;
+        return route.fulfill({status: 204});
+    });
+
+    await page.locator('#eventDate').fill('2025-04-01');
+    await page.setInputFiles('#documents', [pdfFile('first.pdf'), pdfFile('second.pdf')]);
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('could not be saved: second.pdf')).toBeVisible();
+    await expect(page).toHaveURL('/gliders/1/events/12/edit/');
+    await expect(documentsField(page).locator('li', {hasText: 'second.pdf'})).toContainText(
+        'HTTP 500',
+    );
+    expect(requests).toHaveLength(2);
+    expect(creations()).toBe(1);
+    expect(edits).toBe(0);
+
+    failingUploads.clear();
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page).toHaveURL('/gliders/1/');
+    expect(requests).toEqual([
+        'POST /api/v1/gliders/1/events/12/documents?filename=first.pdf',
+        'POST /api/v1/gliders/1/events/12/documents?filename=second.pdf',
+        'POST /api/v1/gliders/1/events/12/documents?filename=second.pdf',
+    ]);
+    expect(creations()).toBe(1);
+    expect(edits).toBe(1);
+});
+
+test('pending documents count as unsaved changes', async ({page}) => {
+    await openAdd(page);
+    await page.setInputFiles('#documents', [pdfFile('pending.pdf')]);
+
+    const dialogPromise = page.waitForEvent('dialog');
+    const clickPromise = page
+        .getByRole('navigation', {name: 'main navigation'})
+        .getByRole('link', {name: 'Home'})
+        .click();
+    const dialog = await dialogPromise;
+    expect(dialog.type()).toBe('confirm');
+    await dialog.dismiss();
+    await clickPromise;
+    await expect(page).toHaveURL('/gliders/1/events/add/');
+});
+
+test('removing an existing document counts as an unsaved change', async ({page}) => {
+    await openEdit(page, 13);
+    await documentsField(page)
+        .locator('li', {hasText: 'doc-1.pdf'})
+        .getByRole('button', {name: 'Remove'})
+        .click();
+
+    const dialogPromise = page.waitForEvent('dialog');
+    const clickPromise = page
+        .getByRole('navigation', {name: 'main navigation'})
+        .getByRole('link', {name: 'Home'})
+        .click();
+    const dialog = await dialogPromise;
+    expect(dialog.type()).toBe('confirm');
+    await dialog.dismiss();
+    await clickPromise;
+    await expect(page).toHaveURL('/gliders/1/events/13/edit/');
+});
+
+test('the documents field is locked while uploading', async ({page}) => {
+    await openAdd(page);
+    let releaseUpload: () => void = () => {};
+    const uploadReleased = new Promise<void>((resolve) => (releaseUpload = resolve));
+    await page.route(/\/api\/v1\/gliders\/1\/events\/12\/documents/, async (route) => {
+        await uploadReleased;
+        return route.fulfill({status: 201, json: documentJson(100, 'slow.pdf')});
+    });
+
+    await page.locator('#eventDate').fill('2025-04-01');
+    await page.setInputFiles('#documents', [pdfFile('slow.pdf')]);
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('Uploading slow.pdf')).toBeVisible();
+
+    // The whole form, including the file input and the remove buttons, is inert while saving
+    await expect(page.locator('form')).toHaveAttribute('inert', '');
+    await expect(page.locator('form[inert] #documents')).toHaveCount(1);
+    const removeButton = documentsField(page)
+        .locator('li', {hasText: 'slow.pdf'})
+        .locator('button');
+    await expect(removeButton).toHaveCount(1);
+    // Inert elements don't receive clicks
+    await expect(removeButton.click({timeout: 1000})).rejects.toThrow();
+    await expect(page.locator('#documents').click({timeout: 1000})).rejects.toThrow();
+
+    releaseUpload();
+    await expect(page).toHaveURL('/gliders/1/');
 });
