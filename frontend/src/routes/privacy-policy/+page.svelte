@@ -112,6 +112,15 @@
         might also include the pilot's name.
       </td>
     </tr>
+    <tr>
+      <td>Glider maintenance documents</td>
+      <td>
+        Users can optionally attach documents to the events in the maintenance history of a glider.
+        This can include inspection reports, invoices or photos, which might include personal data
+        like names, addresses or payment details. The documents are not published anywhere. They are
+        deleted together with their event, the glider or your account.
+      </td>
+    </tr>
   </tbody>
 </table>
 

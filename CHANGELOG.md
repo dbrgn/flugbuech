@@ -27,16 +27,23 @@ Security.
   LTF), certified takeoff weight range and year of manufacture
 - Prior flights and flight hours of a glider, e.g. by a previous owner, shown
   on the glider page together with the total including them
+- Documents for the events in the maintenance history of a glider, e.g.
+  inspection reports or invoices (PDF, PNG or JPEG, up to 8 MiB each, at most
+  5 per event)
 
 ### Changed
 
-- Migration note for self-hosters with a customized Nginx config (nothing to
-  do if you use the provided `nginx.conf` and `docker-compose.yml`): To get
-  the correct 404 status code for invalid pages, adopt the changes to
-  `nginx.conf`. It now includes the generated `nginx-dynamic-routes.conf`,
-  which serves the pages with parameters (e.g. `/flights/123/`). Mount it at
-  `/etc/nginx/flugbuech/dynamic-routes.conf` (see `docker-compose.yml`), or
-  change the `include` path. Without the file, Nginx won't start.
+- Migration notes for self-hosters with a customized Nginx config or reverse
+  proxy (nothing to do if you use the provided `nginx.conf` and
+  `docker-compose.yml`):
+  - To get the correct 404 status code for invalid pages, adopt the changes
+    to `nginx.conf`. It now includes the generated
+    `nginx-dynamic-routes.conf`, which serves the pages with parameters
+    (e.g. `/flights/123/`). Mount it at
+    `/etc/nginx/flugbuech/dynamic-routes.conf` (see `docker-compose.yml`), or
+    change the `include` path. Without the file, Nginx won't start.
+  - Allow request bodies of at least 8 MiB, so that documents can be
+    uploaded (Nginx only allows 1 MiB by default).
 - Glider names include the size, e.g. "Advance Xi (23)", also in the CSV
   import and export. Gliders sharing a name get the serial number or the
   year acquired added, e.g. "Advance Xi (23, 2024)". The CSV import still
