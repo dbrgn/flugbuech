@@ -3,7 +3,14 @@ import type {i18n as I18nextType} from 'i18next';
 import {getDaysBetween, getRelativeDate} from '#lib/dates.ts';
 import {flightName} from '#lib/flights.ts';
 
-import type {FlightReference, Glider, GliderEvent, GliderEventType, InspectionSource} from './api';
+import type {
+    FlightReference,
+    Glider,
+    GliderEvent,
+    GliderEventDocument,
+    GliderEventType,
+    InspectionSource,
+} from './api';
 
 /** Whether this event can determine the next inspection threshold. */
 export function canSetNextInspection(
@@ -376,4 +383,9 @@ export function checkDocumentFiles(
         }
     }
     return {accepted, rejected};
+}
+
+/** Font Awesome icon class for a stored document, chosen by its detected content type. */
+export function documentIcon(contentType: GliderEventDocument['contentType']): string {
+    return contentType === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image';
 }

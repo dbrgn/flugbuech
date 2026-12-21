@@ -327,3 +327,53 @@ test('a network failure while deleting shows an error and allows retrying', asyn
     await page.getByRole('button', {name: 'Yes, delete'}).click();
     await expect.poll(() => attempts).toBe(2);
 });
+
+test('history shows document download links', async ({page}) => {
+    const events = eventFixtures();
+    events[7].documents = [
+        {
+            id: 901,
+            filename: 'check.pdf',
+            contentType: 'application/pdf',
+            sizeBytes: 2048,
+            uploadedAt: '2024-04-02T10:00:00Z',
+        },
+        {
+            id: 902,
+            filename: 'photo.jpg',
+            contentType: 'image/jpeg',
+            sizeBytes: 1_500_000,
+            uploadedAt: '2024-04-02T10:01:00Z',
+        },
+    ];
+    // Event 20 has no other details, so the list only appears through its documents
+    events[6].documents = [
+        {
+            id: 903,
+            filename: 'self.png',
+            contentType: 'image/png',
+            sizeBytes: 10,
+            uploadedAt: '2025-01-02T10:00:00Z',
+        },
+    ];
+    await openHistory(page, events);
+
+    const event = page.locator('[data-event-id="10"]');
+    await expect(event.locator('dt', {hasText: 'Documents'})).toHaveCount(1);
+    for (const [id, filename, size] of [
+        [901, 'check.pdf', '2.0 KB'],
+        [902, 'photo.jpg', '1.4 MB'],
+    ] as const) {
+        const link = event.getByRole('link', {name: new RegExp(filename)});
+        await expect(link).toHaveAttribute('href', `/api/v1/gliders/1/events/10/documents/${id}`);
+        await expect(link).toHaveAttribute('rel', 'external');
+        await expect(link).toContainText(filename);
+        await expect(link.locator('xpath=..')).toContainText(size);
+    }
+    await expect(event.locator('.fa-file-pdf')).toHaveCount(1);
+    await expect(event.locator('.fa-file-image')).toHaveCount(1);
+
+    await expect(page.locator('[data-event-id="20"] dt', {hasText: 'Documents'})).toHaveCount(1);
+    await expect(page.locator('[data-event-id="80"] dl')).toHaveCount(0);
+    await expect(page.locator('[data-event-id="80"]')).not.toContainText('Documents');
+});

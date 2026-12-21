@@ -6,6 +6,7 @@
   import {
     checkDocumentFiles,
     DOCUMENT_ACCEPT,
+    documentIcon,
     MAX_DOCUMENT_BYTES,
     MAX_DOCUMENTS_PER_EVENT,
     type DocumentRejectionReason,
@@ -60,11 +61,7 @@
       {#each kept as document (document.id)}
         <li>
           <span class="icon">
-            <i
-              class="fa-solid {isPdf(document.contentType, document.filename)
-                ? 'fa-file-pdf'
-                : 'fa-file-image'}"
-            ></i>
+            <i class="fa-solid {documentIcon(document.contentType)}"></i>
           </span>
           <span class="filename">{document.filename}</span>
           <span class="size">{formatFileSize(document.sizeBytes)}</span>
