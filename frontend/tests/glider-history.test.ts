@@ -4,6 +4,7 @@ import {expectTableValue, logIn} from './helpers';
 
 const GLIDER = {
     id: 1,
+    name: 'Ozone Enzo 2',
     manufacturer: 'Ozone',
     model: 'Enzo 2',
     since: '2024-03-01',

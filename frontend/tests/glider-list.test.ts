@@ -123,6 +123,7 @@ async function openGliderList(page: Page): Promise<void> {
     await page.clock.setFixedTime(NOW);
     const gliders = FIXTURES.map((fixture, index) => ({
         id: index + 1,
+        name: `Ozone ${fixture.model}`,
         manufacturer: 'Ozone',
         model: fixture.model,
         until: fixture.until,
@@ -274,6 +275,7 @@ test('gliders that are no longer owned omit the reminder', async ({page}) => {
 test('deleting a glider warns that its history is deleted as well', async ({page}) => {
     const glider = {
         id: 1,
+        name: 'Ozone Unflown',
         manufacturer: 'Ozone',
         model: 'Unflown',
         stats: {flights: 0, seconds: 0, secondsComplete: true},
@@ -287,5 +289,26 @@ test('deleting a glider warns that its history is deleted as well', async ({page
             'Are you sure that you want to delete the glider “Ozone Unflown”? Any maintenance ' +
                 'history of this glider will be deleted as well.',
         ),
+    ).toBeVisible();
+});
+
+test('the glider list shows the glider name', async ({page}) => {
+    const glider = {
+        id: 1,
+        name: 'Advance Xi (23, 2024)',
+        manufacturer: 'Advance',
+        model: 'Xi',
+        size: '23',
+        stats: {flights: 0, seconds: 0, secondsComplete: true},
+    };
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
+    await logIn(page);
+    await page.goto('/gliders/');
+    await expect(
+        page.getByRole('cell', {name: 'Advance Xi (23, 2024)', exact: true}),
+    ).toBeVisible();
+    await page.getByRole('button', {name: 'Delete Glider'}).click();
+    await expect(
+        page.getByText('Are you sure that you want to delete the glider “Advance Xi (23, 2024)”?'),
     ).toBeVisible();
 });

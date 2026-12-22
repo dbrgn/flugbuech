@@ -523,10 +523,7 @@
           <select id="glider" class:error={fieldErrors.glider !== undefined} bind:value={glider}>
             <option value={undefined}></option>
             {#each gliders as g (g.id)}
-              <option value={g.id}>
-                {g.manufacturer}
-                {g.model}
-              </option>
+              <option value={g.id}>{g.name}</option>
             {/each}
           </select>
           <div class="icon is-small is-left">

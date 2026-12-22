@@ -37,6 +37,12 @@ Security.
   which serves the pages with parameters (e.g. `/flights/123/`). Mount it at
   `/etc/nginx/flugbuech/dynamic-routes.conf` (see `docker-compose.yml`), or
   change the `include` path. Without the file, Nginx won't start.
+- Glider names include the size, e.g. "Advance Xi (23)", also in the CSV
+  import and export. Gliders sharing a name get the serial number or the
+  year acquired added, e.g. "Advance Xi (23, 2024)". The CSV import still
+  accepts the names of older exports as long as they match only one glider.
+- The serial number of a glider must be unique, instead of the
+  combination of manufacturer and model
 
 ### Fixed
 
@@ -44,6 +50,10 @@ Security.
 - Return the correct 404 status code when requesting an invalid page
 - Store empty glider source and comment fields and empty flight comments
   as empty, instead of showing them as blank values
+- Allow several gliders of the same manufacturer and model, e.g. in
+  different sizes or when buying the same model again, and show an error
+  instead of failing with a server error when editing a glider into a
+  duplicate
 
 ## [1.2.0] - 2026-12-17
 

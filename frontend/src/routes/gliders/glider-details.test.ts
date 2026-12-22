@@ -6,6 +6,7 @@ import {getTotalUse} from './glider-details';
 describe('getTotalUse', () => {
     const glider: Glider = {
         id: 1,
+        name: 'Advance Alpha 7',
         manufacturer: 'Advance',
         model: 'Alpha 7',
         stats: {flights: 10, seconds: 1800, secondsComplete: true},

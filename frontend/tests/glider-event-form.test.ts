@@ -4,6 +4,7 @@ import {logIn} from './helpers';
 
 const GLIDER = {
     id: 1,
+    name: 'Ozone Enzo 2',
     manufacturer: 'Ozone',
     model: 'Enzo 2',
     stats: {flights: 42, seconds: 453_600, secondsComplete: true},

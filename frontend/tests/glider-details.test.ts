@@ -4,6 +4,7 @@ import {expectTableValue, logIn, tableValue} from './helpers';
 
 const GLIDER = {
     id: 1,
+    name: 'Advance Alpha 7 (26)',
     manufacturer: 'Advance',
     model: 'Alpha 7',
     serialNumber: 'A7-26-118',
@@ -49,6 +50,7 @@ test('the glider page shows the details, prior use and total use', async ({page}
 test('the glider page shows a dash for unknown details', async ({page}) => {
     await mockGlider(page, {
         id: 1,
+        name: 'Advance Alpha 7',
         manufacturer: 'Advance',
         model: 'Alpha 7',
         weightRange: 'max. 95 kg',

@@ -122,6 +122,7 @@ describe('getTimeProgress', () => {
 describe('getGliderTimeline', () => {
     const glider: Glider = {
         id: 1,
+        name: 'Ozone Enzo 2',
         manufacturer: 'Ozone',
         model: 'Enzo 2',
         stats: {flights: 0, seconds: 0, secondsComplete: true},

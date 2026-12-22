@@ -189,19 +189,23 @@
         });
         switch (response.status) {
           case 201:
-          case 204:
+          case 204: {
             // Success
+            const name = size.trim()
+              ? `${manufacturer} ${model} (${size.trim()})`
+              : `${manufacturer} ${model}`;
             addFlash({
               message:
                 glider === undefined
-                  ? $i18n.t('glider.prose--add-success', {manufacturer, model})
-                  : $i18n.t('glider.prose--update-success', {manufacturer, model}),
+                  ? $i18n.t('glider.prose--add-success', {name})
+                  : $i18n.t('glider.prose--update-success', {name}),
               severity: 'success',
               icon: 'fa-circle-check',
             });
             unsavedChanges.markSaved();
             await goto(resolve('gliders/'));
             break;
+          }
           case 401:
             submitError = {type: 'authentication'};
             break;

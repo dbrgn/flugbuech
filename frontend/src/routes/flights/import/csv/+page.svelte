@@ -200,11 +200,13 @@
               <td>
                 The name of your glider/wing<br />
                 <small>
-                  Must match the manufacturer and model of a glider you have already added to
-                  Flugbuech.
+                  Must match the name of a glider you have already added to Flugbuech, in the form
+                  "Manufacturer Model (Size)", or "Manufacturer Model" for gliders without a size.
+                  If several gliders share that name, use the name shown in the flight list, e.g.
+                  "Advance Xi (21, 2024)".
                 </small>
               </td>
-              <td class="example"><code>Advance Xi 21</code></td>
+              <td class="example"><code>Advance Xi (21)</code></td>
             </tr>
             <tr>
               <td><code>launch_site</code></td>

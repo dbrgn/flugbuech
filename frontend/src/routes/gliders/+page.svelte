@@ -35,8 +35,7 @@
           // Success
           addFlash({
             message: $i18n.t('gliders.prose--delete-success', {
-              manufacturer: gliderToDelete.manufacturer,
-              model: gliderToDelete.model,
+              name: gliderToDelete.name,
             }),
             severity: 'success',
             icon: 'fa-trash-can',
@@ -91,8 +90,7 @@
   <DialogModal
     title={$i18n.t('gliders.action--delete-glider')}
     message={`${$i18n.t('gliders.prose--delete-confirm', {
-      manufacturer: gliderToDelete.manufacturer,
-      model: gliderToDelete.model,
+      name: gliderToDelete.name,
     })} ${$i18n.t('gliders.prose--delete-history-warning')}`}
     dialogClass="is-danger"
   >
@@ -133,8 +131,7 @@
     <table class="table is-fullwidth is-striped is-hoverable">
       <thead>
         <tr>
-          <th>{$i18n.t('gliders.column--manufacturer')}</th>
-          <th>{$i18n.t('gliders.column--model')}</th>
+          <th>{$i18n.t('gliders.column--glider')}</th>
           <th>{$i18n.t('gliders.column--since')}</th>
           <th>{$i18n.t('gliders.column--until')}</th>
           <th>{$i18n.t('gliders.column--flights')}</th>
@@ -147,8 +144,7 @@
         {#each data.gliders as glider (glider.id)}
           {@const inspection = getNextInspectionView(glider, $today)}
           <tr>
-            <td>{glider.manufacturer}</td>
-            <td>{glider.model}</td>
+            <td>{glider.name}</td>
             <td>
               {#if glider.since !== undefined}{glider.since}{:else}-{/if}
             </td>

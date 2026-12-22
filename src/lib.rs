@@ -13,6 +13,7 @@ pub mod csv;
 pub mod data;
 pub mod flights;
 pub mod glider_events;
+pub mod glider_names;
 pub mod gliders;
 pub mod locations;
 pub mod migrate;

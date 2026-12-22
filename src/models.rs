@@ -1,7 +1,4 @@
-use std::{
-    fmt::{self, Display},
-    io::Write,
-};
+use std::io::Write;
 
 use diesel::{
     deserialize::{self, FromSql, FromSqlRow},
@@ -342,12 +339,6 @@ pub struct NewGliderEvent {
     pub counts_for_next_inspection: bool,
     pub next_inspection_months: Option<i32>,
     pub next_inspection_hours: Option<i32>,
-}
-
-impl Display for Glider {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
-        write!(f, "{} {}", self.manufacturer, self.model)
-    }
 }
 
 #[derive(Debug, QueryableByName, Serialize)]
