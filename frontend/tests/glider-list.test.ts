@@ -292,7 +292,7 @@ test('deleting a glider warns that its history is deleted as well', async ({page
     ).toBeVisible();
 });
 
-test('the glider list shows the size and uses the glider name', async ({page}) => {
+test('the glider list shows the glider name', async ({page}) => {
     const glider = {
         id: 1,
         name: 'Advance Xi (23, 2024)',
@@ -304,7 +304,9 @@ test('the glider list shows the size and uses the glider name', async ({page}) =
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
     await logIn(page);
     await page.goto('/gliders/');
-    await expect(page.getByRole('cell', {name: 'Xi (23)', exact: true})).toBeVisible();
+    await expect(
+        page.getByRole('cell', {name: 'Advance Xi (23, 2024)', exact: true}),
+    ).toBeVisible();
     await page.getByRole('button', {name: 'Delete Glider'}).click();
     await expect(
         page.getByText('Are you sure that you want to delete the glider “Advance Xi (23, 2024)”?'),

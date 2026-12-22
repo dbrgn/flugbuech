@@ -131,8 +131,7 @@
     <table class="table is-fullwidth is-striped is-hoverable">
       <thead>
         <tr>
-          <th>{$i18n.t('gliders.column--manufacturer')}</th>
-          <th>{$i18n.t('gliders.column--model')}</th>
+          <th>{$i18n.t('gliders.column--glider')}</th>
           <th>{$i18n.t('gliders.column--since')}</th>
           <th>{$i18n.t('gliders.column--until')}</th>
           <th>{$i18n.t('gliders.column--flights')}</th>
@@ -145,10 +144,7 @@
         {#each data.gliders as glider (glider.id)}
           {@const inspection = getNextInspectionView(glider, $today)}
           <tr>
-            <td>{glider.manufacturer}</td>
-            <td>
-              {glider.model}{#if glider.size !== undefined}&nbsp;({glider.size}){/if}
-            </td>
+            <td>{glider.name}</td>
             <td>
               {#if glider.since !== undefined}{glider.since}{:else}-{/if}
             </td>
