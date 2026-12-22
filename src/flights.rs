@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     auth, data,
     models::{Location, NewFlight, User},
+    normalize_optional_text,
     responders::ApiError,
     utc_timestamp,
 };
@@ -523,11 +524,11 @@ impl FlightAddUpdateForm {
             landing_time,
             hikeandfly: self.hikeandfly.unwrap_or_default(),
             track_distance: self.track_distance,
-            xcontest_tracktype: self.xcontest_tracktype,
+            xcontest_tracktype: normalize_optional_text(self.xcontest_tracktype),
             xcontest_distance: self.xcontest_distance,
-            xcontest_url: self.xcontest_url,
-            comment: self.comment,
-            video_url: self.video_url,
+            xcontest_url: normalize_optional_text(self.xcontest_url),
+            comment: normalize_optional_text(self.comment),
+            video_url: normalize_optional_text(self.video_url),
         })
     }
 }
@@ -820,10 +821,12 @@ pub fn api_routes() -> Vec<Route> {
 
 #[cfg(test)]
 mod tests {
+    use diesel::prelude::*;
     use rocket::{self, local::blocking::Client};
 
     use crate::{
         models::NewFlight,
+        schema::flights,
         test_utils::{make_test_config, utc_datetime, DbTestContext},
     };
 
@@ -1043,6 +1046,44 @@ mod tests {
         assert_eq!(flight.launch_date, None);
         assert_eq!(flight.launch_time, None);
         assert_eq!(flight.landing_time, None);
+    }
+
+    #[test]
+    fn add_and_edit_with_empty_texts() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let empty_texts =
+            r#"{"xcontestTracktype": "", "xcontestUrl": " ", "comment": " \n", "videoUrl": ""}"#;
+
+        // Empty or whitespace-only texts are stored as no text when adding ...
+        let resp = client
+            .post("/flights")
+            .header(ContentType::JSON)
+            .body(empty_texts)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Created);
+        let flight = only_flight_of_user1(&ctx);
+        assert_eq!(flight.xcontest_tracktype, None);
+        assert_eq!(flight.xcontest_url, None);
+        assert_eq!(flight.comment, None);
+        assert_eq!(flight.video_url, None);
+
+        // ... and when editing
+        diesel::update(flights::table.find(flight.id))
+            .set(flights::comment.eq("Thermal at Niesen"))
+            .execute(&mut *ctx.force_get_conn())
+            .unwrap();
+        let resp = client
+            .post(format!("/flights/{}", flight.id))
+            .header(ContentType::JSON)
+            .body(empty_texts)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::NoContent);
+        assert_eq!(only_flight_of_user1(&ctx).comment, None);
     }
 
     #[test]

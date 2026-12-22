@@ -44,6 +44,7 @@ Security.
 - Return the correct 404 status code when requesting an invalid page
 - Store empty glider source and comment fields as empty, instead of
   showing them as blank values
+- Store an empty flight comment as empty as well
 
 ## [1.2.0] - 2026-12-17
 
