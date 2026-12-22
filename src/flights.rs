@@ -262,12 +262,9 @@ pub async fn list(database: data::Database, user: auth::AuthUser) -> Json<ApiFli
     let glider_name_map = database
         .run({
             let user = user.clone();
-            move |db| data::get_gliders_for_user(db, &user)
+            move |db| data::get_glider_names_for_user(db, &user)
         })
-        .await
-        .into_iter()
-        .map(|glider| (glider.id, glider.to_string()))
-        .collect::<HashMap<i32, String>>();
+        .await;
 
     // Get all locations used
     let mut location_ids = flights
@@ -387,13 +384,16 @@ pub async fn get(id: i32, database: data::Database, user: auth::AuthUser) -> Res
         })
         .await
         .map(|location| location.into());
-    let glider_name = database
-        .run({
-            let flight = flight.clone();
-            move |db| flight.glider_id.and_then(|id| data::get_glider_by_id(db, id))
-        })
-        .await
-        .map(|glider| glider.to_string());
+    let glider_name = match flight.glider_id {
+        Some(glider_id) => database
+            .run({
+                let user = user.clone();
+                move |db| data::get_glider_names_for_user(db, &user)
+            })
+            .await
+            .remove(&glider_id),
+        None => None,
+    };
 
     // Calculate duration
     let duration_seconds = match (flight.launch_time, flight.landing_time) {

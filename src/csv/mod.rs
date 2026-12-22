@@ -7,7 +7,11 @@ use diesel::PgConnection;
 use rocket::{routes, Route};
 use serde::{Deserialize, Serialize};
 
-use crate::{data, models::User};
+use crate::{
+    data,
+    glider_names::{glider_names, GliderNameParts},
+    models::User,
+};
 
 mod export;
 mod import;
@@ -29,15 +33,40 @@ pub fn api_routes() -> Vec<Route> {
 /// Used by both import (name → ID) and export (ID → name), so that exported
 /// files can be re-imported. If several entries share a name, the first one
 /// wins.
-struct NameTable(Vec<(i32, String)>);
+struct NameTable(Vec<NameEntry>);
+
+struct NameEntry {
+    id: i32,
+    name: String,
+    /// Other names accepted on import if they match only this entry, e.g.
+    /// glider names from older exports
+    aliases: Vec<String>,
+}
 
 impl NameTable {
-    /// All gliders of the user, named "<manufacturer> <model>".
+    /// All gliders of the user, named as described in
+    /// [`glider_names`](crate::glider_names).
+    ///
+    /// Older exports named gliders "<manufacturer> <model>" or, when the name
+    /// is shared with other gliders, without the suffix. These names are
+    /// accepted on import as long as they match only one glider.
     fn for_gliders(conn: &mut PgConnection, user: &User) -> Self {
+        let gliders = data::get_gliders_for_user(conn, user);
+        let names = glider_names(gliders.iter().map(Into::into));
         Self(
-            data::get_gliders_for_user(conn, user)
-                .into_iter()
-                .map(|glider| (glider.id, format!("{} {}", glider.manufacturer, glider.model)))
+            gliders
+                .iter()
+                .map(|glider| {
+                    let parts = GliderNameParts::from(glider);
+                    NameEntry {
+                        id: glider.id,
+                        name: names[&glider.id].clone(),
+                        aliases: vec![
+                            parts.base_name(),
+                            format!("{} {}", glider.manufacturer, glider.model),
+                        ],
+                    }
+                })
                 .collect(),
         )
     }
@@ -47,21 +76,33 @@ impl NameTable {
         Self(
             data::get_locations_for_user(conn, user)
                 .into_iter()
-                .map(|location| (location.id, location.name))
+                .map(|location| NameEntry {
+                    id: location.id,
+                    name: location.name,
+                    aliases: vec![],
+                })
                 .collect(),
         )
     }
 
     fn id_for_name(&self, name: &str) -> Option<i32> {
-        self.0
+        if let Some(entry) = self.0.iter().find(|entry| entry.name == name) {
+            return Some(entry.id);
+        }
+        let mut alias_matches = self
+            .0
             .iter()
-            .find_map(|(id, entry_name)| (entry_name == name).then_some(*id))
+            .filter(|entry| entry.aliases.iter().any(|alias| alias == name));
+        match (alias_matches.next(), alias_matches.next()) {
+            (Some(entry), None) => Some(entry.id),
+            _ => None,
+        }
     }
 
     fn name_for_id(&self, id: i32) -> Option<&str> {
         self.0
             .iter()
-            .find_map(|(entry_id, name)| (*entry_id == id).then_some(name.as_str()))
+            .find_map(|entry| (entry.id == id).then_some(entry.name.as_str()))
     }
 }
 

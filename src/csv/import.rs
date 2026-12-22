@@ -667,6 +667,54 @@ mod tests {
     }
 
     #[test]
+    fn analyze_csv_glider_names() {
+        let ctx = DbTestContext::new();
+        let mut add_glider = |manufacturer: &str, model: &str, size: &str, serial_number: Option<&str>| {
+            data::create_glider(
+                &mut ctx.force_get_conn(),
+                NewGlider {
+                    user_id: ctx.testuser1.user.id,
+                    manufacturer: manufacturer.into(),
+                    model: model.into(),
+                    size: Some(size.into()),
+                    serial_number: serial_number.map(Into::into),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+            .id
+        };
+        let xi_23_first = add_glider("Advance", "Xi", "23", Some("XI-1234"));
+        let _xi_23_second = add_glider("Advance", "Xi", "23", None);
+        let xi_21 = add_glider("Advance", "Xi", "21", None);
+        let pi = add_glider("Advance", "Pi 3", "23", None);
+
+        let result = analyze(
+            "number,glider\n\
+             1,\"Advance Xi (23, XI-1234)\"\n\
+             2,Advance Xi (21)\n\
+             3,Advance Pi 3\n\
+             4,Advance Xi (23)\n\
+             5,Advance Xi",
+            Some(ctx),
+        );
+        let glider_ids: Vec<_> = result.flights.iter().map(|flight| flight.glider_id).collect();
+        assert_eq!(
+            glider_ids,
+            [
+                // Full name
+                Some(xi_23_first),
+                Some(xi_21),
+                // Name without size from older exports, matches only one glider
+                Some(pi),
+                // Ambiguous names
+                None,
+                None,
+            ]
+        );
+    }
+
+    #[test]
     fn analyze_csv_unknown_locations() {
         let result = analyze("number,launch_site,landing_site\n42,Züri,Rappi", None);
         assert_eq!(

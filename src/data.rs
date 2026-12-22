@@ -1,4 +1,4 @@
-use std::fmt;
+use std::{collections::HashMap, fmt};
 
 use diesel::{
     dsl::{count, exists, select},
@@ -14,6 +14,7 @@ use rocket_sync_db_pools::database;
 use serde::Serialize;
 
 use crate::{
+    glider_names,
     models::{
         Flight, Glider, GliderEvent, GliderEventType, GliderWithStats, Igc, Location, LocationWithCount,
         LocationWithDistance, NewFlight, NewGlider, NewGliderEvent, NewLocation, User,
@@ -185,6 +186,13 @@ pub fn get_gliders_for_user(conn: &mut PgConnection, user: &User) -> Vec<Glider>
     Glider::belonging_to(user)
         .load(conn)
         .expect("Error loading gliders")
+}
+
+/// The unique names of all gliders of a user, by glider ID. See
+/// [`glider_names`](crate::glider_names) for the naming scheme.
+pub fn get_glider_names_for_user(conn: &mut PgConnection, user: &User) -> HashMap<i32, String> {
+    let gliders = get_gliders_for_user(conn, user);
+    glider_names::glider_names(gliders.iter().map(Into::into))
 }
 
 /// Build the query for gliders with flight statistics and the next
@@ -666,11 +674,8 @@ pub fn create_glider(conn: &mut PgConnection, glider: NewGlider) -> QueryResult<
 }
 
 /// Save an updated glider in the database.
-pub fn update_glider(conn: &mut PgConnection, glider: &Glider) {
-    diesel::update(glider)
-        .set(glider)
-        .execute(conn)
-        .expect("Could not update glider");
+pub fn update_glider(conn: &mut PgConnection, glider: &Glider) -> QueryResult<()> {
+    diesel::update(glider).set(glider).execute(conn).map(|_| ())
 }
 
 /// Update the "last glider" of a user.

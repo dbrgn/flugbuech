@@ -18,8 +18,7 @@
     <li><a href={resolve('gliders/')}>{$i18n.t('navigation.gliders')}</a></li>
     <li class="is-active">
       <a href={resolve(`gliders/${data.glider.id}/edit/`)} aria-current="page">
-        {data.glider.manufacturer}
-        {data.glider.model}
+        {data.glider.name}
       </a>
     </li>
   </ul>
@@ -30,10 +29,7 @@
 <GliderForm glider={data.glider}>
   <svelte:fragment slot="title">
     <h2 class="title is-2">
-      {$i18n.t('glider.title--edit-glider', {
-        manufacturer: data.glider.manufacturer,
-        model: data.glider.model,
-      })}
+      {$i18n.t('glider.title--edit-glider', {name: data.glider.name})}
     </h2>
     <p class="notification is-info is-light history-hint">
       <i class="fa-solid fa-circle-info"></i>&nbsp;

@@ -51,6 +51,8 @@ export const GLIDER_CERTIFICATIONS: readonly GliderCertification[] =
 
 const SCHEMA_API_GLIDER = z.object({
     id: z.number(),
+    /** Unique name, e.g. "Advance Xi (23)", with a suffix if several gliders share it */
+    name: z.string(),
     manufacturer: z.string(),
     model: z.string(),
     since: z.string().optional(),

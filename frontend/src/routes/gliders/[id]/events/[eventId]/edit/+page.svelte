@@ -17,8 +17,7 @@
     <li><a href={resolve('gliders/')}>{$i18n.t('navigation.gliders')}</a></li>
     <li>
       <a href={resolve(`gliders/${data.glider.id}/`)}>
-        {data.glider.manufacturer}
-        {data.glider.model}
+        {data.glider.name}
       </a>
     </li>
     <li class="is-active">

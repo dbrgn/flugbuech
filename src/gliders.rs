@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     auth, data,
+    glider_names::glider_names,
     models::{Glider, GliderCertification, GliderEventType, GliderWithStats, NewGlider},
     normalize_optional_text,
     responders::{ApiError, RocketError},
@@ -107,6 +108,8 @@ impl GliderCreateUpdateForm {
 #[serde(rename_all = "camelCase")]
 pub struct ApiGlider {
     id: i32,
+    /// Unique name, see [`glider_names`](crate::glider_names)
+    name: String,
     manufacturer: String,
     model: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -166,10 +169,11 @@ pub struct ApiInspectionSource {
     event_date: civil::Date,
 }
 
-impl From<GliderWithStats> for ApiGlider {
-    fn from(glider: GliderWithStats) -> Self {
+impl ApiGlider {
+    fn new(glider: GliderWithStats, name: String) -> Self {
         ApiGlider {
             id: glider.id,
+            name,
             manufacturer: glider.manufacturer,
             model: glider.model,
             since: glider.since.map(|date| date.to_string()),
@@ -233,6 +237,26 @@ pub struct ApiGliders {
     last_glider_id: Option<i32>,
 }
 
+/// Map a database error from saving a glider to an API error.
+///
+/// A unique violation means that the user already has a glider with the same
+/// serial number.
+fn glider_save_error(error: DieselError, action: &str) -> (Status, Json<RocketError>) {
+    if let DieselError::DatabaseError(DatabaseErrorKind::UniqueViolation, _) = error {
+        return RocketError::new(
+            Status::Conflict,
+            "Conflict",
+            "You already have a glider with the same serial number.",
+        );
+    }
+    error!("Could not {action} glider: {error:?}");
+    RocketError::new(
+        Status::InternalServerError,
+        "InternalServerError",
+        "Internal server error",
+    )
+}
+
 // API endpoints
 
 #[get("/gliders")]
@@ -240,14 +264,19 @@ pub async fn list(database: data::Database, user: auth::AuthUser) -> Json<ApiGli
     let user = user.into_inner();
 
     // Get all gliders for user
-    let gliders: Vec<ApiGlider> = database
+    let gliders = database
         .run({
             let user = user.clone();
             move |db| data::get_gliders_with_stats_for_user(db, &user)
         })
-        .await
+        .await;
+    let mut names = glider_names(gliders.iter().map(Into::into));
+    let gliders = gliders
         .into_iter()
-        .map(Into::into)
+        .map(|glider| {
+            let name = names.remove(&glider.id).unwrap_or_default();
+            ApiGlider::new(glider, name)
+        })
         .collect();
 
     Json(ApiGliders {
@@ -283,26 +312,12 @@ pub async fn add(
     let glider = form.into_new_glider(user.id);
 
     // Create database entry
-    match database.run(move |db| data::create_glider(db, glider)).await {
-        Ok(_) => {
-            // Glider created
-            log::info!("Created glider for user {}", user.id);
-            Ok(Status::Created)
-        }
-        Err(DieselError::DatabaseError(DatabaseErrorKind::UniqueViolation, _info)) => Err(RocketError::new(
-            Status::Conflict,
-            "Conflict",
-            "You can't add the same glider twice.",
-        )),
-        Err(other) => {
-            error!("Could not create glider: {:?}", other);
-            Err(RocketError::new(
-                Status::InternalServerError,
-                "InternalServerError",
-                "Internal server error",
-            ))
-        }
-    }
+    database
+        .run(move |db| data::create_glider(db, glider))
+        .await
+        .map_err(|e| glider_save_error(e, "create"))?;
+    log::info!("Created glider for user {}", user.id);
+    Ok(Status::Created)
 }
 
 #[post("/gliders", rank = 2)]
@@ -316,26 +331,34 @@ pub async fn edit(
     database: data::Database,
     id: i32,
     data: Json<GliderCreateUpdateForm>,
-) -> Result<Status, Status> {
+) -> Result<Status, (Status, Json<RocketError>)> {
     let user = user.into_inner();
 
     // Validate
     let form = data.into_inner();
     if let Err(reason) = form.validate() {
         log::info!("Rejected glider request: {reason}");
-        return Err(Status::UnprocessableEntity);
+        return Err(RocketError::new(
+            Status::UnprocessableEntity,
+            "UnprocessableEntity",
+            reason,
+        ));
     }
 
     // Get glider
     let glider = database
         .run(move |db| data::get_glider_by_id(db, id))
         .await
-        .ok_or(Status::NotFound)?;
+        .ok_or_else(|| RocketError::new(Status::NotFound, "NotFound", "Glider not found"))?;
 
     // Ownership check
     if glider.user_id != user.id {
         // TODO: Don't leak this information, use ApiError::NotFound instead
-        return Err(Status::Forbidden);
+        return Err(RocketError::new(
+            Status::Forbidden,
+            "Forbidden",
+            "This glider belongs to another user",
+        ));
     }
 
     // Update model
@@ -361,7 +384,10 @@ pub async fn edit(
     };
 
     // Update database
-    database.run(move |db| data::update_glider(db, &glider)).await;
+    database
+        .run(move |db| data::update_glider(db, &glider))
+        .await
+        .map_err(|e| glider_save_error(e, "update"))?;
     Ok(Status::NoContent)
 }
 
@@ -485,18 +511,7 @@ mod tests {
         assert_eq!(g[0].manufacturer, "Advance");
         assert_eq!(g[0].model, "Epsilon 8");
 
-        // Cannot add a glider twice
-        let resp = add_glider!(
-            r#"{"manufacturer": "Advance", "model": "Epsilon 8"}"#,
-            ctx.auth_cookie_user1()
-        );
-        assert_eq!(resp.status(), Status::Conflict);
-        assert_eq!(
-            data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user).len(),
-            1,
-        );
-
-        // ...but another user can!
+        // Another user can add the same glider
         assert_eq!(
             data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser2.user).len(),
             0,
@@ -510,6 +525,90 @@ mod tests {
             data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser2.user).len(),
             1,
         );
+    }
+
+    #[test]
+    fn glider_names_and_serial_number_uniqueness() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+
+        macro_rules! save_glider {
+            ($url:expr, $body:expr, $cookie:expr) => {
+                client
+                    .post($url)
+                    .header(ContentType::JSON)
+                    .body($body)
+                    .private_cookie($cookie)
+                    .cookie(ctx.username_cookie())
+                    .dispatch()
+            };
+        }
+        let error_reason = |resp: rocket::local::blocking::LocalResponse| {
+            let body: rocket::serde::json::Value = resp.into_json().unwrap();
+            body["error"]["reason"].as_str().unwrap().to_owned()
+        };
+
+        // The same model can be added several times, e.g. when buying it again
+        for body in [
+            r#"{"manufacturer": "Advance", "model": "Xi", "size": "21"}"#,
+            r#"{"manufacturer": "Advance", "model": "Xi", "size": "23", "serialNumber": "XI-1234"}"#,
+            r#"{"manufacturer": "Advance", "model": "Xi", "size": "23", "since": "2024-03-01"}"#,
+        ] {
+            let resp = save_glider!("/gliders", body, ctx.auth_cookie_user1());
+            assert_eq!(resp.status(), Status::Created, "add {body}");
+        }
+
+        // Gliders with the same name get a suffix to tell them apart
+        let resp = client
+            .get("/gliders")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        let mut names: Vec<_> = resp
+            .into_json::<ApiGliders>()
+            .unwrap()
+            .gliders
+            .into_iter()
+            .map(|glider| glider.name)
+            .collect();
+        names.sort();
+        assert_eq!(
+            names,
+            [
+                "Advance Xi (21)",
+                "Advance Xi (23, 2024)",
+                "Advance Xi (23, XI-1234)"
+            ]
+        );
+
+        // The serial number is unique per user
+        let duplicate = r#"{"manufacturer": "Advance", "model": "Pi 3", "serialNumber": "XI-1234"}"#;
+        let resp = save_glider!("/gliders", duplicate, ctx.auth_cookie_user1());
+        assert_eq!(resp.status(), Status::Conflict);
+        assert_eq!(error_reason(resp), "Conflict");
+        let resp = save_glider!("/gliders", duplicate, ctx.auth_cookie_user2());
+        assert_eq!(resp.status(), Status::Created);
+
+        // Editing a glider into a duplicate is a conflict, not a server error
+        let gliders = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        let xi_21 = gliders.iter().find(|g| g.size.as_deref() == Some("21")).unwrap();
+        let resp = save_glider!(
+            format!("/gliders/{}", xi_21.id),
+            r#"{"manufacturer": "Advance", "model": "Xi", "size": "21", "serialNumber": "XI-1234"}"#,
+            ctx.auth_cookie_user1()
+        );
+        assert_eq!(resp.status(), Status::Conflict);
+        assert_eq!(error_reason(resp), "Conflict");
+        let unchanged = data::get_glider_by_id(&mut ctx.force_get_conn(), xi_21.id).unwrap();
+        assert_eq!(unchanged.serial_number, None);
+
+        // A free serial number works
+        let resp = save_glider!(
+            format!("/gliders/{}", xi_21.id),
+            r#"{"manufacturer": "Advance", "model": "Xi", "size": "21", "serialNumber": "XI-5678"}"#,
+            ctx.auth_cookie_user1()
+        );
+        assert_eq!(resp.status(), Status::NoContent);
     }
 
     #[test]

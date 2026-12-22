@@ -148,8 +148,7 @@
     <li><a href={resolve('gliders/')}>{$i18n.t('navigation.gliders')}</a></li>
     <li class="is-active">
       <a href={resolve(`gliders/${data.glider.id}/`)} aria-current="page">
-        {data.glider.manufacturer}
-        {data.glider.model}
+        {data.glider.name}
       </a>
     </li>
   </ul>
@@ -157,7 +156,7 @@
 
 <Flashes bind:this={flashes} />
 
-<h2 class="title is-2">{glider.manufacturer} {glider.model}</h2>
+<h2 class="title is-2">{glider.name}</h2>
 
 <div class="is-flex is-justify-content-space-between mb-5">
   <div class="left">
