@@ -12,7 +12,8 @@
   import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
 
-  import type {Glider} from './api';
+  import {GLIDER_CERTIFICATIONS, type Glider, type GliderCertification} from './api';
+  import {gliderCertificationLabel, YEAR_OF_MANUFACTURE_RANGE} from './glider-details';
 
   // Props
   export let glider: Glider | undefined = undefined;
@@ -25,6 +26,14 @@
   let source: string = glider?.source ?? '';
   let cost: number | null = glider?.cost ?? null;
   let comment: string = glider?.comment ?? '';
+  let serialNumber: string = glider?.serialNumber ?? '';
+  let size: string = glider?.size ?? '';
+  let color: string = glider?.color ?? '';
+  let certification: GliderCertification | null = glider?.certification ?? null;
+  let weightRange: string = glider?.weightRange ?? '';
+  let yearOfManufacture: number | null = glider?.yearOfManufacture ?? null;
+  let priorFlights: number | null = glider?.priorFlights ?? null;
+  let priorHours: number | null = glider?.priorHours ?? null;
 
   // Warn before leaving with unsaved changes
   const unsavedChanges = guardUnsavedChanges(() => [
@@ -35,10 +44,29 @@
     source,
     cost,
     comment,
+    serialNumber,
+    size,
+    color,
+    certification,
+    weightRange,
+    yearOfManufacture,
+    priorFlights,
+    priorHours,
   ]);
 
   // Validation
-  const fields = ['manufacturer', 'model', 'since', 'until', 'source', 'cost', 'comment'] as const;
+  const fields = [
+    'manufacturer',
+    'model',
+    'since',
+    'until',
+    'source',
+    'cost',
+    'comment',
+    'yearOfManufacture',
+    'priorFlights',
+    'priorHours',
+  ] as const;
   let fieldErrors: Record<(typeof fields)[number], string | undefined> = {
     manufacturer: undefined,
     model: undefined,
@@ -47,6 +75,9 @@
     source: undefined,
     cost: undefined,
     comment: undefined,
+    yearOfManufacture: undefined,
+    priorFlights: undefined,
+    priorHours: undefined,
   };
   function validateManufacturer(): void {
     fieldErrors = {
@@ -80,10 +111,43 @@
     };
   }
   $: reactive(validateCost, [cost]);
+  function isNonNegativeInteger(value: number | null): boolean {
+    return value === null || (Number.isInteger(value) && value >= 0);
+  }
+  function validateYearOfManufacture(): void {
+    const {min, max} = YEAR_OF_MANUFACTURE_RANGE;
+    fieldErrors = {
+      ...fieldErrors,
+      yearOfManufacture:
+        yearOfManufacture !== null &&
+        !(
+          Number.isInteger(yearOfManufacture) &&
+          yearOfManufacture >= min &&
+          yearOfManufacture <= max
+        )
+          ? $i18n.t('glider.warning--year-of-manufacture-invalid', {min, max})
+          : undefined,
+    };
+  }
+  $: reactive(validateYearOfManufacture, [yearOfManufacture]);
+  function validatePriorUse(): void {
+    fieldErrors = {
+      ...fieldErrors,
+      priorFlights: isNonNegativeInteger(priorFlights)
+        ? undefined
+        : $i18n.t('glider.warning--prior-flights-invalid'),
+      priorHours: isNonNegativeInteger(priorHours)
+        ? undefined
+        : $i18n.t('glider.warning--prior-hours-invalid'),
+    };
+  }
+  $: reactive(validatePriorUse, [priorFlights, priorHours]);
   function validateAll(): void {
     validateManufacturer();
     validateModel();
     validateCost();
+    validateYearOfManufacture();
+    validatePriorUse();
   }
   function resetErrors(): void {
     for (const field of fields) {
@@ -114,6 +178,14 @@
           source,
           cost,
           comment,
+          serialNumber,
+          size,
+          color,
+          certification,
+          weightRange,
+          yearOfManufacture,
+          priorFlights,
+          priorHours,
         });
         switch (response.status) {
           case 201:
@@ -250,6 +322,132 @@
 
     <div class="columns">
       <div class="column">
+        <label class="label" for="size">{$i18n.t('glider.title--size')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input class="input" type="text" id="size" name="size" bind:value={size} />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-ruler"></i>
+            </div>
+            <p class="formhint">
+              {$i18n.t('glider.hint--size')}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="column">
+        <label class="label" for="color">{$i18n.t('glider.title--color')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input class="input" type="text" id="color" name="color" bind:value={color} />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-palette"></i>
+            </div>
+            <p class="formhint">
+              {$i18n.t('glider.hint--color')}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="column">
+        <label class="label" for="certification">{$i18n.t('glider.title--certification')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <div class="select is-fullwidth">
+              <select id="certification" name="certification" bind:value={certification}>
+                <option value={null}>{$i18n.t('glider.certification--none')}</option>
+                {#each GLIDER_CERTIFICATIONS as option (option)}
+                  <option value={option}>{gliderCertificationLabel(option, $i18n)}</option>
+                {/each}
+              </select>
+            </div>
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-certificate"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="column">
+        <label class="label" for="weightRange">{$i18n.t('glider.title--weight-range')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input
+              class="input"
+              type="text"
+              id="weightRange"
+              name="weightRange"
+              bind:value={weightRange}
+            />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-weight-hanging"></i>
+            </div>
+            <p class="formhint">
+              {$i18n.t('glider.hint--weight-range')}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="column">
+        <label class="label" for="serialNumber">{$i18n.t('glider.title--serial-number')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input
+              class="input"
+              type="text"
+              id="serialNumber"
+              name="serialNumber"
+              bind:value={serialNumber}
+            />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-barcode"></i>
+            </div>
+            <p class="formhint">
+              {$i18n.t('glider.hint--serial-number')}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="column">
+        <label class="label" for="yearOfManufacture">
+          {$i18n.t('glider.title--year-of-manufacture')}
+        </label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input
+              class="input"
+              class:error={fieldErrors.yearOfManufacture !== undefined}
+              type="number"
+              min={YEAR_OF_MANUFACTURE_RANGE.min}
+              max={YEAR_OF_MANUFACTURE_RANGE.max}
+              step="1"
+              id="yearOfManufacture"
+              name="yearOfManufacture"
+              bind:value={yearOfManufacture}
+            />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-industry"></i>
+            </div>
+            <p class="formhint">
+              {$i18n.t('glider.hint--year-of-manufacture')}
+            </p>
+          </div>
+        </div>
+        {#if fieldErrors.yearOfManufacture !== undefined}
+          <div class="field-error in-column">
+            {$i18n.t('common.error', {message: fieldErrors.yearOfManufacture})}
+          </div>
+        {/if}
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="column">
         <label class="label" for="since">{$i18n.t('glider.title--since')}</label>
         <div class="field">
           <div class="control has-icons-left">
@@ -354,6 +552,60 @@
       </div>
     </div>
 
+    <div class="columns">
+      <div class="column">
+        <label class="label" for="priorFlights">{$i18n.t('glider.title--prior-flights')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input
+              class="input"
+              class:error={fieldErrors.priorFlights !== undefined}
+              type="number"
+              min="0"
+              step="1"
+              id="priorFlights"
+              name="priorFlights"
+              bind:value={priorFlights}
+            />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-plane-departure"></i>
+            </div>
+          </div>
+        </div>
+        {#if fieldErrors.priorFlights !== undefined}
+          <div class="field-error in-column">
+            {$i18n.t('common.error', {message: fieldErrors.priorFlights})}
+          </div>
+        {/if}
+      </div>
+      <div class="column">
+        <label class="label" for="priorHours">{$i18n.t('glider.title--prior-hours')}</label>
+        <div class="field">
+          <div class="control has-icons-left">
+            <input
+              class="input"
+              class:error={fieldErrors.priorHours !== undefined}
+              type="number"
+              min="0"
+              step="1"
+              id="priorHours"
+              name="priorHours"
+              bind:value={priorHours}
+            />
+            <div class="icon is-small is-left">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+          </div>
+        </div>
+        {#if fieldErrors.priorHours !== undefined}
+          <div class="field-error in-column">
+            {$i18n.t('common.error', {message: fieldErrors.priorHours})}
+          </div>
+        {/if}
+      </div>
+    </div>
+    <p class="formhint prior-hint">{$i18n.t('glider.hint--prior-use')}</p>
+
     <label class="label" for="comment">{$i18n.t('glider.title--comment')}</label>
     <div class="field">
       <div class="control">
@@ -391,6 +643,11 @@
   }
 
   .field-error:not(.in-column) {
+    margin-bottom: 12px;
+  }
+
+  .prior-hint {
+    margin-top: -12px;
     margin-bottom: 12px;
   }
 </style>

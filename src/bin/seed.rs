@@ -13,7 +13,7 @@ use anyhow::{bail, Context, Result};
 use diesel::{prelude::*, PgConnection};
 use flugbuech_api::{
     data, migrate,
-    models::{GliderEventType, NewFlight, NewGlider, NewGliderEvent, NewLocation},
+    models::{GliderCertification, GliderEventType, NewFlight, NewGlider, NewGliderEvent, NewLocation},
     schema::users,
     utc_date, utc_timestamp,
 };
@@ -117,46 +117,64 @@ const LAUNCHES: &[Launch] = &[
     Launch { site: "niesen", weight: 1, xc: 0.0, hikeandfly: true, landings: &[("muelenen", 1)] },
 ];
 
-/// Gliders: (manufacturer, model, since, until, cost, source, hike & fly glider)
-type GliderDef = (
-    &'static str,
-    &'static str,
-    (i16, i8, i8),
-    Option<(i16, i8, i8)>,
-    i32,
-    &'static str,
-    bool,
-);
+/// A glider of the demo user.
+struct GliderDef {
+    manufacturer: &'static str,
+    model: &'static str,
+    since: (i16, i8, i8),
+    until: Option<(i16, i8, i8)>,
+    cost: i32,
+    source: &'static str,
+    /// Used for hike & fly flights
+    hikeandfly: bool,
+    serial_number: &'static str,
+    size: &'static str,
+    color: &'static str,
+    certification: GliderCertification,
+    /// Certified takeoff weight range
+    weight_range: &'static str,
+    year_of_manufacture: i32,
+    /// Flights and hours by a previous owner
+    prior: Option<(i32, i32)>,
+}
+
+#[rustfmt::skip]
 const GLIDERS: &[GliderDef] = &[
-    (
-        "Advance",
-        "Alpha 7",
-        (2015, 4, 1),
-        Some((2017, 5, 31)),
-        3200,
-        "Flugschule, gebraucht",
-        false,
-    ),
-    (
-        "Ozone",
-        "Rush 5",
-        (2017, 6, 1),
-        Some((2020, 4, 30)),
-        4100,
-        "Händler",
-        false,
-    ),
-    (
-        "Advance",
-        "Iota DLS",
-        (2020, 5, 1),
-        Some((2023, 2, 28)),
-        4600,
-        "Händler",
-        false,
-    ),
-    ("Niviuk", "Klimber 3P", (2023, 3, 1), None, 5900, "Händler", false),
-    ("Advance", "Pi 3", (2019, 6, 1), None, 3500, "Testival", true),
+    GliderDef {
+        manufacturer: "Advance", model: "Alpha 7", since: (2015, 4, 1), until: Some((2017, 5, 31)),
+        cost: 3200, source: "Flugschule, gebraucht", hikeandfly: false,
+        serial_number: "A7-26-1304-118", size: "26", color: "Blau / Weiss",
+        certification: GliderCertification::EnA, weight_range: "75-95 kg", year_of_manufacture: 2013,
+        prior: Some((140, 45)),
+    },
+    GliderDef {
+        manufacturer: "Ozone", model: "Rush 5", since: (2017, 6, 1), until: Some((2020, 4, 30)),
+        cost: 4100, source: "Händler", hikeandfly: false,
+        serial_number: "OZ-RU5-MS-17-2231", size: "MS", color: "Rot",
+        certification: GliderCertification::EnB, weight_range: "75-95 kg", year_of_manufacture: 2017,
+        prior: None,
+    },
+    GliderDef {
+        manufacturer: "Advance", model: "Iota DLS", since: (2020, 5, 1), until: Some((2023, 2, 28)),
+        cost: 4600, source: "Händler", hikeandfly: false,
+        serial_number: "IDLS-25-2003-457", size: "25", color: "Petrol",
+        certification: GliderCertification::EnB, weight_range: "75-95 kg", year_of_manufacture: 2020,
+        prior: None,
+    },
+    GliderDef {
+        manufacturer: "Niviuk", model: "Klimber 3P", since: (2023, 3, 1), until: None,
+        cost: 5900, source: "Händler", hikeandfly: false,
+        serial_number: "NK3P-22-0231-0094", size: "22", color: "Gelb / Schwarz",
+        certification: GliderCertification::EnD, weight_range: "75-92 kg", year_of_manufacture: 2023,
+        prior: None,
+    },
+    GliderDef {
+        manufacturer: "Advance", model: "Pi 3", since: (2019, 6, 1), until: None,
+        cost: 3500, source: "Testival", hikeandfly: true,
+        serial_number: "PI3-23-1810-772", size: "23", color: "Weiss / Grün",
+        certification: GliderCertification::EnB, weight_range: "60-90 kg", year_of_manufacture: 2018,
+        prior: Some((12, 6)),
+    },
 ];
 
 /// Glider events: (glider model, type, date, performed by, cost, notes,
@@ -394,24 +412,32 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
     // Gliders
     let mut gliders = Vec::new();
     let mut glider_ids = HashMap::new();
-    for &(manufacturer, model, since, until, cost, source, hikeandfly) in GLIDERS {
-        let since = date(since);
-        let until = until.map(date);
+    for def in GLIDERS {
+        let since = date(def.since);
+        let until = def.until.map(date);
         let glider = data::create_glider(
             conn,
             NewGlider {
                 user_id: user.id,
-                manufacturer: manufacturer.into(),
-                model: model.into(),
+                manufacturer: def.manufacturer.into(),
+                model: def.model.into(),
                 since: Some(since),
                 until,
-                source: Some(source.into()),
-                cost: Some(cost),
+                source: Some(def.source.into()),
+                cost: Some(def.cost),
                 comment: None,
+                serial_number: Some(def.serial_number.into()),
+                size: Some(def.size.into()),
+                color: Some(def.color.into()),
+                certification: Some(def.certification),
+                weight_range: Some(def.weight_range.into()),
+                year_of_manufacture: Some(def.year_of_manufacture),
+                prior_flights: def.prior.map(|(flights, _)| flights),
+                prior_hours: def.prior.map(|(_, hours)| hours),
             },
         )?;
-        gliders.push((glider.id, since, until, hikeandfly));
-        glider_ids.insert(model, glider.id);
+        gliders.push((glider.id, since, until, def.hikeandfly));
+        glider_ids.insert(def.model, glider.id);
     }
 
     // Glider events

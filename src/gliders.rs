@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     auth, data,
-    models::{GliderEventType, GliderWithStats, NewGlider},
+    models::{Glider, GliderCertification, GliderEventType, GliderWithStats, NewGlider},
+    normalize_optional_text,
     responders::{ApiError, RocketError},
 };
 
@@ -28,6 +29,76 @@ pub struct GliderCreateUpdateForm {
     cost: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     comment: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    serial_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    size: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    certification: Option<GliderCertification>,
+    /// Certified takeoff weight range, e.g. "75-95 kg"
+    #[serde(skip_serializing_if = "Option::is_none")]
+    weight_range: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    year_of_manufacture: Option<i32>,
+    /// Flights before the glider was logged here
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prior_flights: Option<i32>,
+    /// Whole flight hours before the glider was logged here
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prior_hours: Option<i32>,
+}
+
+/// Range of plausible years of manufacture, also enforced by a database
+/// constraint.
+const YEAR_OF_MANUFACTURE_RANGE: std::ops::RangeInclusive<i32> = 1900..=2100;
+
+impl GliderCreateUpdateForm {
+    /// Check the value ranges, returning the reason if they are invalid.
+    fn validate(&self) -> Result<(), &'static str> {
+        if self.cost.is_some_and(|cost| cost < 0) {
+            return Err("negative cost");
+        }
+        if self
+            .year_of_manufacture
+            .is_some_and(|year| !YEAR_OF_MANUFACTURE_RANGE.contains(&year))
+        {
+            return Err("year of manufacture out of range");
+        }
+        if self.prior_flights.is_some_and(|flights| flights < 0)
+            || self.prior_hours.is_some_and(|hours| hours < 0)
+        {
+            return Err("negative prior flights or hours");
+        }
+        Ok(())
+    }
+
+    /// The glider values to store for this form, with normalized texts.
+    fn into_new_glider(self, user_id: i32) -> NewGlider {
+        NewGlider {
+            user_id,
+            manufacturer: self.manufacturer,
+            model: self.model,
+            since: self
+                .since
+                .and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
+            until: self
+                .until
+                .and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
+            source: normalize_optional_text(self.source),
+            cost: self.cost,
+            comment: normalize_optional_text(self.comment),
+            serial_number: normalize_optional_text(self.serial_number),
+            size: normalize_optional_text(self.size),
+            color: normalize_optional_text(self.color),
+            certification: self.certification,
+            weight_range: normalize_optional_text(self.weight_range),
+            year_of_manufacture: self.year_of_manufacture,
+            prior_flights: self.prior_flights,
+            prior_hours: self.prior_hours,
+        }
+    }
 }
 
 // API types
@@ -48,6 +119,25 @@ pub struct ApiGlider {
     cost: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     comment: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    serial_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    size: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    certification: Option<GliderCertification>,
+    /// Certified takeoff weight range, e.g. "75-95 kg"
+    #[serde(skip_serializing_if = "Option::is_none")]
+    weight_range: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    year_of_manufacture: Option<i32>,
+    /// Flights before the glider was logged here
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prior_flights: Option<i32>,
+    /// Whole flight hours before the glider was logged here
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prior_hours: Option<i32>,
     stats: ApiGliderStats,
     #[serde(skip_serializing_if = "Option::is_none")]
     next_inspection: Option<ApiNextInspection>,
@@ -87,6 +177,14 @@ impl From<GliderWithStats> for ApiGlider {
             source: glider.source,
             cost: glider.cost,
             comment: glider.comment,
+            serial_number: glider.serial_number,
+            size: glider.size,
+            color: glider.color,
+            certification: glider.certification,
+            weight_range: glider.weight_range,
+            year_of_manufacture: glider.year_of_manufacture,
+            prior_flights: glider.prior_flights,
+            prior_hours: glider.prior_hours,
             stats: ApiGliderStats {
                 flights: glider.flights,
                 seconds: glider.seconds,
@@ -172,28 +270,17 @@ pub async fn add(
     log::debug!("gliders::add");
     let user = user.into_inner();
 
-    // Destructure data
-    let GliderCreateUpdateForm {
-        manufacturer,
-        model,
-        since,
-        until,
-        source,
-        cost,
-        comment,
-    } = data.into_inner();
-
-    // Create model
-    let glider = NewGlider {
-        user_id: user.id,
-        manufacturer,
-        model,
-        since: since.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
-        until: until.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
-        source,
-        cost,
-        comment,
-    };
+    // Validate and create model
+    let form = data.into_inner();
+    if let Err(reason) = form.validate() {
+        log::info!("Rejected glider request: {reason}");
+        return Err(RocketError::new(
+            Status::UnprocessableEntity,
+            "UnprocessableEntity",
+            reason,
+        ));
+    }
+    let glider = form.into_new_glider(user.id);
 
     // Create database entry
     match database.run(move |db| data::create_glider(db, glider)).await {
@@ -232,8 +319,15 @@ pub async fn edit(
 ) -> Result<Status, Status> {
     let user = user.into_inner();
 
+    // Validate
+    let form = data.into_inner();
+    if let Err(reason) = form.validate() {
+        log::info!("Rejected glider request: {reason}");
+        return Err(Status::UnprocessableEntity);
+    }
+
     // Get glider
-    let mut glider = database
+    let glider = database
         .run(move |db| data::get_glider_by_id(db, id))
         .await
         .ok_or(Status::NotFound)?;
@@ -245,22 +339,26 @@ pub async fn edit(
     }
 
     // Update model
-    let GliderCreateUpdateForm {
-        manufacturer,
-        model,
-        since,
-        until,
-        source,
-        cost,
-        comment,
-    } = data.into_inner();
-    glider.manufacturer = manufacturer;
-    glider.model = model;
-    glider.since = since.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok());
-    glider.until = until.and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok());
-    glider.source = source;
-    glider.cost = cost;
-    glider.comment = comment;
+    let new = form.into_new_glider(glider.user_id);
+    let glider = Glider {
+        id: glider.id,
+        user_id: glider.user_id,
+        manufacturer: new.manufacturer,
+        model: new.model,
+        since: new.since,
+        until: new.until,
+        source: new.source,
+        cost: new.cost,
+        comment: new.comment,
+        serial_number: new.serial_number,
+        size: new.size,
+        color: new.color,
+        certification: new.certification,
+        weight_range: new.weight_range,
+        year_of_manufacture: new.year_of_manufacture,
+        prior_flights: new.prior_flights,
+        prior_hours: new.prior_hours,
+    };
 
     // Update database
     database.run(move |db| data::update_glider(db, &glider)).await;
@@ -452,6 +550,110 @@ mod tests {
         assert_eq!(g[0].source, Some("Flycenter".into()));
         assert_eq!(g[0].cost, Some(3344));
         assert_eq!(g[0].comment, Some("Sold it to Peter.".into()));
+    }
+
+    #[test]
+    fn add_and_edit_glider_details() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+
+        // Add glider with all details, and empty or whitespace-only texts
+        let resp = client
+            .post("/gliders")
+            .header(ContentType::JSON)
+            .body(
+                r#"{"manufacturer": "Advance", "model": "Iota DLS", "serialNumber": "IDLS-25-457",
+                    "size": "25", "color": " ", "source": "", "comment": " \n", "certification": "ltf_1_2",
+                    "weightRange": "75-95 kg", "yearOfManufacture": 2020, "priorFlights": 40, "priorHours": 25}"#,
+            )
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::Created);
+
+        // Returned by the API, with the empty texts dropped
+        let resp = client
+            .get("/gliders")
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        let gliders = resp.into_json::<ApiGliders>().unwrap().gliders;
+        let glider = &gliders[0];
+        assert_eq!(glider.serial_number.as_deref(), Some("IDLS-25-457"));
+        assert_eq!(glider.size.as_deref(), Some("25"));
+        assert_eq!(glider.color, None);
+        assert_eq!(glider.source, None);
+        assert_eq!(glider.comment, None);
+        assert_eq!(glider.certification, Some(GliderCertification::Ltf1_2));
+        assert_eq!(glider.weight_range.as_deref(), Some("75-95 kg"));
+        assert_eq!(glider.year_of_manufacture, Some(2020));
+        assert_eq!(glider.prior_flights, Some(40));
+        assert_eq!(glider.prior_hours, Some(25));
+        let id = glider.id;
+
+        // Editing replaces all details, clearing omitted ones
+        let resp = client
+            .post(format!("/gliders/{id}"))
+            .header(ContentType::JSON)
+            .body(r#"{"manufacturer": "Advance", "model": "Iota DLS", "color": "Petrol", "certification": "en_b"}"#)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::NoContent);
+        let g = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        assert_eq!(g[0].color, Some("Petrol".into()));
+        assert_eq!(g[0].certification, Some(GliderCertification::EnB));
+        assert_eq!(g[0].serial_number, None);
+        assert_eq!(g[0].weight_range, None);
+        assert_eq!(g[0].prior_hours, None);
+    }
+
+    #[test]
+    fn reject_invalid_glider_details() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let id = add_glider(&ctx);
+
+        for details in [
+            r#""cost": -1"#,
+            r#""yearOfManufacture": 1899"#,
+            r#""yearOfManufacture": 2101"#,
+            r#""priorFlights": -1"#,
+            r#""priorHours": -1"#,
+        ] {
+            let body = format!(r#"{{"manufacturer": "Gin", "model": "Bolero", {details}}}"#);
+            let resp = client
+                .post("/gliders")
+                .header(ContentType::JSON)
+                .body(&body)
+                .private_cookie(ctx.auth_cookie_user1())
+                .cookie(ctx.username_cookie())
+                .dispatch();
+            assert_eq!(resp.status(), Status::UnprocessableEntity, "add with {details}");
+            let resp = client
+                .post(format!("/gliders/{id}"))
+                .header(ContentType::JSON)
+                .body(&body)
+                .private_cookie(ctx.auth_cookie_user1())
+                .cookie(ctx.username_cookie())
+                .dispatch();
+            assert_eq!(resp.status(), Status::UnprocessableEntity, "edit with {details}");
+        }
+
+        // Unknown certifications are rejected while parsing
+        let resp = client
+            .post("/gliders")
+            .header(ContentType::JSON)
+            .body(r#"{"manufacturer": "Gin", "model": "Bolero", "certification": "load_test"}"#)
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(resp.status(), Status::UnprocessableEntity);
+
+        // Nothing was added or changed
+        let g = data::get_gliders_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
+        assert_eq!(g.len(), 1);
+        assert_eq!(g[0].model, "Enzo 2");
     }
 
     #[test]

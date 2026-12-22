@@ -23,6 +23,10 @@ Security.
   flight hours until the next inspection recorded with the latest official
   inspection, or with a professional inspection explicitly marked as counting
   toward it
+- Glider details: serial number, size, color, certification class (EN, CCC,
+  LTF), certified takeoff weight range and year of manufacture
+- Prior flights and flight hours of a glider, e.g. by a previous owner, shown
+  on the glider page together with the total including them
 
 ### Changed
 
@@ -38,6 +42,8 @@ Security.
 
 - Add side margins to the update notice on small screens
 - Return the correct 404 status code when requesting an invalid page
+- Store empty glider source and comment fields as empty, instead of
+  showing them as blank values
 
 ## [1.2.0] - 2026-12-17
 

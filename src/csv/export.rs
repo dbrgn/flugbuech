@@ -218,6 +218,7 @@ mod tests {
                 source: None,
                 cost: None,
                 comment: None,
+                ..Default::default()
             },
         )
         .unwrap();
@@ -295,6 +296,7 @@ mod tests {
                 source: None,
                 cost: None,
                 comment: None,
+                ..Default::default()
             },
         )
         .unwrap();

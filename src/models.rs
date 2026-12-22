@@ -56,7 +56,128 @@ pub struct Glider {
     pub cost: Option<i32>,
     /// Add arbitrary comments about this glider
     pub comment: Option<String>,
+    /// The serial number, as printed on the glider's label
+    pub serial_number: Option<String>,
+    /// The size, in the manufacturer's notation, e.g. "ML" or "23"
+    pub size: Option<String>,
+    /// The color or color scheme, e.g. "Red / white"
+    pub color: Option<String>,
+    /// The certification class, e.g. EN B
+    pub certification: Option<GliderCertification>,
+    /// The certified takeoff weight range, e.g. "75-95 kg"
+    pub weight_range: Option<String>,
+    /// The year in which the glider was manufactured
+    pub year_of_manufacture: Option<i32>,
+    /// Number of flights with the glider before it was logged here, e.g. by
+    /// a previous owner
+    pub prior_flights: Option<i32>,
+    /// Whole flight hours with the glider before it was logged here, e.g. by
+    /// a previous owner
+    pub prior_hours: Option<i32>,
 }
+
+/// Implement [`ToSql`] and [`FromSql`] for a `Text` enum with an `ALL` list
+/// of variants and an `as_str` method returning the stored identifier.
+macro_rules! text_enum_sql {
+    ($type:ty, $description:literal) => {
+        impl ToSql<Text, Pg> for $type {
+            fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
+                out.write_all(self.as_str().as_bytes())?;
+                Ok(IsNull::No)
+            }
+        }
+
+        impl FromSql<Text, Pg> for $type {
+            fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
+                let value = std::str::from_utf8(bytes.as_bytes())?;
+                match Self::ALL
+                    .iter()
+                    .copied()
+                    .find(|variant| variant.as_str() == value)
+                {
+                    Some(variant) => Ok(variant),
+                    None => Err(format!(concat!("Unknown ", $description, ": {}"), value).into()),
+                }
+            }
+        }
+    };
+}
+
+/// Certification class of a glider.
+///
+/// Stored in the `glider_certification` text domain and serialized with the
+/// same snake_case identifiers in the API.
+#[derive(AsExpression, FromSqlRow, Serialize, Deserialize, PartialEq, Eq, Debug, Clone, Copy)]
+#[diesel(sql_type = Text)]
+#[serde(rename_all = "snake_case")]
+pub enum GliderCertification {
+    /// EN A
+    EnA,
+    /// EN B
+    EnB,
+    /// EN C
+    EnC,
+    /// EN D
+    EnD,
+    /// CCC, for competition gliders
+    Ccc,
+    /// LTF 1, the German classes of older gliders
+    #[serde(rename = "ltf_1")]
+    Ltf1,
+    /// LTF 1-2
+    #[serde(rename = "ltf_1_2")]
+    Ltf1_2,
+    /// LTF 2
+    #[serde(rename = "ltf_2")]
+    Ltf2,
+    /// LTF 2-3
+    #[serde(rename = "ltf_2_3")]
+    Ltf2_3,
+    /// LTF 3
+    #[serde(rename = "ltf_3")]
+    Ltf3,
+    /// Not certified at all
+    Uncertified,
+    /// Any other certification
+    Other,
+}
+
+impl GliderCertification {
+    pub const ALL: [Self; 12] = [
+        Self::EnA,
+        Self::EnB,
+        Self::EnC,
+        Self::EnD,
+        Self::Ccc,
+        Self::Ltf1,
+        Self::Ltf1_2,
+        Self::Ltf2,
+        Self::Ltf2_3,
+        Self::Ltf3,
+        Self::Uncertified,
+        Self::Other,
+    ];
+
+    /// The stable identifier, as stored in the database and used in the API.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::EnA => "en_a",
+            Self::EnB => "en_b",
+            Self::EnC => "en_c",
+            Self::EnD => "en_d",
+            Self::Ccc => "ccc",
+            Self::Ltf1 => "ltf_1",
+            Self::Ltf1_2 => "ltf_1_2",
+            Self::Ltf2 => "ltf_2",
+            Self::Ltf2_3 => "ltf_2_3",
+            Self::Ltf3 => "ltf_3",
+            Self::Uncertified => "uncertified",
+            Self::Other => "other",
+        }
+    }
+}
+
+text_enum_sql!(GliderCertification, "glider certification");
 
 /// Type of a glider maintenance or incident event.
 ///
@@ -166,26 +287,7 @@ impl GliderEventType {
     }
 }
 
-impl ToSql<Text, Pg> for GliderEventType {
-    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> serialize::Result {
-        out.write_all(self.as_str().as_bytes())?;
-        Ok(IsNull::No)
-    }
-}
-
-impl FromSql<Text, Pg> for GliderEventType {
-    fn from_sql(bytes: PgValue<'_>) -> deserialize::Result<Self> {
-        let value = std::str::from_utf8(bytes.as_bytes())?;
-        match Self::ALL
-            .iter()
-            .copied()
-            .find(|event_type| event_type.as_str() == value)
-        {
-            Some(event_type) => Ok(event_type),
-            None => Err(format!("Unknown glider event type: {value}").into()),
-        }
-    }
-}
+text_enum_sql!(GliderEventType, "glider event type");
 
 /// An entry in the maintenance and incident history of a glider.
 #[derive(Identifiable, Queryable, Associations, Serialize, PartialEq, Debug, Clone)]
@@ -270,6 +372,22 @@ pub struct GliderWithStats {
     pub cost: Option<i32>,
     #[diesel(sql_type = Nullable<Text>)]
     pub comment: Option<String>,
+    #[diesel(sql_type = Nullable<Text>)]
+    pub serial_number: Option<String>,
+    #[diesel(sql_type = Nullable<Text>)]
+    pub size: Option<String>,
+    #[diesel(sql_type = Nullable<Text>)]
+    pub color: Option<String>,
+    #[diesel(sql_type = Nullable<Text>)]
+    pub certification: Option<GliderCertification>,
+    #[diesel(sql_type = Nullable<Text>)]
+    pub weight_range: Option<String>,
+    #[diesel(sql_type = Nullable<Integer>)]
+    pub year_of_manufacture: Option<i32>,
+    #[diesel(sql_type = Nullable<Integer>)]
+    pub prior_flights: Option<i32>,
+    #[diesel(sql_type = Nullable<Integer>)]
+    pub prior_hours: Option<i32>,
     #[diesel(sql_type = BigInt)]
     pub flights: i64,
     #[diesel(sql_type = BigInt)]
@@ -305,6 +423,14 @@ pub struct NewGlider {
     pub source: Option<String>,
     pub cost: Option<i32>,
     pub comment: Option<String>,
+    pub serial_number: Option<String>,
+    pub size: Option<String>,
+    pub color: Option<String>,
+    pub certification: Option<GliderCertification>,
+    pub weight_range: Option<String>,
+    pub year_of_manufacture: Option<i32>,
+    pub prior_flights: Option<i32>,
+    pub prior_hours: Option<i32>,
 }
 
 #[derive(Identifiable, Queryable, Associations, AsChangeset, Serialize, PartialEq, Debug, Clone)]

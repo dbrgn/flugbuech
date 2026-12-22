@@ -56,6 +56,13 @@ pub fn utc_date(timestamp: Timestamp) -> civil::Date {
     TimeZone::UTC.to_datetime(timestamp).date()
 }
 
+// Text
+
+/// Treat empty or whitespace-only text as no text.
+pub fn normalize_optional_text(value: Option<String>) -> Option<String> {
+    value.filter(|text| !text.trim().is_empty())
+}
+
 // Config
 
 #[derive(Debug, Deserialize, Clone, Default)]

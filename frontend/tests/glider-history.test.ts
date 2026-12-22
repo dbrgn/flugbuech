@@ -1,6 +1,6 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
 
-import {logIn} from './helpers';
+import {expectTableValue, logIn} from './helpers';
 
 const GLIDER = {
     id: 1,
@@ -257,13 +257,13 @@ test('the glider list links to the glider page', async ({page}) => {
 test('the glider page shows the glider details and next inspection', async ({page}) => {
     await openHistory(page, []);
     const details = page.locator('.glider-details');
-    await expectDetail(details, 'Since', '2024-03-01');
-    await expectDetail(details, 'Source', 'Flight school');
-    await expectDetail(details, 'Cost', '4200');
-    await expectDetail(details, 'Flights', '42');
-    await expectDetail(details, 'Flight hours', '126:00');
-    await expectDetail(details, 'Comment', 'Bought used');
-    await expect(details.locator('dt', {hasText: 'Until'})).toHaveCount(0);
+    await expectTableValue(details, 'Since', '2024-03-01');
+    await expectTableValue(details, 'Source', 'Flight school');
+    await expectTableValue(details, 'Cost', '4200');
+    await expectTableValue(details, 'Flights', '42');
+    await expectTableValue(details, 'Flight hours', '126:00');
+    await expectTableValue(details, 'Comment', 'Bought used');
+    await expectTableValue(details, 'Until', '-');
 
     // The next inspection is shown as progress bars for time and flight hours
     const nextInspection = details.locator('.next-inspection');

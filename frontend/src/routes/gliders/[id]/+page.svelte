@@ -13,6 +13,7 @@
 
   import NextInspectionProgress from '../NextInspectionProgress.svelte';
   import type {GliderEvent, GliderEventType} from '../api';
+  import {getTotalUse, gliderCertificationLabel} from '../glider-details';
   import {
     flightReferenceName,
     getGliderTimeline,
@@ -27,6 +28,17 @@
   $: glider = data.glider;
   $: inspection = getNextInspectionView(glider, $today);
   $: timeline = getGliderTimeline(glider, data.events);
+  $: totalUse = getTotalUse(glider);
+  $: priorUse = [
+    glider.priorFlights === undefined
+      ? undefined
+      : $i18n.t('glider.value--flights', {count: glider.priorFlights}),
+    glider.priorHours === undefined
+      ? undefined
+      : $i18n.t('gliderEvent.value--hours', {hours: glider.priorHours}),
+  ]
+    .filter((part) => part !== undefined)
+    .join(' · ');
   $: flightTimeIncomplete = !glider.stats.secondsComplete || inspection?.hours?.complete === false;
 
   // Timeline dot colour (by kind of event) and icon per event type
@@ -155,40 +167,103 @@
   </div>
 </div>
 
-<dl class="details glider-details">
-  {#if glider.since !== undefined}
-    <dt>{$i18n.t('glider.title--since')}</dt>
-    <dd>{glider.since}</dd>
-  {/if}
-  {#if glider.until !== undefined}
-    <dt>{$i18n.t('glider.title--until')}</dt>
-    <dd>{glider.until}</dd>
-  {/if}
-  {#if glider.source !== undefined}
-    <dt>{$i18n.t('glider.title--source')}</dt>
-    <dd>{glider.source}</dd>
-  {/if}
-  {#if glider.cost !== undefined}
-    <dt>{$i18n.t('glider.title--cost')}</dt>
-    <dd>{glider.cost}</dd>
-  {/if}
-  <dt>{$i18n.t('gliders.column--flights')}</dt>
-  <dd>{glider.stats.flights}</dd>
-  <dt>{$i18n.t('glider.title--flight-hours')}</dt>
-  <dd>
-    {formatDuration(glider.stats.seconds)}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
-  </dd>
-  {#if inspection !== undefined}
-    <dt>{$i18n.t('gliders.column--next-inspection')}</dt>
-    <dd class="next-inspection" data-status={inspection.status}>
-      <NextInspectionProgress {inspection} today={$today} />
-    </dd>
-  {/if}
-  {#if glider.comment !== undefined}
-    <dt>{$i18n.t('glider.title--comment')}</dt>
-    <dd class="multiline">{glider.comment}</dd>
-  {/if}
-</dl>
+{#snippet header(icon: string, label: string)}
+  <th>
+    <span class="icon is-small"><i class="fa-solid {icon}"></i></span>&nbsp;&nbsp;{label}
+  </th>
+{/snippet}
+
+<section class="glider-details">
+  <table class="table is-fullwidth is-striped is-hoverable">
+    <tbody>
+      <tr>
+        {@render header('fa-ruler', $i18n.t('glider.title--size'))}
+        <td>{glider.size ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-palette', $i18n.t('glider.title--color'))}
+        <td>{glider.color ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-certificate', $i18n.t('glider.title--certification'))}
+        <td>
+          {glider.certification === undefined
+            ? '-'
+            : gliderCertificationLabel(glider.certification, $i18n)}
+        </td>
+      </tr>
+      <tr>
+        {@render header('fa-weight-hanging', $i18n.t('glider.title--weight-range'))}
+        <td>{glider.weightRange ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-barcode', $i18n.t('glider.title--serial-number'))}
+        <td>{glider.serialNumber ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-industry', $i18n.t('glider.title--year-of-manufacture'))}
+        <td>{glider.yearOfManufacture ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-calendar-alt', $i18n.t('glider.title--since'))}
+        <td>{glider.since ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-calendar-alt', $i18n.t('glider.title--until'))}
+        <td>{glider.until ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-shopping-cart', $i18n.t('glider.title--source'))}
+        <td>{glider.source ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-euro-sign', $i18n.t('glider.title--cost'))}
+        <td>{glider.cost ?? '-'}</td>
+      </tr>
+      <tr>
+        {@render header('fa-plane-departure', $i18n.t('gliders.column--flights'))}
+        <td>{glider.stats.flights}</td>
+      </tr>
+      <tr>
+        {@render header('fa-clock', $i18n.t('glider.title--flight-hours'))}
+        <td>
+          {formatDuration(glider.stats.seconds)}{#if !glider.stats.secondsComplete}&nbsp;<sup>
+              1
+            </sup>{/if}
+        </td>
+      </tr>
+      <tr>
+        {@render header('fa-clock-rotate-left', $i18n.t('glider.title--prior-use'))}
+        <td>{priorUse || '-'}</td>
+      </tr>
+      {#if totalUse !== undefined}
+        <tr>
+          {@render header('fa-calculator', $i18n.t('glider.title--total-use'))}
+          <td>
+            {$i18n.t('glider.value--flights', {count: totalUse.flights})} · {$i18n.t(
+              'glider.value--flight-time',
+              {duration: formatDuration(totalUse.seconds)},
+            )}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
+          </td>
+        </tr>
+      {/if}
+      <tr>
+        {@render header('fa-stamp', $i18n.t('gliders.column--next-inspection'))}
+        {#if inspection === undefined}
+          <td>-</td>
+        {:else}
+          <td class="next-inspection" data-status={inspection.status}>
+            <NextInspectionProgress {inspection} today={$today} />
+          </td>
+        {/if}
+      </tr>
+      <tr>
+        {@render header('fa-comment', $i18n.t('glider.title--comment'))}
+        <td class="preserve-newlines">{glider.comment ?? '-'}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
 
 {#if flightTimeIncomplete}
   <p class="content">
@@ -431,8 +506,8 @@
     white-space: pre-wrap;
   }
 
-  .glider-details {
-    margin-bottom: 1.5rem;
+  .glider-details th {
+    white-space: nowrap;
   }
 
   .history-title {

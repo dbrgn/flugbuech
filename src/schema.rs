@@ -58,6 +58,14 @@ table! {
         source -> Nullable<Text>,
         cost -> Nullable<Int4>,
         comment -> Nullable<Text>,
+        serial_number -> Nullable<Text>,
+        size -> Nullable<Text>,
+        color -> Nullable<Text>,
+        certification -> Nullable<Text>,
+        weight_range -> Nullable<Text>,
+        year_of_manufacture -> Nullable<Int4>,
+        prior_flights -> Nullable<Int4>,
+        prior_hours -> Nullable<Int4>,
     }
 }
 
