@@ -42,6 +42,8 @@ Security.
 
 - Add side margins to the update notice on small screens
 - Return the correct 404 status code when requesting an invalid page
+- Store empty glider source and comment fields as empty, instead of
+  showing them as blank values
 
 ## [1.2.0] - 2026-12-17
 

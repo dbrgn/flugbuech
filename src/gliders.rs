@@ -86,9 +86,9 @@ impl GliderCreateUpdateForm {
             until: self
                 .until
                 .and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
-            source: self.source,
+            source: normalize_optional_text(self.source),
             cost: self.cost,
-            comment: self.comment,
+            comment: normalize_optional_text(self.comment),
             serial_number: normalize_optional_text(self.serial_number),
             size: normalize_optional_text(self.size),
             color: normalize_optional_text(self.color),
@@ -557,13 +557,13 @@ mod tests {
         let ctx = DbTestContext::new();
         let client = make_client();
 
-        // Add glider with all details, and a whitespace-only color
+        // Add glider with all details, and empty or whitespace-only texts
         let resp = client
             .post("/gliders")
             .header(ContentType::JSON)
             .body(
                 r#"{"manufacturer": "Advance", "model": "Iota DLS", "serialNumber": "IDLS-25-457",
-                    "size": "25", "color": " ", "certification": "ltf_1_2",
+                    "size": "25", "color": " ", "source": "", "comment": " \n", "certification": "ltf_1_2",
                     "weightRange": "75-95 kg", "yearOfManufacture": 2020, "priorFlights": 40, "priorHours": 25}"#,
             )
             .private_cookie(ctx.auth_cookie_user1())
@@ -571,7 +571,7 @@ mod tests {
             .dispatch();
         assert_eq!(resp.status(), Status::Created);
 
-        // Returned by the API, with the empty color dropped
+        // Returned by the API, with the empty texts dropped
         let resp = client
             .get("/gliders")
             .private_cookie(ctx.auth_cookie_user1())
@@ -582,6 +582,8 @@ mod tests {
         assert_eq!(glider.serial_number.as_deref(), Some("IDLS-25-457"));
         assert_eq!(glider.size.as_deref(), Some("25"));
         assert_eq!(glider.color, None);
+        assert_eq!(glider.source, None);
+        assert_eq!(glider.comment, None);
         assert_eq!(glider.certification, Some(GliderCertification::Ltf1_2));
         assert_eq!(glider.weight_range.as_deref(), Some("75-95 kg"));
         assert_eq!(glider.year_of_manufacture, Some(2020));
