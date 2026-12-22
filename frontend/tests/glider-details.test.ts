@@ -36,7 +36,7 @@ test('the glider page shows the details, prior use and total use', async ({page}
     const details = page.locator('.glider-details');
     await expectTableValue(details, 'Size', '26');
     await expectTableValue(details, 'Color', 'Blue / white');
-    await expectTableValue(details, 'Certification', 'LTF/DHV 1-2');
+    await expectTableValue(details, 'Certification', 'LTF 1-2');
     await expectTableValue(details, 'Takeoff weight', '75-95 kg');
     await expectTableValue(details, 'Serial number', 'A7-26-118');
     await expectTableValue(details, 'Year of manufacture', '2013');

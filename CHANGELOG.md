@@ -24,7 +24,7 @@ Security.
   inspection, or with a professional inspection explicitly marked as counting
   toward it
 - Glider details: serial number, size, color, certification class (EN, CCC,
-  LTF/DHV), certified takeoff weight range and year of manufacture
+  LTF), certified takeoff weight range and year of manufacture
 - Prior flights and flight hours of a glider, e.g. by a previous owner, shown
   on the glider page together with the total including them
 

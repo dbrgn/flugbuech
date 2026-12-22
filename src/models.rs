@@ -121,19 +121,19 @@ pub enum GliderCertification {
     EnD,
     /// CCC, for competition gliders
     Ccc,
-    /// LTF / DHV 1, the German classes of older gliders
+    /// LTF 1, the German classes of older gliders
     #[serde(rename = "ltf_1")]
     Ltf1,
-    /// LTF / DHV 1-2
+    /// LTF 1-2
     #[serde(rename = "ltf_1_2")]
     Ltf1_2,
-    /// LTF / DHV 2
+    /// LTF 2
     #[serde(rename = "ltf_2")]
     Ltf2,
-    /// LTF / DHV 2-3
+    /// LTF 2-3
     #[serde(rename = "ltf_2_3")]
     Ltf2_3,
-    /// LTF / DHV 3
+    /// LTF 3
     #[serde(rename = "ltf_3")]
     Ltf3,
     /// Not certified at all

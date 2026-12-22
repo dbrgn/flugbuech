@@ -27,15 +27,15 @@ export function gliderCertificationLabel(
         case 'ccc':
             return 'CCC';
         case 'ltf_1':
-            return 'LTF/DHV 1';
+            return 'LTF 1';
         case 'ltf_1_2':
-            return 'LTF/DHV 1-2';
+            return 'LTF 1-2';
         case 'ltf_2':
-            return 'LTF/DHV 2';
+            return 'LTF 2';
         case 'ltf_2_3':
-            return 'LTF/DHV 2-3';
+            return 'LTF 2-3';
         case 'ltf_3':
-            return 'LTF/DHV 3';
+            return 'LTF 3';
         case 'uncertified':
             return i18n.t('glider.certification--uncertified');
         case 'other':
