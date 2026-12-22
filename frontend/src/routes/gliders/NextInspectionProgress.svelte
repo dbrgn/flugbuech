@@ -84,17 +84,25 @@
 
 <style>
   .threshold {
-    max-width: 20rem;
+    max-width: 26rem;
   }
 
   .threshold + .threshold {
     margin-top: 0.75rem;
   }
 
+  /* If the text doesn't fit next to the title, it wraps below it, still right-aligned */
   .threshold-label {
     display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
+    column-gap: 1rem;
+  }
+
+  .threshold-label > :last-child {
+    margin-left: auto;
+    text-align: right;
   }
 
   .threshold-title {
