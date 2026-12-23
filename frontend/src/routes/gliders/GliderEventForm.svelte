@@ -8,18 +8,22 @@
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
 
-  import {goto} from '$app/navigation';
+  import {goto, replaceState} from '$app/navigation';
   import {resolve} from '$app/paths';
 
   import {SubmitError} from '../flights/api';
 
+  import GliderEventDocumentsField from './GliderEventDocumentsField.svelte';
   import {
     addApiGliderEvent,
+    deleteApiGliderEventDocument,
     editApiGliderEvent,
     GLIDER_EVENT_TYPES,
+    uploadApiGliderEventDocument,
     type FlightReference,
     type Glider,
     type GliderEvent,
+    type GliderEventDocument,
     type GliderEventFormData,
     type GliderEventType,
   } from './api';
@@ -54,16 +58,38 @@
   let nextInspectionMonths: number | null = event?.nextInspectionMonths ?? null;
   let nextInspectionHours: number | null = event?.nextInspectionHours ?? null;
 
+  /** ID of the saved event. Set once a new event was created, so that a retry updates it. */
+  let savedEventId: number | undefined = event?.id;
+  let documents: GliderEventDocument[] = event?.documents ?? [];
+  let removedDocumentIds: number[] = [];
+  let pendingDocuments: File[] = [];
+  let failedDocuments = new Map<File, string>();
+  let failedDocumentNames: string[] = [];
+  let uploadingDocument: File | undefined;
+
+  function eventFieldsState(): string {
+    return JSON.stringify([
+      eventType,
+      eventDate,
+      performedBy,
+      cost,
+      notes,
+      flightId,
+      countsForNextInspection,
+      nextInspectionMonths,
+      nextInspectionHours,
+    ]);
+  }
+
+  // The event fields may be saved while some documents are not (if they fail to upload), so
+  // fields that match their saved state count as clean (`null`), while pending documents and
+  // removals are always unsaved changes. Dirty fields are included as they are, so that further
+  // edits are detected after the user agreed to discard the changes.
+  let savedEventFields = eventFieldsState();
   const unsavedChanges = guardUnsavedChanges(() => [
-    eventType,
-    eventDate,
-    performedBy,
-    cost,
-    notes,
-    flightId,
-    countsForNextInspection,
-    nextInspectionMonths,
-    nextInspectionHours,
+    eventFieldsState() === savedEventFields ? null : eventFieldsState(),
+    pendingDocuments.map((file) => file.name),
+    removedDocumentIds,
   ]);
 
   // Fields that don't apply to the selected event type are hidden, but keep their values while
@@ -145,6 +171,52 @@
   let submitting = false;
   let submitError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
 
+  /**
+   * Delete the removed documents, then upload the pending ones, one at a time.
+   *
+   * Documents that fail are kept for a retry, with their error message. Return whether all
+   * documents were saved. Authentication errors are thrown.
+   */
+  async function saveDocuments(eventId: number): Promise<boolean> {
+    failedDocuments = new Map();
+    failedDocumentNames = [];
+
+    for (const documentId of removedDocumentIds) {
+      const filename = documents.find((document) => document.id === documentId)?.filename ?? '';
+      try {
+        await deleteApiGliderEventDocument(glider.id, eventId, documentId);
+      } catch (error: unknown) {
+        if (!(error instanceof SubmitError) || error.data.type === 'authentication') {
+          throw error;
+        }
+        // The removed document isn't shown in the field anymore, so the reason is shown here
+        failedDocumentNames = [...failedDocumentNames, `${filename} (${error.data.message})`];
+        continue;
+      }
+      documents = documents.filter((document) => document.id !== documentId);
+      removedDocumentIds = removedDocumentIds.filter((id) => id !== documentId);
+    }
+
+    for (const file of pendingDocuments) {
+      uploadingDocument = file;
+      try {
+        const uploaded = await uploadApiGliderEventDocument(glider.id, eventId, file);
+        documents = [...documents, uploaded];
+        pendingDocuments = pendingDocuments.filter((candidate) => candidate !== file);
+      } catch (error: unknown) {
+        if (!(error instanceof SubmitError) || error.data.type === 'authentication') {
+          throw error;
+        }
+        failedDocuments = new Map(failedDocuments).set(file, error.data.message);
+        failedDocumentNames = [...failedDocumentNames, file.name];
+      } finally {
+        uploadingDocument = undefined;
+      }
+    }
+
+    return failedDocumentNames.length === 0;
+  }
+
   async function submitForm(): Promise<void> {
     submitEnabled = false;
     validateEventDate();
@@ -180,11 +252,25 @@
 
     submitting = true;
     try {
-      if (event === undefined) {
-        await addApiGliderEvent(glider.id, formData);
+      if (savedEventId === undefined) {
+        savedEventId = await addApiGliderEvent(glider.id, formData);
+        // If a document fails, the form stays open, and a retry must not create a duplicate. Without
+        // documents, the form navigates away anyway, so the history is left unchanged.
+        if (pendingDocuments.length > 0 || removedDocumentIds.length > 0) {
+          // Deprecated, but unlike a shallow `goto`, it doesn't run `beforeNavigate`, which would
+          // trip the unsaved-changes guard in the middle of the save
+          await replaceState(resolve(`gliders/${glider.id}/events/${savedEventId}/edit/`), {});
+        }
       } else {
-        await editApiGliderEvent(glider.id, event.id, formData);
+        await editApiGliderEvent(glider.id, savedEventId, formData);
       }
+      savedEventFields = eventFieldsState();
+
+      const allDocumentsSaved = await saveDocuments(savedEventId);
+      if (!allDocumentsSaved) {
+        return;
+      }
+
       addFlash({
         message:
           event === undefined
@@ -218,9 +304,9 @@
     <section slot="buttons">
       <a
         href={getLoginUrl(
-          event === undefined
+          savedEventId === undefined
             ? `/gliders/${glider.id}/events/add/`
-            : `/gliders/${glider.id}/events/${event.id}/edit/`,
+            : `/gliders/${glider.id}/events/${savedEventId}/edit/`,
         )}
         class="button is-warning"
       >
@@ -233,7 +319,9 @@
     type="error"
     title={$i18n.t('common.error--api-error')}
     message={$i18n.t(
-      event === undefined ? 'gliderEvent.error--add-error' : 'gliderEvent.error--update-error',
+      savedEventId === undefined
+        ? 'gliderEvent.error--add-error'
+        : 'gliderEvent.error--update-error',
       {
         message: submitError.message,
       },
@@ -312,6 +400,21 @@
     <div class="field">
       <textarea class="textarea" id="notes" bind:value={notes}></textarea>
     </div>
+
+    <label class="label" for="documents">{$i18n.t('gliderEvent.title--documents')}</label>
+    {#if failedDocumentNames.length > 0}
+      <div class="notification is-danger is-light">
+        {$i18n.t('gliderEvent.error--documents-failed', {
+          filenames: failedDocumentNames.join(', '),
+        })}
+      </div>
+    {/if}
+    <GliderEventDocumentsField
+      existing={documents}
+      bind:removedIds={removedDocumentIds}
+      bind:pending={pendingDocuments}
+      failed={failedDocuments}
+    />
 
     {#if withFlight}
       <label class="label" for="flightId">{$i18n.t('gliderEvent.title--flight')}</label>
@@ -399,6 +502,15 @@
       >
         {$i18n.t('common.action--submit')}
       </button>
+      {#if uploadingDocument !== undefined}
+        <p>
+          <em>
+            {$i18n.t('gliderEvent.prose--uploading-document', {
+              filename: uploadingDocument.name,
+            })}
+          </em>
+        </p>
+      {/if}
     </div>
     <p class="content"><small><em>* {$i18n.t('common.hint--required-fields')}</em></small></p>
   </form>

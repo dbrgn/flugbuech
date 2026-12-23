@@ -45,8 +45,10 @@ pub enum ApiError {
     MissingAuthentication,
     InvalidData { message: String },
     IoError { message: String },
+    Forbidden,
     NotFound,
     Conflict { message: String },
+    PayloadTooLarge { message: String },
     InternalError,
 }
 
@@ -87,6 +89,17 @@ impl<'r> response::Responder<'r, 'static> for ApiError {
                 })
                 .unwrap(),
             ),
+            ApiError::Forbidden => (
+                Status::Forbidden,
+                json::to_string(&RocketError {
+                    error: RocketErrorInner {
+                        code: 403,
+                        reason: "Forbidden",
+                        description: "Access to the requested data is not allowed".into(),
+                    },
+                })
+                .unwrap(),
+            ),
             ApiError::NotFound => (
                 Status::NotFound,
                 json::to_string(&RocketError {
@@ -104,6 +117,17 @@ impl<'r> response::Responder<'r, 'static> for ApiError {
                     error: RocketErrorInner {
                         code: 409,
                         reason: "Conflict",
+                        description: message.into(),
+                    },
+                })
+                .unwrap(),
+            ),
+            ApiError::PayloadTooLarge { message } => (
+                Status::PayloadTooLarge,
+                json::to_string(&RocketError {
+                    error: RocketErrorInner {
+                        code: 413,
+                        reason: "PayloadTooLarge",
                         description: message.into(),
                     },
                 })

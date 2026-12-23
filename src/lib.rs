@@ -12,6 +12,7 @@ pub mod cors;
 pub mod csv;
 pub mod data;
 pub mod flights;
+pub mod glider_event_documents;
 pub mod glider_events;
 pub mod glider_names;
 pub mod gliders;

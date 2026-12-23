@@ -26,6 +26,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 40,
             gliderId: 1,
+            documents: [],
             eventType: 'professional_inspection',
             eventDate: '2026-06-01',
             countsForNextInspection: true,
@@ -36,6 +37,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 30,
             gliderId: 1,
+            documents: [],
             eventType: 'professional_inspection',
             eventDate: '2026-05-01',
             countsForNextInspection: false,
@@ -43,6 +45,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 80,
             gliderId: 1,
+            documents: [],
             eventType: 'repair',
             eventDate: '2026-01-01',
             countsForNextInspection: false,
@@ -50,6 +53,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 70,
             gliderId: 1,
+            documents: [],
             eventType: 'tree_landing',
             eventDate: '2026-01-01',
             countsForNextInspection: false,
@@ -64,6 +68,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 60,
             gliderId: 1,
+            documents: [],
             eventType: 'other_incident',
             eventDate: '2025-12-01',
             countsForNextInspection: false,
@@ -72,6 +77,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 50,
             gliderId: 1,
+            documents: [],
             eventType: 'other',
             eventDate: '2025-06-01',
             countsForNextInspection: false,
@@ -80,6 +86,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 20,
             gliderId: 1,
+            documents: [],
             eventType: 'self_inspection',
             eventDate: '2025-01-01',
             countsForNextInspection: false,
@@ -87,6 +94,7 @@ function eventFixtures(): Record<string, unknown>[] {
         {
             id: 10,
             gliderId: 1,
+            documents: [],
             eventType: 'official_inspection',
             eventDate: '2024-04-01',
             countsForNextInspection: false,
@@ -245,6 +253,29 @@ test('deleting an event removes it after confirmation', async ({page}) => {
     await expect(page.getByText('Event successfully deleted')).toBeVisible();
 });
 
+test('deleting an event warns about its documents only if it has some', async ({page}) => {
+    const events = eventFixtures();
+    events[7].documents = [
+        {
+            id: 901,
+            filename: 'check.pdf',
+            contentType: 'application/pdf',
+            sizeBytes: 2048,
+            uploadedAt: '2024-04-02T10:00:00Z',
+        },
+    ];
+    await openHistory(page, events);
+    const warning = page.getByText('The attached documents will be deleted as well.');
+
+    await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
+    await expect(warning).toBeVisible();
+    await page.getByRole('button', {name: 'No, cancel'}).click();
+
+    await page.locator('[data-event-id="80"]').getByRole('button', {name: 'Delete event'}).click();
+    await expect(page.getByText('Are you sure that you want to delete the event')).toBeVisible();
+    await expect(warning).toHaveCount(0);
+});
+
 test('the glider list links to the glider page', async ({page}) => {
     await mockGlider(page);
     await logIn(page);
@@ -318,4 +349,54 @@ test('a network failure while deleting shows an error and allows retrying', asyn
     await expect(page.getByRole('button', {name: 'Yes, delete'})).toBeEnabled();
     await page.getByRole('button', {name: 'Yes, delete'}).click();
     await expect.poll(() => attempts).toBe(2);
+});
+
+test('history shows document download links', async ({page}) => {
+    const events = eventFixtures();
+    events[7].documents = [
+        {
+            id: 901,
+            filename: 'check.pdf',
+            contentType: 'application/pdf',
+            sizeBytes: 2048,
+            uploadedAt: '2024-04-02T10:00:00Z',
+        },
+        {
+            id: 902,
+            filename: 'photo.jpg',
+            contentType: 'image/jpeg',
+            sizeBytes: 1_500_000,
+            uploadedAt: '2024-04-02T10:01:00Z',
+        },
+    ];
+    // Event 20 has no other details, so the list only appears through its documents
+    events[6].documents = [
+        {
+            id: 903,
+            filename: 'self.png',
+            contentType: 'image/png',
+            sizeBytes: 10,
+            uploadedAt: '2025-01-02T10:00:00Z',
+        },
+    ];
+    await openHistory(page, events);
+
+    const event = page.locator('[data-event-id="10"]');
+    await expect(event.locator('dt', {hasText: 'Documents'})).toHaveCount(1);
+    for (const [id, filename, size] of [
+        [901, 'check.pdf', '2.0 KB'],
+        [902, 'photo.jpg', '1.4 MB'],
+    ] as const) {
+        const link = event.getByRole('link', {name: new RegExp(filename)});
+        await expect(link).toHaveAttribute('href', `/api/v1/gliders/1/events/10/documents/${id}`);
+        await expect(link).toHaveAttribute('rel', 'external');
+        await expect(link).toContainText(filename);
+        await expect(link.locator('xpath=..')).toContainText(size);
+    }
+    await expect(event.locator('.fa-file-pdf')).toHaveCount(1);
+    await expect(event.locator('.fa-file-image')).toHaveCount(1);
+
+    await expect(page.locator('[data-event-id="20"] dt', {hasText: 'Documents'})).toHaveCount(1);
+    await expect(page.locator('[data-event-id="80"] dl')).toHaveCount(0);
+    await expect(page.locator('[data-event-id="80"]')).not.toContainText('Documents');
 });

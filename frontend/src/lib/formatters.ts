@@ -54,3 +54,18 @@ export function formatPercentage(part: number, total: number): string {
     }
     return `${percentage}%`;
 }
+
+/**
+ * Format a file size in bytes with binary units (1 KB = 1024 B) and one decimal.
+ *
+ * Example: formatFileSize(1536) === "1.5 KB"
+ */
+export function formatFileSize(bytes: number): string {
+    if (bytes < 1024) {
+        return `${bytes} B`;
+    }
+    if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

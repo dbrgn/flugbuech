@@ -1,5 +1,7 @@
 //! Glider maintenance and incident events.
 
+use std::collections::HashMap;
+
 use jiff::{civil, Span};
 use rocket::{delete, error, get, http::Status, post, routes, serde::json::Json, Route};
 use serde::{Deserialize, Serialize};
@@ -7,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     auth,
     data::{self, FlightReference},
+    glider_event_documents::ApiGliderEventDocument,
     models::{GliderEvent, GliderEventType, NewGliderEvent},
     normalize_optional_text,
     responders::ApiError,
@@ -54,6 +57,8 @@ pub struct ApiGliderEvent {
     next_inspection_months: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     next_inspection_hours: Option<i32>,
+    /// The attached documents, ordered by ID
+    documents: Vec<ApiGliderEventDocument>,
 }
 
 /// A short reference to a flight, enough to name and link it.
@@ -85,8 +90,12 @@ impl From<FlightReference> for ApiFlightReference {
     }
 }
 
-impl From<(GliderEvent, Option<FlightReference>)> for ApiGliderEvent {
-    fn from((event, flight): (GliderEvent, Option<FlightReference>)) -> Self {
+impl ApiGliderEvent {
+    fn new(
+        event: GliderEvent,
+        flight: Option<FlightReference>,
+        documents: Vec<ApiGliderEventDocument>,
+    ) -> Self {
         Self {
             id: event.id,
             glider_id: event.glider_id,
@@ -99,8 +108,15 @@ impl From<(GliderEvent, Option<FlightReference>)> for ApiGliderEvent {
             counts_for_next_inspection: event.counts_for_next_inspection,
             next_inspection_months: event.next_inspection_months,
             next_inspection_hours: event.next_inspection_hours,
+            documents,
         }
     }
+}
+
+/// The ID of a newly created resource.
+#[derive(Serialize, Deserialize)]
+pub struct ApiCreatedId {
+    pub id: i32,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -221,7 +237,11 @@ fn validate_flight_link(
 }
 
 /// Check that the glider exists and belongs to the user.
-async fn ensure_glider_owner(database: &data::Database, user_id: i32, glider_id: i32) -> Result<(), Status> {
+pub(crate) async fn ensure_glider_owner(
+    database: &data::Database,
+    user_id: i32,
+    glider_id: i32,
+) -> Result<(), Status> {
     let glider = database
         .run(move |db| data::get_glider_by_id(db, glider_id))
         .await
@@ -234,7 +254,7 @@ async fn ensure_glider_owner(database: &data::Database, user_id: i32, glider_id:
 
 /// Load an event, which must belong to the glider. Returns 404 otherwise, so
 /// that the ID of an event of another glider reveals nothing.
-async fn get_event_for_glider(
+pub(crate) async fn get_event_for_glider(
     database: &data::Database,
     glider_id: i32,
     event_id: i32,
@@ -271,11 +291,30 @@ pub async fn list(
     let user = user.into_inner();
     ensure_glider_owner(&database, user.id, glider_id).await?;
 
-    let events = database
-        .run(move |db| data::get_glider_events_with_flights_for_glider(db, glider_id))
-        .await
+    let (events, document_infos) = database
+        .run(move |db| {
+            (
+                data::get_glider_events_with_flights_for_glider(db, glider_id),
+                data::get_glider_event_document_infos_for_glider(db, glider_id),
+            )
+        })
+        .await;
+
+    // Group the documents by event, keeping them ordered by ID
+    let mut documents_by_event: HashMap<i32, Vec<ApiGliderEventDocument>> = HashMap::new();
+    for info in document_infos {
+        documents_by_event
+            .entry(info.glider_event_id)
+            .or_default()
+            .push(info.into());
+    }
+
+    let events = events
         .into_iter()
-        .map(Into::into)
+        .map(|(event, flight)| {
+            let documents = documents_by_event.remove(&event.id).unwrap_or_default();
+            ApiGliderEvent::new(event, flight, documents)
+        })
         .collect();
     Ok(Json(ApiGliderEvents { events }))
 }
@@ -293,7 +332,7 @@ pub async fn add(
     user: auth::AuthUser,
     glider_id: i32,
     data: Json<GliderEventCreateUpdateForm>,
-) -> Result<Status, Status> {
+) -> Result<(Status, Json<ApiCreatedId>), Status> {
     let user = user.into_inner();
     ensure_glider_owner(&database, user.id, glider_id).await?;
 
@@ -304,7 +343,7 @@ pub async fn add(
 
     // Check the flight link and store the event in the same database call
     let user_id = user.id;
-    database
+    let event = database
         .run(move |db| {
             validate_flight_link(db, new_event.flight_id, user_id, glider_id)?;
             data::create_glider_event(db, &new_event).map_err(|e| {
@@ -313,7 +352,7 @@ pub async fn add(
             })
         })
         .await?;
-    Ok(Status::Created)
+    Ok((Status::Created, Json(ApiCreatedId { id: event.id })))
 }
 
 #[post("/gliders/<glider_id>/events", rank = 2)]
@@ -553,15 +592,27 @@ mod tests {
 
     /// Add an event through the API and return it as listed.
     fn add_event(client: &Client, ctx: &DbTestContext, glider_id: i32, body: &str) -> ApiGliderEvent {
-        assert_eq!(
-            post_event(client, ctx, glider_id, body),
-            Status::Created,
-            "{body}"
-        );
-        get_events(client, ctx, glider_id)
-            .into_iter()
-            .max_by_key(|event| event.id)
-            .unwrap()
+        let path = format!("/gliders/{glider_id}/events");
+        let response = request(client, ctx, Method::Post, path, body).dispatch();
+        assert_eq!(response.status(), Status::Created, "{body}");
+        let created: ApiCreatedId = response.into_json().expect("created ID body");
+        get_event(client, ctx, glider_id, created.id)
+    }
+
+    #[test]
+    fn event_create_returns_id() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx, ctx.testuser1.user.id);
+
+        let path = format!("/gliders/{glider_id}/events");
+        let response = request(&client, &ctx, Method::Post, path, ANY_EVENT).dispatch();
+        assert_eq!(response.status(), Status::Created);
+        let created: ApiCreatedId = response.into_json().expect("created ID body");
+
+        let events = get_events(&client, &ctx, glider_id);
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].id, created.id);
     }
 
     #[test]

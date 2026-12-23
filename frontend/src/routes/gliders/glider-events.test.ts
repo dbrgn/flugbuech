@@ -6,6 +6,8 @@ import {
     canHavePerformerAndCost,
     canLinkFlight,
     canSetNextInspection,
+    checkDocumentFiles,
+    MAX_DOCUMENT_BYTES,
     getCombinedThresholdStatus,
     getDateThresholdStatus,
     getHourThresholdStatus,
@@ -129,7 +131,14 @@ describe('getGliderTimeline', () => {
     };
 
     function event(id: number, eventDate: string): GliderEvent {
-        return {id, gliderId: 1, eventType: 'repair', eventDate, countsForNextInspection: false};
+        return {
+            id,
+            gliderId: 1,
+            eventType: 'repair',
+            eventDate,
+            countsForNextInspection: false,
+            documents: [],
+        };
     }
 
     /** Kind and ID (for events) of each entry */
@@ -175,5 +184,51 @@ describe('getGliderTimeline', () => {
             '2025-06-01',
             '2024-06-01',
         ]);
+    });
+});
+
+function makeFile(name: string, size: number, type: string): File {
+    return new File([new Uint8Array(size)], name, {type});
+}
+
+describe('checkDocumentFiles', () => {
+    test('accepts a small PDF', () => {
+        const file = makeFile('a.pdf', 1, 'application/pdf');
+        expect(checkDocumentFiles([file], 0)).toEqual({accepted: [file], rejected: []});
+    });
+
+    test('rejects files over the size limit, accepts exactly the limit', () => {
+        const ok = makeFile('ok.pdf', MAX_DOCUMENT_BYTES, 'application/pdf');
+        const big = makeFile('big.pdf', MAX_DOCUMENT_BYTES + 1, 'application/pdf');
+        expect(checkDocumentFiles([ok, big], 0)).toEqual({
+            accepted: [ok],
+            rejected: [{file: big, reason: 'too-large'}],
+        });
+    });
+
+    test('accepts a known extension with an empty MIME type', () => {
+        const file = makeFile('scan.JPG', 10, '');
+        expect(checkDocumentFiles([file], 0).accepted).toEqual([file]);
+    });
+
+    test('rejects unsupported types', () => {
+        const file = makeFile('notes.txt', 10, 'text/plain');
+        expect(checkDocumentFiles([file], 0).rejected).toEqual([{file, reason: 'wrong-type'}]);
+    });
+
+    test('rejects empty files', () => {
+        const file = makeFile('empty.pdf', 0, 'application/pdf');
+        expect(checkDocumentFiles([file], 0).rejected).toEqual([{file, reason: 'empty'}]);
+    });
+
+    test('rejects files beyond the per-event limit', () => {
+        const files = [1, 2, 3, 4].map((i) => makeFile(`f${i}.png`, 5, 'image/png'));
+        expect(checkDocumentFiles(files, 3)).toEqual({
+            accepted: files.slice(0, 2),
+            rejected: [
+                {file: files[2], reason: 'too-many'},
+                {file: files[3], reason: 'too-many'},
+            ],
+        });
     });
 });
