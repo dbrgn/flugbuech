@@ -1,17 +1,14 @@
 //! Flight views.
 
-use std::{collections::HashMap, io::Cursor, sync::Arc};
+use std::{collections::HashMap, sync::Arc};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use diesel::result::{DatabaseErrorKind, Error as DieselError, QueryResult};
 use jiff::{civil, Timestamp};
 use rocket::{
     delete, get,
-    http::{ContentType, Header, Status},
-    post,
-    request::Request,
-    response::{self, Responder, Response},
-    routes,
+    http::{ContentType, Status},
+    post, routes,
     serde::json::Json,
     Route,
 };
@@ -21,7 +18,7 @@ use crate::{
     auth, data,
     models::{Location, NewFlight, User},
     normalize_optional_text,
-    responders::ApiError,
+    responders::{ApiError, FileAttachment},
     utc_timestamp,
 };
 
@@ -732,40 +729,6 @@ pub fn delete_nologin(id: i32) -> ApiError {
 
 // IGC Download
 
-/// Responder that returns the `data` bytes with the `content_type` header as a
-/// file download (disposition=attachment).
-pub struct FileAttachment {
-    data: Vec<u8>,
-    content_type: ContentType,
-    filename: String,
-}
-
-impl FileAttachment {
-    /// Note: Ensure that the `filename` does not need any escaping / encoding!
-    ///       There will be no encoding done by this function.
-    pub fn new(data: Vec<u8>, content_type: ContentType, filename: String) -> Self {
-        Self {
-            data,
-            content_type,
-            filename,
-        }
-    }
-}
-
-#[rocket::async_trait]
-impl<'r> Responder<'r, 'static> for FileAttachment {
-    fn respond_to(self, _: &'r Request<'_>) -> response::Result<'static> {
-        Response::build()
-            .header(self.content_type)
-            .header(Header::new(
-                "content-disposition",
-                format!("attachment; filename=\"{}\"", self.filename),
-            ))
-            .sized_body(self.data.len(), Cursor::new(self.data))
-            .ok()
-    }
-}
-
 #[get("/flights/<id>/igc")]
 pub async fn igc_download(
     user: auth::AuthUser,
@@ -794,7 +757,7 @@ pub async fn igc_download(
         Some(igc) => Ok(FileAttachment::new(
             igc.data,
             ContentType::new("application", "octet-stream"),
-            format!("flight{}.igc", flight_id),
+            &format!("flight{}.igc", flight_id),
         )),
         None => Err(Status::NotFound),
     }
@@ -923,6 +886,39 @@ mod tests {
         let flights = data::get_flights_for_user(&mut ctx.force_get_conn(), &ctx.testuser1.user);
         assert_eq!(flights.len(), 1);
         flights.into_iter().next().unwrap()
+    }
+
+    #[test]
+    fn igc_download_headers() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let igc = b"AXCT igc data".to_vec();
+        let flight = data::create_flight(
+            &mut ctx.force_get_conn(),
+            &NewFlight {
+                user_id: ctx.testuser1.user.id,
+                ..Default::default()
+            },
+            Some(igc.clone()),
+        )
+        .unwrap();
+
+        let response = client
+            .get(format!("/flights/{}/igc", flight.id))
+            .private_cookie(ctx.auth_cookie_user1())
+            .cookie(ctx.username_cookie())
+            .dispatch();
+        assert_eq!(response.status(), Status::Ok);
+        let filename = format!("flight{}.igc", flight.id);
+        assert_eq!(
+            response.headers().get_one("Content-Disposition"),
+            Some(format!("attachment; filename=\"{filename}\"; filename*=UTF-8''{filename}").as_str())
+        );
+        assert_eq!(
+            response.headers().get_one("X-Content-Type-Options"),
+            Some("nosniff")
+        );
+        assert_eq!(response.into_bytes().unwrap(), igc);
     }
 
     #[test]
