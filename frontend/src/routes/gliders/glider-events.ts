@@ -3,7 +3,14 @@ import type {i18n as I18nextType} from 'i18next';
 import {getDaysBetween, getRelativeDate} from '#lib/dates.ts';
 import {flightName} from '#lib/flights.ts';
 
-import type {FlightReference, Glider, GliderEvent, GliderEventType, InspectionSource} from './api';
+import type {
+    FlightReference,
+    Glider,
+    GliderEvent,
+    GliderEventDocument,
+    GliderEventType,
+    InspectionSource,
+} from './api';
 
 /** Whether this event can determine the next inspection threshold. */
 export function canSetNextInspection(
@@ -318,4 +325,94 @@ export function gliderTimelineEntryLabel(entry: GliderTimelineEntry, i18n: I18ne
         case 'end_of_ownership':
             return i18n.t('gliderEvent.type--end_of_ownership');
     }
+}
+
+/** Maximum size of one event document. */
+export const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
+
+/** Maximum number of documents per event. */
+export const MAX_DOCUMENTS_PER_EVENT = 5;
+
+/** Media type of a document. */
+export type DocumentContentType = GliderEventDocument['contentType'];
+
+/** The supported document types, with their common file extensions and Font Awesome icon. */
+const DOCUMENT_TYPES: Record<DocumentContentType, {extensions: string[]; icon: string}> = {
+    'application/pdf': {extensions: ['pdf'], icon: 'fa-file-pdf'},
+    'image/png': {extensions: ['png'], icon: 'fa-file-image'},
+    'image/jpeg': {extensions: ['jpg', 'jpeg'], icon: 'fa-file-image'},
+};
+
+// `Object.keys` is typed as `string[]`, although the keys are known here
+const DOCUMENT_CONTENT_TYPES = Object.keys(DOCUMENT_TYPES) as DocumentContentType[];
+
+/** Value for the `accept` attribute of the document file input. */
+export const DOCUMENT_ACCEPT = DOCUMENT_CONTENT_TYPES.flatMap((contentType) => [
+    ...DOCUMENT_TYPES[contentType].extensions.map((extension) => `.${extension}`),
+    contentType,
+]).join(',');
+
+/**
+ * The document type of a file picked by the user, or `undefined` if it isn't supported.
+ *
+ * Uses the media type reported by the browser, or the file extension if the browser reports none
+ * or an unknown one. The server detects the actual type from the content.
+ */
+export function documentContentTypeOfFile(file: File): DocumentContentType | undefined {
+    const byMediaType = DOCUMENT_CONTENT_TYPES.find((contentType) => contentType === file.type);
+    if (byMediaType !== undefined || !file.name.includes('.')) {
+        return byMediaType;
+    }
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return DOCUMENT_CONTENT_TYPES.find((contentType) =>
+        DOCUMENT_TYPES[contentType].extensions.includes(extension),
+    );
+}
+
+/** Font Awesome icon class for a document type, or a generic file icon for an unknown type. */
+export function documentIcon(contentType: DocumentContentType | undefined): string {
+    return contentType === undefined ? 'fa-file' : DOCUMENT_TYPES[contentType].icon;
+}
+
+export type DocumentRejectionReason = 'too-large' | 'wrong-type' | 'too-many' | 'empty';
+
+/**
+ * Why a file can't be attached as a document by itself (because of its size or type), or
+ * `undefined` if it can. The number of documents of the event isn't checked here.
+ */
+function fileRejectionReason(file: File): DocumentRejectionReason | undefined {
+    if (file.size === 0) {
+        return 'empty';
+    }
+    if (file.size > MAX_DOCUMENT_BYTES) {
+        return 'too-large';
+    }
+    return documentContentTypeOfFile(file) === undefined ? 'wrong-type' : undefined;
+}
+
+/**
+ * Split files picked by the user into the ones that can be attached to an event, and the ones that
+ * are rejected, with the reason.
+ *
+ * The files are checked in order. Once `freeSlots` files are accepted, further files are rejected
+ * as too many.
+ *
+ * @param freeSlots How many more documents the event can take.
+ */
+export function checkDocumentFiles(
+    files: readonly File[],
+    freeSlots: number,
+): {accepted: File[]; rejected: {file: File; reason: DocumentRejectionReason}[]} {
+    const accepted: File[] = [];
+    const rejected: {file: File; reason: DocumentRejectionReason}[] = [];
+    for (const file of files) {
+        const reason =
+            fileRejectionReason(file) ?? (accepted.length >= freeSlots ? 'too-many' : undefined);
+        if (reason !== undefined) {
+            rejected.push({file, reason});
+        } else {
+            accepted.push(file);
+        }
+    }
+    return {accepted, rejected};
 }

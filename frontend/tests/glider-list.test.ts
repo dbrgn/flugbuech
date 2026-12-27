@@ -272,7 +272,9 @@ test('gliders that are no longer owned omit the reminder', async ({page}) => {
     await expect(cell).not.toHaveAttribute('data-status');
 });
 
-test('deleting a glider warns that its history is deleted as well', async ({page}) => {
+test('deleting a glider warns that its history and documents are deleted as well', async ({
+    page,
+}) => {
     const glider = {
         id: 1,
         name: 'Ozone Unflown',
@@ -287,7 +289,7 @@ test('deleting a glider warns that its history is deleted as well', async ({page
     await expect(
         page.getByText(
             'Are you sure that you want to delete the glider “Ozone Unflown”? Any maintenance ' +
-                'history of this glider will be deleted as well.',
+                'history of this glider, including attached documents, will be deleted as well.',
         ),
     ).toBeVisible();
 });

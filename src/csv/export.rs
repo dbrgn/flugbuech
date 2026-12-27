@@ -2,7 +2,11 @@ use jiff::Timestamp;
 use log::error;
 use rocket::{get, http::ContentType};
 
-use crate::{auth, data, flights::FileAttachment, models::Flight, responders::ApiError};
+use crate::{
+    auth, data,
+    models::Flight,
+    responders::{ApiError, FileAttachment},
+};
 
 use super::{CsvRecord, NameTable, VALID_HEADERS};
 
@@ -37,7 +41,7 @@ pub async fn export_csv(user: auth::AuthUser, database: data::Database) -> Resul
     Ok(FileAttachment::new(
         csv_bytes,
         ContentType::new("text", "csv"),
-        filename,
+        &filename,
     ))
 }
 

@@ -16,10 +16,11 @@ use serde::Serialize;
 use crate::{
     glider_names,
     models::{
-        Flight, Glider, GliderEvent, GliderEventType, GliderWithStats, Igc, Location, LocationWithCount,
-        LocationWithDistance, NewFlight, NewGlider, NewGliderEvent, NewLocation, User,
+        Flight, Glider, GliderEvent, GliderEventDocument, GliderEventDocumentInfo, GliderEventType,
+        GliderWithStats, Igc, Location, LocationWithCount, LocationWithDistance, NewFlight, NewGlider,
+        NewGliderEvent, NewGliderEventDocument, NewLocation, User, MAX_DOCUMENTS_PER_EVENT,
     },
-    schema::{flights, glider_events, gliders, igcs, locations, users},
+    schema::{flights, glider_event_documents, glider_events, gliders, igcs, locations, users},
 };
 
 define_sql_function! {
@@ -595,6 +596,106 @@ pub fn get_glider_events_for_glider(conn: &mut PgConnection, glider_id: i32) -> 
         .expect("Error loading glider events")
 }
 
+/// Why a glider event document could not be created.
+#[derive(Debug)]
+pub enum CreateDocumentError {
+    /// The event doesn't exist (anymore)
+    EventNotFound,
+    /// The event already has [`MAX_DOCUMENTS_PER_EVENT`] documents
+    LimitReached,
+    Database(Error),
+}
+
+impl From<Error> for CreateDocumentError {
+    fn from(error: Error) -> Self {
+        Self::Database(error)
+    }
+}
+
+/// Attach a document to a glider event.
+///
+/// The event row is locked while counting, so concurrent uploads can't exceed
+/// [`MAX_DOCUMENTS_PER_EVENT`].
+pub fn create_glider_event_document(
+    conn: &mut PgConnection,
+    doc: &NewGliderEventDocument,
+) -> Result<GliderEventDocumentInfo, CreateDocumentError> {
+    conn.transaction(|conn| {
+        glider_events::table
+            .find(doc.glider_event_id)
+            .select(glider_events::id)
+            .for_update()
+            .first::<i32>(conn)
+            .optional()?
+            .ok_or(CreateDocumentError::EventNotFound)?;
+
+        let count: i64 = glider_event_documents::table
+            .filter(glider_event_documents::glider_event_id.eq(doc.glider_event_id))
+            .count()
+            .get_result(conn)?;
+        if count >= MAX_DOCUMENTS_PER_EVENT {
+            return Err(CreateDocumentError::LimitReached);
+        }
+
+        Ok(diesel::insert_into(glider_event_documents::table)
+            .values(doc)
+            .returning(GliderEventDocumentInfo::as_select())
+            .get_result(conn)?)
+    })
+}
+
+/// List the metadata of all documents of a glider's events, ordered by event
+/// and then document. Never loads the document data.
+pub fn get_glider_event_document_infos_for_glider(
+    conn: &mut PgConnection,
+    glider_id: i32,
+) -> Vec<GliderEventDocumentInfo> {
+    glider_event_documents::table
+        .inner_join(glider_events::table)
+        .filter(glider_events::glider_id.eq(glider_id))
+        .order((
+            glider_event_documents::glider_event_id,
+            glider_event_documents::id,
+        ))
+        .select(GliderEventDocumentInfo::as_select())
+        .load(conn)
+        .expect("Error loading glider event documents")
+}
+
+/// Retrieve a document, including its data, if it belongs to the event.
+pub fn get_glider_event_document(
+    conn: &mut PgConnection,
+    event_id: i32,
+    document_id: i32,
+) -> Option<GliderEventDocument> {
+    glider_event_documents::table
+        .filter(glider_event_documents::id.eq(document_id))
+        .filter(glider_event_documents::glider_event_id.eq(event_id))
+        .select(GliderEventDocument::as_select())
+        .first(conn)
+        .optional()
+        .expect("Error loading glider event document")
+}
+
+/// Delete a document of an event. Returns [`Error::NotFound`] if there is no
+/// such document.
+pub fn delete_glider_event_document(
+    conn: &mut PgConnection,
+    event_id: i32,
+    document_id: i32,
+) -> QueryResult<()> {
+    match diesel::delete(
+        glider_event_documents::table
+            .filter(glider_event_documents::id.eq(document_id))
+            .filter(glider_event_documents::glider_event_id.eq(event_id)),
+    )
+    .execute(conn)?
+    {
+        0 => Err(Error::NotFound),
+        _ => Ok(()),
+    }
+}
+
 /// A short reference to a flight, enough to name it.
 #[derive(Queryable, Debug)]
 pub struct FlightReference {
@@ -803,7 +904,10 @@ mod tests {
 
     use jiff::civil;
 
-    use crate::{models::NewGlider, test_utils};
+    use crate::{
+        models::{DocumentContentType, NewGlider},
+        test_utils,
+    };
 
     use super::*;
 
@@ -1284,5 +1388,185 @@ mod tests {
                 date(2022, 8, 1)
             ]
         );
+    }
+
+    fn create_test_glider(ctx: &test_utils::DbTestContext) -> Glider {
+        create_glider(
+            &mut ctx.force_get_conn(),
+            NewGlider {
+                user_id: ctx.testuser1.user.id,
+                model: "Green S".into(),
+                manufacturer: "Team5".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    }
+
+    fn create_test_event(ctx: &test_utils::DbTestContext, glider_id: i32) -> GliderEvent {
+        create_glider_event(
+            &mut ctx.force_get_conn(),
+            &NewGliderEvent {
+                glider_id,
+                event_type: GliderEventType::Other,
+                event_date: civil::date(2024, 5, 1),
+                performed_by: None,
+                cost: None,
+                notes: None,
+                flight_id: None,
+                counts_for_next_inspection: false,
+                next_inspection_months: None,
+                next_inspection_hours: None,
+            },
+        )
+        .unwrap()
+    }
+
+    fn new_test_document(event_id: i32) -> NewGliderEventDocument {
+        let data = b"%PDF-1.4 x".to_vec();
+        NewGliderEventDocument {
+            glider_event_id: event_id,
+            filename: "report.pdf".into(),
+            content_type: DocumentContentType::Pdf,
+            size_bytes: data.len() as i32,
+            data,
+        }
+    }
+
+    #[test]
+    fn document_create_list_get_delete() {
+        let ctx = test_utils::DbTestContext::new();
+        let glider = create_test_glider(&ctx);
+        let event = create_test_event(&ctx, glider.id);
+        let conn = &mut *ctx.force_get_conn();
+
+        let info = create_glider_event_document(conn, &new_test_document(event.id)).unwrap();
+        assert_eq!(info.size_bytes, 10);
+        assert_eq!(info.filename, "report.pdf");
+        assert_eq!(info.content_type, DocumentContentType::Pdf);
+        assert_eq!(info.glider_event_id, event.id);
+
+        assert_eq!(
+            get_glider_event_document_infos_for_glider(conn, glider.id),
+            vec![info.clone()]
+        );
+        let doc = get_glider_event_document(conn, event.id, info.id).unwrap();
+        assert_eq!(doc.data, b"%PDF-1.4 x");
+
+        assert!(delete_glider_event_document(conn, event.id, info.id).is_ok());
+        assert!(matches!(
+            delete_glider_event_document(conn, event.id, info.id),
+            Err(Error::NotFound)
+        ));
+        assert!(get_glider_event_document(conn, event.id, info.id).is_none());
+    }
+
+    #[test]
+    fn document_limit_per_event() {
+        let ctx = test_utils::DbTestContext::new();
+        let glider = create_test_glider(&ctx);
+        let event = create_test_event(&ctx, glider.id);
+        let other_event = create_test_event(&ctx, glider.id);
+        let conn = &mut *ctx.force_get_conn();
+
+        for _ in 0..MAX_DOCUMENTS_PER_EVENT {
+            create_glider_event_document(conn, &new_test_document(event.id)).unwrap();
+        }
+        assert!(matches!(
+            create_glider_event_document(conn, &new_test_document(event.id)),
+            Err(CreateDocumentError::LimitReached)
+        ));
+        assert!(create_glider_event_document(conn, &new_test_document(other_event.id)).is_ok());
+    }
+
+    #[test]
+    fn document_missing_event() {
+        let ctx = test_utils::DbTestContext::new();
+        let conn = &mut *ctx.force_get_conn();
+        assert!(matches!(
+            create_glider_event_document(conn, &new_test_document(12345)),
+            Err(CreateDocumentError::EventNotFound)
+        ));
+    }
+
+    #[test]
+    fn documents_cascade() {
+        let ctx = test_utils::DbTestContext::new();
+        let glider = create_test_glider(&ctx);
+        let event = create_test_event(&ctx, glider.id);
+        let other_event = create_test_event(&ctx, glider.id);
+        let conn = &mut *ctx.force_get_conn();
+
+        create_glider_event_document(conn, &new_test_document(event.id)).unwrap();
+        create_glider_event_document(conn, &new_test_document(other_event.id)).unwrap();
+
+        delete_glider_event_by_id(conn, event.id).unwrap();
+        let infos = get_glider_event_document_infos_for_glider(conn, glider.id);
+        assert_eq!(infos.len(), 1);
+        assert_eq!(infos[0].glider_event_id, other_event.id);
+
+        diesel::delete(gliders::table.find(glider.id))
+            .execute(conn)
+            .unwrap();
+        let remaining: i64 = glider_event_documents::table.count().get_result(conn).unwrap();
+        assert_eq!(remaining, 0);
+    }
+
+    #[test]
+    fn document_get_wrong_event() {
+        let ctx = test_utils::DbTestContext::new();
+        let glider = create_test_glider(&ctx);
+        let event = create_test_event(&ctx, glider.id);
+        let other_event = create_test_event(&ctx, glider.id);
+        let conn = &mut *ctx.force_get_conn();
+
+        let info = create_glider_event_document(conn, &new_test_document(event.id)).unwrap();
+        assert!(get_glider_event_document(conn, other_event.id, info.id).is_none());
+        assert!(matches!(
+            delete_glider_event_document(conn, other_event.id, info.id),
+            Err(Error::NotFound)
+        ));
+    }
+
+    #[test]
+    fn document_limit_concurrent() {
+        let ctx = test_utils::DbTestContext::new();
+        let glider = create_test_glider(&ctx);
+        let event = create_test_event(&ctx, glider.id);
+        for _ in 0..MAX_DOCUMENTS_PER_EVENT - 1 {
+            create_glider_event_document(&mut ctx.force_get_conn(), &new_test_document(event.id)).unwrap();
+        }
+
+        // Use separate connections, the test context's connection is shared.
+        // The context stays alive, so the database mutex stays held.
+        let database_url = std::env::var("TEST_DATABASE_URL").unwrap();
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let handles: Vec<_> = (0..2)
+            .map(|_| {
+                let url = database_url.clone();
+                let barrier = barrier.clone();
+                let event_id = event.id;
+                std::thread::spawn(move || {
+                    let mut conn = PgConnection::establish(&url).unwrap();
+                    barrier.wait();
+                    create_glider_event_document(&mut conn, &new_test_document(event_id))
+                })
+            })
+            .collect();
+        let results: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+
+        assert_eq!(results.iter().filter(|r| r.is_ok()).count(), 1);
+        assert_eq!(
+            results
+                .iter()
+                .filter(|r| matches!(r, Err(CreateDocumentError::LimitReached)))
+                .count(),
+            1
+        );
+        let count: i64 = glider_event_documents::table
+            .count()
+            .get_result(&mut *ctx.force_get_conn())
+            .unwrap();
+        assert_eq!(count, MAX_DOCUMENTS_PER_EVENT);
     }
 }
