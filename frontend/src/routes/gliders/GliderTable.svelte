@@ -13,13 +13,17 @@
   import type {Glider} from './api';
   import {getNextInspectionView} from './glider-events';
 
-  export let title: string;
-  export let gliders: Glider[];
-  /** Former gliders have an end date, but no next inspection. */
-  export let former: boolean;
-  export let onDelete: (glider: Glider) => void;
+  interface Props {
+    title: string;
+    gliders: Glider[];
+    /** Former gliders have an end date, but no next inspection. */
+    mode: 'current' | 'former';
+    onDelete: (glider: Glider) => void;
+  }
 
-  $: titleId = former ? 'former-gliders' : 'current-gliders';
+  const {title, gliders, mode, onDelete}: Props = $props();
+
+  const titleId = $derived(`${mode}-gliders`);
 </script>
 
 <h3 class="title is-4" id={titleId}>{title}</h3>
@@ -29,12 +33,12 @@
       <tr>
         <th>{$i18n.t('gliders.column--glider')}</th>
         <th>{$i18n.t('gliders.column--since')}</th>
-        {#if former}
+        {#if mode === 'former'}
           <th>{$i18n.t('gliders.column--until')}</th>
         {/if}
         <th>{$i18n.t('gliders.column--flights')}</th>
         <th>{$i18n.t('gliders.column--hours')}</th>
-        {#if !former}
+        {#if mode === 'current'}
           <th>{$i18n.t('gliders.column--next-inspection')}</th>
         {/if}
         <th>{$i18n.t('gliders.column--actions')}</th>
@@ -46,7 +50,7 @@
         <tr>
           <td>{glider.name}</td>
           <td>{glider.since ?? '-'}</td>
-          {#if former}
+          {#if mode === 'former'}
             <td>{glider.until ?? '-'}</td>
           {/if}
           <td>
@@ -57,7 +61,7 @@
                 glider.stats.seconds,
               )}{:else}-{/if}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
           </td>
-          {#if !former}
+          {#if mode === 'current'}
             <td class="next-inspection" data-status={inspection?.status}>
               {#if inspection === undefined}-{:else}
                 <NextInspection {inspection} today={$today} />
@@ -87,7 +91,7 @@
                 class="icon has-text-danger"
                 title={$i18n.t('gliders.action--delete-glider')}
                 aria-label={$i18n.t('gliders.action--delete-glider')}
-                on:click={() => onDelete(glider)}
+                onclick={() => onDelete(glider)}
               >
                 <i class="fa-solid fa-trash-alt"></i>
               </button>

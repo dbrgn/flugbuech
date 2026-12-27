@@ -279,6 +279,24 @@ test('current and former gliders are listed in separate tables', async ({page}) 
     await expect(former).toContainText('No longer owned');
     await expect(former).toContainText('2020-04-30');
     await expect(former.getByRole('columnheader', {name: 'Next inspection'})).toHaveCount(0);
+    await expect(former.locator('td.next-inspection')).toHaveCount(0);
+});
+
+test('without current gliders, there is no table for them', async ({page}) => {
+    const glider = {
+        id: 1,
+        name: 'Ozone Sold',
+        manufacturer: 'Ozone',
+        model: 'Sold',
+        until: '2020-04-30',
+        stats: {flights: 10, seconds: 10 * HOUR, secondsComplete: true},
+    };
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
+    await logIn(page);
+    await page.goto('/gliders/');
+    await expect(page.getByRole('table', {name: 'Former gliders'})).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(1);
+    await expect(page.getByRole('heading', {name: 'Current gliders'})).toHaveCount(0);
 });
 
 test('deleting a glider warns that its history and documents are deleted as well', async ({

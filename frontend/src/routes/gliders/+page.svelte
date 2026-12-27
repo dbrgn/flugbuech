@@ -136,7 +136,7 @@
     <GliderTable
       title={$i18n.t('gliders.title--current-gliders')}
       gliders={currentGliders}
-      former={false}
+      mode="current"
       onDelete={requestDelete}
     />
   {/if}
@@ -144,7 +144,7 @@
     <GliderTable
       title={$i18n.t('gliders.title--former-gliders')}
       gliders={formerGliders}
-      former={true}
+      mode="former"
       onDelete={requestDelete}
     />
   {/if}
