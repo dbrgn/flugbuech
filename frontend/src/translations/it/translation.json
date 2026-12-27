@@ -264,6 +264,8 @@
     "prose--delete-success": "Ala «{name}» eliminata",
     "prose--glider-count": "Finora hai volato con {count, plural, =1 {# ala} other {# ali}}!",
     "prose--warning-incomplete": "Attenzione: nel tuo libretto di volo ci sono voli senza ora di decollo o di atterraggio. Questi non contano nelle ore di volo per ala.",
+    "title--current-gliders": "Ali attuali",
+    "title--former-gliders": "Ali precedenti",
     "title--your-gliders": "Le tue ali"
   },
   "home": {

@@ -264,6 +264,8 @@
     "prose--delete-success": "Ala «{name}» borrada",
     "prose--glider-count": "¡Hasta ahora has volado con {count, plural, =1 {# ala} other {# alas}}!",
     "prose--warning-incomplete": "Atención: hay vuelos sin hora de despegue o de aterrizaje en tu libro de vuelo. No cuentan para las horas de vuelo por ala.",
+    "title--current-gliders": "Alas actuales",
+    "title--former-gliders": "Alas anteriores",
     "title--your-gliders": "Tus alas"
   },
   "home": {
