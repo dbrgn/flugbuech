@@ -4,7 +4,7 @@
   import Flashes from '#lib/components/Flashes.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {today} from '#lib/dates.ts';
-  import {formatDuration} from '#lib/formatters.ts';
+  import {formatDuration, formatFileSize} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
 
@@ -12,9 +12,10 @@
   import {resolve} from '$app/paths';
 
   import NextInspectionProgress from '../NextInspectionProgress.svelte';
-  import type {GliderEvent, GliderEventType} from '../api';
+  import {gliderEventDocumentUrl, type GliderEvent, type GliderEventType} from '../api';
   import {getTotalUse, gliderCertificationLabel} from '../glider-details';
   import {
+    documentIcon,
     flightReferenceName,
     getGliderTimeline,
     getNextInspectionView,
@@ -325,7 +326,7 @@
               {/if}
             {/if}
 
-            {#if event.performedBy !== undefined || event.cost !== undefined || event.flight !== undefined || event.nextInspectionMonths !== undefined || event.nextInspectionHours !== undefined || event.notes !== undefined}
+            {#if event.performedBy !== undefined || event.cost !== undefined || event.flight !== undefined || event.nextInspectionMonths !== undefined || event.nextInspectionHours !== undefined || event.notes !== undefined || event.documents.length > 0}
               <dl class="details">
                 {#if event.performedBy !== undefined}
                   <dt>{$i18n.t('gliderEvent.title--performed-by')}</dt>
@@ -356,6 +357,27 @@
                 {#if event.notes !== undefined}
                   <dt>{$i18n.t('gliderEvent.title--notes')}</dt>
                   <dd class="multiline">{event.notes}</dd>
+                {/if}
+                {#if event.documents.length > 0}
+                  <dt>{$i18n.t('gliderEvent.title--documents')}</dt>
+                  <dd>
+                    <ul class="documents">
+                      {#each event.documents as document (document.id)}
+                        <li>
+                          <span class="icon">
+                            <i class="fa-solid {documentIcon(document.contentType)}"></i>
+                          </span>
+                          <a
+                            href={gliderEventDocumentUrl(glider.id, event.id, document.id)}
+                            rel="external"
+                          >
+                            {document.filename}
+                          </a>
+                          <span class="size">({formatFileSize(document.sizeBytes)})</span>
+                        </li>
+                      {/each}
+                    </ul>
+                  </dd>
                 {/if}
               </dl>
             {/if}
@@ -503,6 +525,14 @@
 
   .multiline {
     white-space: pre-wrap;
+  }
+
+  .documents {
+    list-style: none;
+  }
+
+  .documents .size {
+    color: var(--bulma-text-weak);
   }
 
   .glider-details th {
