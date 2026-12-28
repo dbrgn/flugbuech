@@ -4,12 +4,20 @@ import {z} from 'zod';
 import type {SvelteKitFetch} from '#lib';
 import {apiPost, apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
-import type {f64, i53, u53} from '#lib/number-types.ts';
+import {
+    SCHEMA_FLIGHT_ID,
+    SCHEMA_GLIDER_ID,
+    SCHEMA_LOCATION_ID,
+    type FlightId,
+    type GliderId,
+    type LocationId,
+} from '#lib/ids.ts';
+import type {f64, i53} from '#lib/number-types.ts';
 import {isXContestTracktype, type XContestTracktype} from '#lib/xcontest.ts';
 import {SCHEMA_DATETIME_STRING, SCHEMA_DATE_STRING, numeric} from '#lib/zod-helpers.ts';
 
 const SCHEMA_API_FLIGHT_LOCATION = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_LOCATION_ID,
     name: z.string(),
     countryCode: z.string(),
     elevation: numeric.i53(),
@@ -18,11 +26,11 @@ const SCHEMA_API_FLIGHT_LOCATION = z.object({
 export type FlightLocation = z.infer<typeof SCHEMA_API_FLIGHT_LOCATION>;
 
 const SCHEMA_API_FLIGHT_LIST_ITEM = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_FLIGHT_ID,
     number: numeric.i53().optional(),
     gliderName: z.string().optional(),
-    launchAt: numeric.u53().optional(),
-    landingAt: numeric.u53().optional(),
+    launchAt: SCHEMA_LOCATION_ID.optional(),
+    landingAt: SCHEMA_LOCATION_ID.optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: SCHEMA_DATETIME_STRING.optional(),
     landingTime: SCHEMA_DATETIME_STRING.optional(),
@@ -44,7 +52,7 @@ export type FlightListItem = z.infer<typeof SCHEMA_API_FLIGHT_LIST_ITEM>;
 
 const SCHEMA_API_FLIGHTS_RESPONSE = z.object({
     flights: z.array(SCHEMA_API_FLIGHT_LIST_ITEM),
-    locations: z.record(z.coerce.number().pipe(numeric.u53()), SCHEMA_API_FLIGHT_LOCATION),
+    locations: z.record(z.coerce.number().pipe(SCHEMA_LOCATION_ID), SCHEMA_API_FLIGHT_LOCATION),
 });
 
 export type Flights = z.infer<typeof SCHEMA_API_FLIGHTS_RESPONSE>;
@@ -69,10 +77,10 @@ export async function loadApiFlights(fetch: SvelteKitFetch): Promise<Flights> {
 }
 
 const SCHEMA_API_FLIGHT = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_FLIGHT_ID,
     number: numeric.i53().optional(),
     gliderName: z.string().optional(),
-    gliderId: numeric.u53().optional(),
+    gliderId: SCHEMA_GLIDER_ID.optional(),
     launchAt: SCHEMA_API_FLIGHT_LOCATION.optional(),
     landingAt: SCHEMA_API_FLIGHT_LOCATION.optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
@@ -97,7 +105,7 @@ export type Flight = z.infer<typeof SCHEMA_API_FLIGHT>;
 /**
  * Load single flight from API.
  */
-export async function loadApiFlight(fetch: SvelteKitFetch, id: u53): Promise<Flight> {
+export async function loadApiFlight(fetch: SvelteKitFetch, id: FlightId): Promise<Flight> {
     const res = await fetch(`/api/v1/flights/${id}`);
     switch (res.status) {
         case 200:
@@ -123,7 +131,7 @@ const SCHEMA_API_LAUNCH_LANDING_INFO = z.object({
     }),
     alt: numeric.i53(),
     timeHms: z.tuple([numeric.u8(), numeric.u8(), numeric.u8()]),
-    locationId: numeric.u53().optional(),
+    locationId: SCHEMA_LOCATION_ID.optional(),
 });
 
 const SCHEMA_API_IGC_METADATA = z.object({
@@ -180,9 +188,9 @@ export async function processIgc(blob: Blob): Promise<IgcMetadata> {
 
 export interface NewApiFlight {
     number?: i53;
-    glider?: u53;
-    launchSite?: u53;
-    landingSite?: u53;
+    glider?: GliderId;
+    launchSite?: LocationId;
+    landingSite?: LocationId;
     launchDate?: string;
     launchTime?: string;
     landingTime?: string;
@@ -219,7 +227,7 @@ export async function addApiFlight(flight: NewApiFlight): Promise<void> {
 /**
  * Edit an existing flight.
  */
-export async function editApiFlight(flightId: u53, flight: NewApiFlight): Promise<void> {
+export async function editApiFlight(flightId: FlightId, flight: NewApiFlight): Promise<void> {
     const response = await apiPost(`/api/v1/flights/${flightId}`, {...flight});
     switch (response.status) {
         case 204:

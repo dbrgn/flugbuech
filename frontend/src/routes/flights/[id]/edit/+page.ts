@@ -1,5 +1,4 @@
-import {z} from 'zod';
-
+import {SCHEMA_FLIGHT_ID, parseIdParam} from '#lib/ids.ts';
 import type {i53} from '#lib/number-types.ts';
 
 import {loadApiGliders, type Glider} from '../../../gliders/api';
@@ -30,7 +29,7 @@ export interface Data {
 
 export async function load({fetch, params}): Promise<Data> {
     // Load flight to be edited
-    const id = z.coerce.number().parse(params.id);
+    const id = parseIdParam(SCHEMA_FLIGHT_ID, params.id);
     const flight = await loadApiFlight(fetch, id);
 
     // TODO: Dedicated endpoint for the values we need

@@ -5,7 +5,8 @@
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {i18n} from '#lib/i18n.ts';
-  import type {f64, u53} from '#lib/number-types.ts';
+  import type {FlightId, GliderEventDocumentId, GliderEventId} from '#lib/ids.ts';
+  import type {f64} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
@@ -55,15 +56,15 @@
   let performedBy = event?.performedBy ?? '';
   let cost: f64 | null = event?.cost ?? null;
   let notes = event?.notes ?? '';
-  let flightId: u53 | undefined = event?.flight?.id;
+  let flightId: FlightId | undefined = event?.flight?.id;
   let countsForNextInspection = event?.countsForNextInspection ?? false;
   let nextInspectionMonths: f64 | null = event?.nextInspectionMonths ?? null;
   let nextInspectionHours: f64 | null = event?.nextInspectionHours ?? null;
 
   /** ID of the saved event. Set once a new event was created, so that a retry updates it. */
-  let savedEventId: u53 | undefined = event?.id;
+  let savedEventId: GliderEventId | undefined = event?.id;
   let documents: GliderEventDocument[] = event?.documents ?? [];
-  let removedDocumentIds: u53[] = [];
+  let removedDocumentIds: GliderEventDocumentId[] = [];
   let pendingDocuments: File[] = [];
   let failedDocuments = new Map<File, string>();
   let failedDocumentNames: string[] = [];
@@ -179,7 +180,7 @@
    * Documents that fail are kept for a retry, with their error message. Return whether all
    * documents were saved. Authentication errors are thrown.
    */
-  async function saveDocuments(eventId: u53): Promise<boolean> {
+  async function saveDocuments(eventId: GliderEventId): Promise<boolean> {
     failedDocuments = new Map();
     failedDocumentNames = [];
 

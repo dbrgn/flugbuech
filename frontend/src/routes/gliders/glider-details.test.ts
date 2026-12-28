@@ -1,11 +1,14 @@
 import {describe, expect, test} from 'vitest';
 
+import type {GliderId} from '#lib/ids.ts';
+import {tag} from '#lib/newtype.ts';
+
 import type {Glider} from './api';
 import {getTotalUse} from './glider-details';
 
 describe('getTotalUse', () => {
     const glider: Glider = {
-        id: 1,
+        id: tag<GliderId>(1),
         name: 'Advance Alpha 7',
         manufacturer: 'Advance',
         model: 'Alpha 7',

@@ -2,6 +2,7 @@ import {z} from 'zod';
 
 import {apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError} from '#lib/errors.ts';
+import {SCHEMA_GLIDER_ID, SCHEMA_LOCATION_ID} from '#lib/ids.ts';
 import type {u53} from '#lib/number-types.ts';
 import {isXContestTracktype} from '#lib/xcontest.ts';
 import {SCHEMA_DATE_STRING, numeric} from '#lib/zod-helpers.ts';
@@ -23,9 +24,9 @@ const API_MESSAGE_FIELDS = [
 const SCHEMA_API_CSV_FLIGHT_PREVIEW = z.object({
     csvRow: numeric.u53(),
     number: numeric.i53().optional(),
-    gliderId: numeric.u53().optional(),
-    launchAt: numeric.u53().optional(),
-    landingAt: numeric.u53().optional(),
+    gliderId: SCHEMA_GLIDER_ID.optional(),
+    launchAt: SCHEMA_LOCATION_ID.optional(),
+    landingAt: SCHEMA_LOCATION_ID.optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: z
         .string()

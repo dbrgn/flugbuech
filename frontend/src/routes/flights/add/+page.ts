@@ -1,4 +1,5 @@
-import type {i53, u53} from '#lib/number-types.ts';
+import type {GliderId} from '#lib/ids.ts';
+import type {i53} from '#lib/number-types.ts';
 
 import {loadApiGliders, type Glider} from '../../gliders/api';
 import {loadApiLocations} from '../../locations/api';
@@ -16,7 +17,7 @@ export interface Data {
     /**
      * The user's last used glider ID.
      */
-    readonly lastGliderId?: u53;
+    readonly lastGliderId?: GliderId;
     /**
      * The user's locations.
      */

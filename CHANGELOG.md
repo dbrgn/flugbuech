@@ -59,6 +59,7 @@ Security.
 
 - Add side margins to the update notice on small screens
 - Return the correct 404 status code when requesting an invalid page
+- Show "not found" instead of an internal error for an invalid ID in the URL
 - Store empty glider source and comment fields and empty flight comments
   as empty, instead of showing them as blank values
 - Allow several gliders of the same manufacturer and model, e.g. in

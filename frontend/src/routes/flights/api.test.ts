@@ -20,6 +20,18 @@ describe('loadApiFlights', () => {
         expect((await loadApiFlights(fetch)).flights).toEqual([flight]);
     });
 
+    it('returns the locations by ID', async () => {
+        const location = {id: 12, name: 'Niesen', countryCode: 'CH', elevation: 2362};
+        const fetch = mockFetch({
+            flights: [{...FLIGHT, launchAt: 12}],
+            locations: {'12': location},
+        });
+        const {flights, locations} = await loadApiFlights(fetch);
+        expect(flights[0].launchAt !== undefined && locations[flights[0].launchAt]).toEqual(
+            location,
+        );
+    });
+
     it.each([
         ['xcontestTracktype', 'zigzag'],
         ['durationSeconds', -1],

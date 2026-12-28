@@ -1,4 +1,4 @@
-import {z} from 'zod';
+import {SCHEMA_LOCATION_ID, parseIdParam} from '#lib/ids.ts';
 
 import {loadApiLocation, type Location} from '../../api';
 
@@ -10,7 +10,7 @@ export interface Data {
 }
 
 export async function load({fetch, params}): Promise<Data> {
-    const id = z.coerce.number().parse(params.id);
+    const id = parseIdParam(SCHEMA_LOCATION_ID, params.id);
     const location = await loadApiLocation(fetch, id);
     return {location};
 }

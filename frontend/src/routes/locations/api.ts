@@ -4,11 +4,11 @@ import {z} from 'zod';
 import type {SvelteKitFetch} from '#lib';
 import {extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
-import type {u53} from '#lib/number-types.ts';
+import {SCHEMA_LOCATION_ID, type LocationId} from '#lib/ids.ts';
 import {numeric} from '#lib/zod-helpers.ts';
 
 export const SCHEMA_API_LOCATION = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_LOCATION_ID,
     name: z.string(),
     countryCode: z.string(),
     elevation: numeric.i53(),
@@ -51,7 +51,7 @@ export async function loadApiLocations(fetch: SvelteKitFetch): Promise<Location[
 /**
  * Load location from API.
  */
-export async function loadApiLocation(fetch: SvelteKitFetch, id: u53): Promise<Location> {
+export async function loadApiLocation(fetch: SvelteKitFetch, id: LocationId): Promise<Location> {
     const res = await fetch(`/api/v1/locations/${id}`);
     switch (res.status) {
         case 200:

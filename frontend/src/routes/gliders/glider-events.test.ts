@@ -1,5 +1,7 @@
 import {describe, expect, test} from 'vitest';
 
+import type {GliderEventId, GliderId} from '#lib/ids.ts';
+import {tag} from '#lib/newtype.ts';
 import type {u53} from '#lib/number-types.ts';
 
 import type {Glider, GliderEvent, GliderEventType} from './api';
@@ -128,7 +130,7 @@ describe('getTimeProgress', () => {
 
 describe('getGliderTimeline', () => {
     const glider: Glider = {
-        id: 1,
+        id: tag<GliderId>(1),
         name: 'Ozone Enzo 2',
         manufacturer: 'Ozone',
         model: 'Enzo 2',
@@ -137,8 +139,8 @@ describe('getGliderTimeline', () => {
 
     function event(id: u53, eventDate: string): GliderEvent {
         return {
-            id,
-            gliderId: 1,
+            id: tag<GliderEventId>(id),
+            gliderId: glider.id,
             eventType: 'repair',
             eventDate,
             countsForNextInspection: false,
