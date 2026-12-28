@@ -52,6 +52,8 @@ Security.
   accepts the names of older exports as long as they match only one glider.
 - The serial number of a glider must be unique, instead of the
   combination of manufacturer and model
+- A database migration sets negative glider costs, which older versions
+  accepted, to 0
 
 ### Fixed
 
