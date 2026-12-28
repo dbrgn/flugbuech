@@ -60,6 +60,14 @@ export default [
             '@typescript-eslint/consistent-type-imports': 'error',
             '@typescript-eslint/no-import-type-side-effects': 'error',
             '@typescript-eslint/no-shadow': 'error',
+            '@typescript-eslint/require-array-sort-compare': 'error',
+            '@typescript-eslint/switch-exhaustiveness-check': [
+                'error',
+                {
+                    allowDefaultCaseForExhaustiveSwitch: true,
+                    considerDefaultExhaustiveForUnions: true,
+                },
+            ],
             'import/order': [
                 'error',
                 {

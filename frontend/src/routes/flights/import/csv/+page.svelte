@@ -1,6 +1,7 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
+  import {unreachable} from '#lib/assert.ts';
   import {getLoginUrl, requireLogin} from '#lib/auth.ts';
   import Flashes from '#lib/components/Flashes.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
@@ -128,6 +129,8 @@
     showClose={true}
     on:closed={() => (submitError = undefined)}
   />
+{:else if submitError !== undefined}
+  {unreachable(submitError)}
 {/if}
 
 <Flashes bind:this={flashes} />
@@ -627,6 +630,8 @@
       {/if}
     </div>
   </article>
+{:else}
+  {unreachable(state)}
 {/if}
 
 <style>

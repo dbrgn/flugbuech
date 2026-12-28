@@ -1,6 +1,7 @@
 <script lang="ts">
   import {onMount} from 'svelte';
 
+  import {unreachable} from '#lib/assert.ts';
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {i18n} from '#lib/i18n.ts';
@@ -329,6 +330,8 @@
     showClose={true}
     on:closed={() => (submitError = undefined)}
   />
+{:else if submitError !== undefined}
+  {unreachable(submitError)}
 {/if}
 
 <slot name="title" />
