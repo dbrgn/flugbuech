@@ -6,7 +6,9 @@ use rocket::{delete, error, get, http::Status, post, routes, serde::json::Json, 
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    auth, data,
+    auth,
+    currency::validate_cost_currency,
+    data,
     glider_names::glider_names,
     models::{Glider, GliderCertification, GliderEventType, GliderWithStats, NewGlider},
     normalize_optional_text,
@@ -28,6 +30,8 @@ pub struct GliderCreateUpdateForm {
     source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     cost: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cost_currency: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     comment: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -61,6 +65,7 @@ impl GliderCreateUpdateForm {
         if self.cost.is_some_and(|cost| cost < 0) {
             return Err("negative cost");
         }
+        validate_cost_currency(self.cost, self.cost_currency.as_deref())?;
         if self
             .year_of_manufacture
             .is_some_and(|year| !YEAR_OF_MANUFACTURE_RANGE.contains(&year))
@@ -89,6 +94,7 @@ impl GliderCreateUpdateForm {
                 .and_then(|strval| civil::Date::strptime("%Y-%m-%d", &strval).ok()),
             source: normalize_optional_text(self.source),
             cost: self.cost,
+            cost_currency: self.cost_currency,
             comment: normalize_optional_text(self.comment),
             serial_number: normalize_optional_text(self.serial_number),
             size: normalize_optional_text(self.size),
@@ -120,6 +126,8 @@ pub struct ApiGlider {
     source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     cost: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cost_currency: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     comment: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -180,6 +188,7 @@ impl ApiGlider {
             until: glider.until.map(|date| date.to_string()),
             source: glider.source,
             cost: glider.cost,
+            cost_currency: glider.cost_currency,
             comment: glider.comment,
             serial_number: glider.serial_number,
             size: glider.size,
@@ -372,6 +381,7 @@ pub async fn edit(
         until: new.until,
         source: new.source,
         cost: new.cost,
+        cost_currency: new.cost_currency,
         comment: new.comment,
         serial_number: new.serial_number,
         size: new.size,
@@ -708,6 +718,45 @@ mod tests {
     }
 
     #[test]
+    fn add_and_edit_glider_cost_currency() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let post = |path: String, details: &str| {
+            client
+                .post(path)
+                .header(ContentType::JSON)
+                .body(format!(
+                    r#"{{"manufacturer": "Ozone", "model": "Enzo 2", {details}}}"#
+                ))
+                .private_cookie(ctx.auth_cookie_user1())
+                .cookie(ctx.username_cookie())
+                .dispatch()
+                .status()
+        };
+        let get_glider = || {
+            let resp = client
+                .get("/gliders")
+                .private_cookie(ctx.auth_cookie_user1())
+                .cookie(ctx.username_cookie())
+                .dispatch();
+            resp.into_json::<rocket::serde::json::Value>().unwrap()["gliders"][0].clone()
+        };
+
+        let status = post("/gliders".into(), r#""cost": 3344, "costCurrency": "CHF""#);
+        assert_eq!(status, Status::Created);
+        let glider = get_glider();
+        assert_eq!(glider["cost"], 3344);
+        assert_eq!(glider["costCurrency"], "CHF");
+
+        // A cost without a currency is valid, the currency is unknown then
+        let status = post(format!("/gliders/{}", glider["id"]), r#""cost": 3344"#);
+        assert_eq!(status, Status::NoContent);
+        let glider = get_glider();
+        assert_eq!(glider["cost"], 3344);
+        assert_eq!(glider.get("costCurrency"), None);
+    }
+
+    #[test]
     fn reject_invalid_glider_details() {
         let ctx = DbTestContext::new();
         let client = make_client();
@@ -715,6 +764,8 @@ mod tests {
 
         for details in [
             r#""cost": -1"#,
+            r#""cost": 1, "costCurrency": "chf""#,
+            r#""costCurrency": "CHF""#,
             r#""yearOfManufacture": 1899"#,
             r#""yearOfManufacture": 2101"#,
             r#""priorFlights": -1"#,
@@ -885,6 +936,7 @@ mod tests {
                 event_date,
                 performed_by: None,
                 cost: None,
+                cost_currency: None,
                 notes: None,
                 flight_id: None,
                 counts_for_next_inspection,

@@ -10,6 +10,7 @@ extern crate diesel_migrations;
 pub mod auth;
 pub mod cors;
 pub mod csv;
+pub mod currency;
 pub mod data;
 pub mod flights;
 pub mod glider_event_documents;

@@ -51,6 +51,7 @@ table! {
         event_date -> Date,
         performed_by -> Nullable<Text>,
         cost -> Nullable<Int4>,
+        cost_currency -> Nullable<Text>,
         notes -> Nullable<Text>,
         flight_id -> Nullable<Int4>,
         counts_for_next_inspection -> Bool,
@@ -72,6 +73,7 @@ table! {
         until -> Nullable<Date>,
         source -> Nullable<Text>,
         cost -> Nullable<Int4>,
+        cost_currency -> Nullable<Text>,
         comment -> Nullable<Text>,
         serial_number -> Nullable<Text>,
         size -> Nullable<Text>,
@@ -133,6 +135,7 @@ table! {
         email -> Text,
         signed_up -> Timestamptz,
         news_opt_in -> Bool,
+        default_currency -> Nullable<Text>,
     }
 }
 

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     auth,
+    currency::validate_cost_currency,
     data::{self, FlightReference},
     glider_event_documents::ApiGliderEventDocument,
     models::{GliderEvent, GliderEventType, NewGliderEvent},
@@ -28,6 +29,7 @@ pub struct GliderEventCreateUpdateForm {
     event_date: civil::Date,
     performed_by: Option<String>,
     cost: Option<i32>,
+    cost_currency: Option<String>,
     notes: Option<String>,
     flight_id: Option<i32>,
     #[serde(default)]
@@ -47,6 +49,8 @@ pub struct ApiGliderEvent {
     performed_by: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     cost: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cost_currency: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     notes: Option<String>,
     /// The linked flight
@@ -103,6 +107,7 @@ impl ApiGliderEvent {
             event_date: event.event_date,
             performed_by: event.performed_by,
             cost: event.cost,
+            cost_currency: event.cost_currency,
             notes: event.notes,
             flight: flight.map(Into::into),
             counts_for_next_inspection: event.counts_for_next_inspection,
@@ -138,6 +143,7 @@ impl GliderEventCreateUpdateForm {
             event_date: self.event_date,
             performed_by: normalize_optional_text(self.performed_by),
             cost: self.cost,
+            cost_currency: self.cost_currency,
             notes: normalize_optional_text(self.notes),
             flight_id: self.flight_id,
             counts_for_next_inspection: self.counts_for_next_inspection,
@@ -160,6 +166,9 @@ fn validate_form(form: &GliderEventCreateUpdateForm) -> Result<(), Status> {
     // Value ranges
     if form.cost.is_some_and(|cost| cost < 0) {
         return invalid("negative cost");
+    }
+    if let Err(reason) = validate_cost_currency(form.cost, form.cost_currency.as_deref()) {
+        return invalid(reason);
     }
     if form
         .next_inspection_months
@@ -536,6 +545,7 @@ mod tests {
             event_date: civil::date(2025, 3, 1),
             performed_by: None,
             cost: None,
+            cost_currency: None,
             notes: None,
             flight_id: None,
             counts_for_next_inspection: false,
@@ -685,6 +695,35 @@ mod tests {
     }
 
     #[test]
+    fn event_cost_currency() {
+        let ctx = DbTestContext::new();
+        let client = make_client();
+        let glider_id = add_glider(&ctx, ctx.testuser1.user.id);
+
+        let event = add_event(
+            &client,
+            &ctx,
+            glider_id,
+            r#"{"eventType":"repair","eventDate":"2025-03-01","cost":80,"costCurrency":"EUR"}"#,
+        );
+        assert_eq!(event.cost, Some(80));
+        assert_eq!(event.cost_currency.as_deref(), Some("EUR"));
+
+        // A cost without a currency is valid, the currency is unknown then
+        let status = edit_event(
+            &client,
+            &ctx,
+            glider_id,
+            event.id,
+            r#"{"eventType":"repair","eventDate":"2025-03-01","cost":80}"#,
+        );
+        assert_eq!(status, Status::NoContent);
+        let event = get_event(&client, &ctx, glider_id, event.id);
+        assert_eq!(event.cost, Some(80));
+        assert_eq!(event.cost_currency, None);
+    }
+
+    #[test]
     fn event_validation() {
         let ctx = DbTestContext::new();
         let client = make_client();
@@ -719,6 +758,9 @@ mod tests {
             r#"{"eventType":"unknown","eventDate":"2025-03-01"}"#.to_owned(),
             // Out of range values
             r#"{"eventType":"repair","eventDate":"2025-03-01","cost":-1}"#.to_owned(),
+            // Malformed currency, or a currency without a cost
+            r#"{"eventType":"repair","eventDate":"2025-03-01","cost":1,"costCurrency":"chf"}"#.to_owned(),
+            r#"{"eventType":"repair","eventDate":"2025-03-01","costCurrency":"CHF"}"#.to_owned(),
             r#"{"eventType":"official_inspection","eventDate":"2025-03-01","nextInspectionMonths":0}"#
                 .to_owned(),
             r#"{"eventType":"official_inspection","eventDate":"2025-03-01","nextInspectionMonths":121}"#

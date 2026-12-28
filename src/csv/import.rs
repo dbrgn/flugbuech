@@ -653,6 +653,7 @@ mod tests {
                 until: None,
                 source: None,
                 cost: None,
+                cost_currency: None,
                 comment: None,
                 ..Default::default()
             },
@@ -785,6 +786,7 @@ mod tests {
                 until: None,
                 source: None,
                 cost: None,
+                cost_currency: None,
                 comment: None,
                 ..Default::default()
             },
@@ -1051,6 +1053,7 @@ mod tests {
                 until: None,
                 source: None,
                 cost: None,
+                cost_currency: None,
                 comment: None,
                 ..Default::default()
             },
