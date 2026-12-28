@@ -44,6 +44,10 @@ Located in the `frontend/` directory.
   duplicate the model's fields.
 - Frontend: Import from `src/lib` via `#lib/...` with an explicit file extension
   (e.g. `#lib/auth.ts`), since subpath imports don't resolve extensions
+- Frontend: Match unions exhaustively. End `switch` statements that don't
+  return in every case with `default: unreachable(x)`, and `{#if}` chains in
+  markup with `{:else}{unreachable(x)}` (or `{:else if x !== undefined}`, if
+  `x` may be undefined)
 
 ## Commits
 
