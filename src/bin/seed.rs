@@ -28,6 +28,8 @@ use rand::{rngs::ChaCha8Rng, seq::IndexedRandom, RngExt, SeedableRng};
 
 const USERNAME: &str = "demo";
 const PASSWORD: &str = "demo";
+/// Default currency of the demo user, also used for the glider events
+const DEFAULT_CURRENCY: &str = "CHF";
 const EMAIL: &str = "demo@example.com";
 const FLIGHT_COUNT: usize = 350;
 const RNG_SEED: u64 = 0x666c_7567_6275_6368; // "flugbuch"
@@ -129,6 +131,7 @@ struct GliderDef {
     since: (i16, i8, i8),
     until: Option<(i16, i8, i8)>,
     cost: i32,
+    cost_currency: &'static str,
     source: &'static str,
     /// Used for hike & fly flights
     hikeandfly: bool,
@@ -147,35 +150,35 @@ struct GliderDef {
 const GLIDERS: &[GliderDef] = &[
     GliderDef {
         manufacturer: "Advance", model: "Alpha 7", since: (2015, 4, 1), until: Some((2017, 5, 31)),
-        cost: 3200, source: "Flugschule, gebraucht", hikeandfly: false,
+        cost: 3200, cost_currency: "CHF", source: "Flugschule, gebraucht", hikeandfly: false,
         serial_number: "A7-26-1304-118", size: "26", color: "Blau / Weiss",
         certification: GliderCertification::EnA, weight_range: "75-95 kg", year_of_manufacture: 2013,
         prior: Some((140, 45)),
     },
     GliderDef {
         manufacturer: "Ozone", model: "Rush 5", since: (2017, 6, 1), until: Some((2020, 4, 30)),
-        cost: 4100, source: "Händler", hikeandfly: false,
+        cost: 4100, cost_currency: "CHF", source: "Händler", hikeandfly: false,
         serial_number: "OZ-RU5-MS-17-2231", size: "MS", color: "Rot",
         certification: GliderCertification::EnB, weight_range: "75-95 kg", year_of_manufacture: 2017,
         prior: None,
     },
     GliderDef {
         manufacturer: "Advance", model: "Iota DLS", since: (2020, 5, 1), until: Some((2023, 2, 28)),
-        cost: 4600, source: "Händler", hikeandfly: false,
+        cost: 4600, cost_currency: "CHF", source: "Händler", hikeandfly: false,
         serial_number: "IDLS-25-2003-457", size: "25", color: "Petrol",
         certification: GliderCertification::EnB, weight_range: "75-95 kg", year_of_manufacture: 2020,
         prior: None,
     },
     GliderDef {
         manufacturer: "Niviuk", model: "Klimber 3P", since: (2023, 3, 1), until: None,
-        cost: 5900, source: "Händler", hikeandfly: false,
+        cost: 5900, cost_currency: "CHF", source: "Händler", hikeandfly: false,
         serial_number: "NK3P-22-0231-0094", size: "22", color: "Gelb / Schwarz",
         certification: GliderCertification::EnD, weight_range: "75-92 kg", year_of_manufacture: 2023,
         prior: None,
     },
     GliderDef {
         manufacturer: "Advance", model: "Pi 3", since: (2019, 6, 1), until: None,
-        cost: 3500, source: "Testival", hikeandfly: true,
+        cost: 3500, cost_currency: "EUR", source: "Testival", hikeandfly: true,
         serial_number: "PI3-23-1810-772", size: "23", color: "Weiss / Grün",
         certification: GliderCertification::EnB, weight_range: "60-90 kg", year_of_manufacture: 2018,
         prior: Some((12, 6)),
@@ -456,6 +459,7 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
     // Recreate user (deletes cascade to gliders, glider events and their documents, locations and flights)
     diesel::delete(users::table.filter(users::username.eq(USERNAME))).execute(conn)?;
     let user = data::create_user(conn, USERNAME, EMAIL, PASSWORD, false);
+    data::update_default_currency(conn, &user, DEFAULT_CURRENCY)?;
 
     // Gliders
     let mut gliders = Vec::new();
@@ -473,7 +477,7 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
                 until,
                 source: Some(def.source.into()),
                 cost: Some(def.cost),
-                cost_currency: None,
+                cost_currency: Some(def.cost_currency.into()),
                 comment: None,
                 serial_number: Some(def.serial_number.into()),
                 size: Some(def.size.into()),
@@ -499,7 +503,7 @@ fn seed(conn: &mut PgConnection) -> Result<usize> {
                 event_date: date(event_date),
                 performed_by: performed_by.map(Into::into),
                 cost,
-                cost_currency: None,
+                cost_currency: cost.map(|_| DEFAULT_CURRENCY.into()),
                 notes: notes.map(Into::into),
                 flight_id: None,
                 counts_for_next_inspection: counts,

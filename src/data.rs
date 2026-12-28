@@ -176,6 +176,58 @@ pub fn update_news_opt_in(conn: &mut PgConnection, user: &User, opt_in: bool) ->
         .get_result(conn)
 }
 
+/// Set the currency to preselect when the user enters costs.
+pub fn update_default_currency(conn: &mut PgConnection, user: &User, currency: &str) -> QueryResult<User> {
+    diesel::update(user)
+        .set(users::default_currency.eq(currency))
+        .get_result(conn)
+}
+
+/// Count the glider and event costs of the user whose currency is unknown.
+pub fn count_costs_without_currency(conn: &mut PgConnection, user: &User) -> QueryResult<i64> {
+    let glider_costs: i64 = gliders::table
+        .filter(gliders::user_id.eq(user.id))
+        .filter(gliders::cost.is_not_null())
+        .filter(gliders::cost_currency.is_null())
+        .count()
+        .get_result(conn)?;
+    let event_costs: i64 = glider_events::table
+        .inner_join(gliders::table)
+        .filter(gliders::user_id.eq(user.id))
+        .filter(glider_events::cost.is_not_null())
+        .filter(glider_events::cost_currency.is_null())
+        .count()
+        .get_result(conn)?;
+    Ok(glider_costs + event_costs)
+}
+
+/// Set the currency of all glider and event costs of the user whose currency
+/// is unknown. Return the number of changed costs.
+pub fn set_missing_cost_currencies(
+    conn: &mut PgConnection,
+    user: &User,
+    currency: &str,
+) -> QueryResult<usize> {
+    conn.transaction(|conn| {
+        let glider_costs = diesel::update(gliders::table)
+            .filter(gliders::user_id.eq(user.id))
+            .filter(gliders::cost.is_not_null())
+            .filter(gliders::cost_currency.is_null())
+            .set(gliders::cost_currency.eq(currency))
+            .execute(conn)?;
+        let user_glider_ids = gliders::table
+            .filter(gliders::user_id.eq(user.id))
+            .select(gliders::id);
+        let event_costs = diesel::update(glider_events::table)
+            .filter(glider_events::glider_id.eq_any(user_glider_ids))
+            .filter(glider_events::cost.is_not_null())
+            .filter(glider_events::cost_currency.is_null())
+            .set(glider_events::cost_currency.eq(currency))
+            .execute(conn)?;
+        Ok(glider_costs + event_costs)
+    })
+}
+
 pub fn get_glider_count(conn: &mut PgConnection) -> i64 {
     gliders::table
         .select(count(gliders::id))
