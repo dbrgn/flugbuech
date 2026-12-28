@@ -48,6 +48,11 @@ Located in the `frontend/` directory.
   return in every case with `default: unreachable(x)`, and `{#if}` chains in
   markup with `{:else}{unreachable(x)}` (or `{:else if x !== undefined}`, if
   `x` may be undefined)
+- Frontend: Use the number types in `#lib/number-types.ts` (`u53` for counts,
+  `i53` if negative values are possible, `f64` for fractions and number inputs)
+  instead of `number`. They are plain aliases: check API responses with the
+  matching schemas, e.g. `numeric.u53()` from `#lib/zod-helpers.ts`, and use
+  `u53` there only if the source guarantees it.
 
 ## Commits
 
