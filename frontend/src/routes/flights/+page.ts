@@ -1,10 +1,10 @@
-import type {u53} from '#lib/number-types.ts';
+import type {LocationId} from '#lib/ids.ts';
 
 import {loadApiFlights, type FlightListItem, type FlightLocation} from './api';
 
 export interface Data {
     readonly flights: FlightListItem[];
-    readonly locations: Record<u53, FlightLocation>;
+    readonly locations: Record<LocationId, FlightLocation>;
 }
 
 export async function load({fetch}): Promise<Data> {

@@ -4,6 +4,16 @@ import {z} from 'zod';
 import type {SvelteKitFetch} from '#lib';
 import {apiDelete, apiPost, apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
+import {
+    SCHEMA_FLIGHT_ID,
+    SCHEMA_GLIDER_EVENT_DOCUMENT_ID,
+    SCHEMA_GLIDER_EVENT_ID,
+    SCHEMA_GLIDER_ID,
+    type FlightId,
+    type GliderEventDocumentId,
+    type GliderEventId,
+    type GliderId,
+} from '#lib/ids.ts';
 import type {u53} from '#lib/number-types.ts';
 import {SCHEMA_DATE_STRING, numeric} from '#lib/zod-helpers.ts';
 
@@ -51,7 +61,7 @@ export const GLIDER_CERTIFICATIONS: readonly GliderCertification[] =
     SCHEMA_GLIDER_CERTIFICATION.options;
 
 const SCHEMA_API_GLIDER = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_GLIDER_ID,
     /** Unique name, e.g. "Advance Xi (23)", with a suffix if several gliders share it */
     name: z.string(),
     manufacturer: z.string(),
@@ -84,12 +94,12 @@ export type Glider = z.infer<typeof SCHEMA_API_GLIDER>;
 
 const SCHEMA_API_GLIDERS_RESPONSE = z.object({
     gliders: z.array(SCHEMA_API_GLIDER),
-    lastGliderId: numeric.u53().optional(),
+    lastGliderId: SCHEMA_GLIDER_ID.optional(),
 });
 
 export interface GlidersInfo {
     readonly gliders: Glider[];
-    readonly lastGliderId?: u53;
+    readonly lastGliderId?: GliderId;
 }
 
 /**
@@ -137,7 +147,7 @@ export type GliderEventType = z.infer<typeof SCHEMA_GLIDER_EVENT_TYPE>;
 export const GLIDER_EVENT_TYPES: readonly GliderEventType[] = SCHEMA_GLIDER_EVENT_TYPE.options;
 
 const SCHEMA_FLIGHT_REFERENCE = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_FLIGHT_ID,
     number: numeric.i53().optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
     /** Name of the launch location */
@@ -155,14 +165,14 @@ export type GliderEventFormData = {
     performedBy?: string;
     cost?: u53;
     notes?: string;
-    flightId?: u53;
+    flightId?: FlightId;
     countsForNextInspection: boolean;
     nextInspectionMonths?: u53;
     nextInspectionHours?: u53;
 };
 
 const SCHEMA_GLIDER_EVENT_DOCUMENT = z.object({
-    id: numeric.u53(),
+    id: SCHEMA_GLIDER_EVENT_DOCUMENT_ID,
     filename: z.string(),
     contentType: z.enum(['application/pdf', 'image/png', 'image/jpeg']),
     sizeBytes: numeric.u53(),
@@ -174,8 +184,8 @@ const SCHEMA_GLIDER_EVENT_DOCUMENT = z.object({
 export type GliderEventDocument = z.infer<typeof SCHEMA_GLIDER_EVENT_DOCUMENT>;
 
 const SCHEMA_API_GLIDER_EVENT = z.object({
-    id: numeric.u53(),
-    gliderId: numeric.u53(),
+    id: SCHEMA_GLIDER_EVENT_ID,
+    gliderId: SCHEMA_GLIDER_ID,
     eventType: SCHEMA_GLIDER_EVENT_TYPE,
     eventDate: SCHEMA_DATE_STRING,
     performedBy: z.string().optional(),
@@ -235,24 +245,31 @@ async function parseResponseBody<S extends z.ZodType>(
     }
 }
 
-const SCHEMA_API_CREATED_ID = z.object({id: numeric.u53()});
+const SCHEMA_API_CREATED_ID = z.object({id: SCHEMA_GLIDER_EVENT_ID});
 
 /** Create a glider event and return its ID. */
-export async function addApiGliderEvent(gliderId: u53, data: GliderEventFormData): Promise<u53> {
+export async function addApiGliderEvent(
+    gliderId: GliderId,
+    data: GliderEventFormData,
+): Promise<GliderEventId> {
     const response = await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/`, 201, data);
     return (await parseResponseBody(response, SCHEMA_API_CREATED_ID)).id;
 }
 
 export async function editApiGliderEvent(
-    gliderId: u53,
-    eventId: u53,
+    gliderId: GliderId,
+    eventId: GliderEventId,
     data: GliderEventFormData,
 ): Promise<void> {
     await submitGliderEvent(`/api/v1/gliders/${gliderId}/events/${eventId}`, 204, data);
 }
 
 /** URL to download a glider event document. */
-export function gliderEventDocumentUrl(gliderId: u53, eventId: u53, documentId: u53): string {
+export function gliderEventDocumentUrl(
+    gliderId: GliderId,
+    eventId: GliderEventId,
+    documentId: GliderEventDocumentId,
+): string {
     return `/api/v1/gliders/${gliderId}/events/${eventId}/documents/${documentId}`;
 }
 
@@ -281,8 +298,8 @@ async function documentResponseError(response: Response): Promise<SubmitError> {
 
 /** Upload a document to a glider event. */
 export async function uploadApiGliderEventDocument(
-    gliderId: u53,
-    eventId: u53,
+    gliderId: GliderId,
+    eventId: GliderEventId,
     file: File,
 ): Promise<GliderEventDocument> {
     const url = `/api/v1/gliders/${gliderId}/events/${eventId}/documents?filename=${encodeURIComponent(file.name)}`;
@@ -295,9 +312,9 @@ export async function uploadApiGliderEventDocument(
 
 /** Delete a document of a glider event. A document that is already gone counts as deleted. */
 export async function deleteApiGliderEventDocument(
-    gliderId: u53,
-    eventId: u53,
-    documentId: u53,
+    gliderId: GliderId,
+    eventId: GliderEventId,
+    documentId: GliderEventDocumentId,
 ): Promise<void> {
     const response = await sendDocumentRequest(() =>
         apiDelete(gliderEventDocumentUrl(gliderId, eventId, documentId)),
@@ -318,7 +335,7 @@ const SCHEMA_API_GLIDER_EVENTS_RESPONSE = z.object({
  */
 export async function loadApiGliderEvents(
     fetch: SvelteKitFetch,
-    gliderId: u53,
+    gliderId: GliderId,
     redirectPath: string,
 ): Promise<GliderEvent[]> {
     const res = await fetch(`/api/v1/gliders/${gliderId}/events`);
@@ -350,7 +367,7 @@ const SCHEMA_API_GLIDER_FLIGHTS_RESPONSE = z.object({
  */
 export async function loadApiGliderFlights(
     fetch: SvelteKitFetch,
-    gliderId: u53,
+    gliderId: GliderId,
     redirectPath: string,
 ): Promise<FlightReference[]> {
     const res = await fetch(`/api/v1/gliders/${gliderId}/flights`);

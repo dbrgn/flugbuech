@@ -1,7 +1,7 @@
 <script lang="ts">
   import {formatFileSize} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
-  import type {u53} from '#lib/number-types.ts';
+  import type {GliderEventDocumentId} from '#lib/ids.ts';
 
   import type {GliderEventDocument} from './api';
   import {
@@ -17,7 +17,7 @@
   /** Documents already saved on the event */
   export let existing: GliderEventDocument[];
   /** IDs of existing documents that should be deleted on save */
-  export let removedIds: u53[];
+  export let removedIds: GliderEventDocumentId[];
   /** Files that should be uploaded on save */
   export let pending: File[];
   /** Error messages of pending files that failed to upload */

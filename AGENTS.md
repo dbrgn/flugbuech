@@ -53,6 +53,9 @@ Located in the `frontend/` directory.
   instead of `number`. They are plain aliases: check API responses with the
   matching schemas, e.g. `numeric.u53()` from `#lib/zod-helpers.ts`, and use
   `u53` there only if the source guarantees it.
+- Frontend: Give every entity its own ID type and schema in `#lib/ids.ts`. IDs
+  are created by parsing them with the schema (or `parseIdParam` for route
+  parameters), `tag` is only used in `ids.ts` and in tests.
 
 ## Commits
 

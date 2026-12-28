@@ -7,6 +7,7 @@
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {flightName} from '#lib/flights.ts';
   import {i18n} from '#lib/i18n.ts';
+  import type {GliderId} from '#lib/ids.ts';
   import type {f64, i53, u53} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
@@ -33,7 +34,7 @@
   // Props
   export let flight: Flight | undefined = undefined;
   export let gliders: Glider[];
-  export let lastGliderId: u53 | undefined = undefined;
+  export let lastGliderId: GliderId | undefined = undefined;
   export let locations: FlightLocation[];
   export let existingFlightNumbers: i53[] = [];
 
@@ -44,7 +45,7 @@
   let number: f64 | null =
     flight?.number ??
     (existingFlightNumbers.length > 0 ? Math.max(...existingFlightNumbers) + 1 : null);
-  let glider: u53 | undefined = flight?.gliderId ?? lastGliderId;
+  let glider: GliderId | undefined = flight?.gliderId ?? lastGliderId;
   let launchAt: FlightLocation | undefined = flight?.launchAt;
   let landingAt: FlightLocation | undefined = flight?.landingAt;
   let hikeandfly: boolean = flight?.hikeandfly ?? false;
@@ -107,7 +108,7 @@
     };
   }
   $: reactive(validateNumber, [number]);
-  $: gliderIds = gliders.map((g) => g.id).filter((id): id is u53 => id !== undefined);
+  $: gliderIds = gliders.map((g) => g.id).filter((id): id is GliderId => id !== undefined);
   function validateGlider(): void {
     fieldErrors = {
       ...fieldErrors,

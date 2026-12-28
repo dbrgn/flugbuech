@@ -1,4 +1,4 @@
-import {z} from 'zod';
+import {SCHEMA_FLIGHT_ID, parseIdParam} from '#lib/ids.ts';
 
 import {loadApiFlight, type Flight} from '../api';
 
@@ -10,7 +10,7 @@ export interface Data {
 }
 
 export async function load({fetch, params}): Promise<Data> {
-    const id = z.coerce.number().parse(params.id);
+    const id = parseIdParam(SCHEMA_FLIGHT_ID, params.id);
     const flight = await loadApiFlight(fetch, id);
     return {flight};
 }

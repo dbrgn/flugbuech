@@ -1,5 +1,6 @@
 import {error} from '@sveltejs/kit';
-import {z} from 'zod';
+
+import {SCHEMA_GLIDER_ID, parseIdParam} from '#lib/ids.ts';
 
 import {loadApiGliders, type Glider} from '../../api';
 
@@ -11,7 +12,7 @@ export interface Data {
 }
 
 export async function load({fetch, params}): Promise<Data> {
-    const id = z.coerce.number().parse(params.id);
+    const id = parseIdParam(SCHEMA_GLIDER_ID, params.id);
     // TODO: Add endpoint to fetch glider by ID
     const info = await loadApiGliders(fetch);
     const glider = info.gliders.filter((g) => g.id === id)[0];

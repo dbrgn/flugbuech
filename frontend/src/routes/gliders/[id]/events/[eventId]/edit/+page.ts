@@ -1,13 +1,14 @@
 import {error} from '@sveltejs/kit';
-import {z} from 'zod';
+
+import {SCHEMA_GLIDER_EVENT_ID, SCHEMA_GLIDER_ID, parseIdParam} from '#lib/ids.ts';
 
 import {loadGliderEventFormData} from '../../../data';
 
 export const prerender = false;
 
 export async function load({fetch, params, url}) {
-    const gliderId = z.coerce.number().int().parse(params.id);
-    const eventId = z.coerce.number().int().parse(params.eventId);
+    const gliderId = parseIdParam(SCHEMA_GLIDER_ID, params.id);
+    const eventId = parseIdParam(SCHEMA_GLIDER_EVENT_ID, params.eventId);
     const data = await loadGliderEventFormData(fetch, gliderId, url.pathname);
     const event = data.events.find((candidate) => candidate.id === eventId);
     if (event === undefined) {
