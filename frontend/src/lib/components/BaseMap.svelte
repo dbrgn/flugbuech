@@ -243,6 +243,12 @@
           },
         });
         break;
+      case 'mapbox-outdoors':
+      case 'mapbox-satellite':
+        // The base style already contains everything
+        break;
+      default:
+        unreachable(type);
     }
   }
 

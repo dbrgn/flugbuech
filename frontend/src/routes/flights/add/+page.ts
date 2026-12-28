@@ -29,7 +29,7 @@ export async function load({fetch}): Promise<Data> {
     const existingFlightNumbers = flights.flights
         .map((flight) => flight.number)
         .filter((n): n is number => n !== undefined)
-        .sort();
+        .sort((a, b) => a - b);
 
     return {
         existingFlightNumbers,
