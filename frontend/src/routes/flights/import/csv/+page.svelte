@@ -89,7 +89,7 @@
   }
 
   $: hasFile = (files?.length ?? 0) > 0;
-  $: fileName = files?.[0].name ?? 'No file selected…';
+  $: fileName = files?.[0]?.name ?? 'No file selected…';
 
   onMount(() => {
     requireLogin($loginState, '/flights/import/csv/');

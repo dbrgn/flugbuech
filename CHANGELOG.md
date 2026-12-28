@@ -60,6 +60,8 @@ Security.
 - Add side margins to the update notice on small screens
 - Return the correct 404 status code when requesting an invalid page
 - Show "not found" instead of an internal error for an invalid ID in the URL
+- Fix an error in the flight form and the CSV import when clearing the
+  selected file, e.g. by canceling the file dialog
 - Store empty glider source and comment fields and empty flight comments
   as empty, instead of showing them as blank values
 - Allow several gliders of the same manufacturer and model, e.g. in

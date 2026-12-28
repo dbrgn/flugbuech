@@ -485,7 +485,7 @@
               </span>
             </span>
             <span class="file-name">
-              {files?.[0].name ?? $i18n.t('flight.prose--no-file-selected')}
+              {files?.[0]?.name ?? $i18n.t('flight.prose--no-file-selected')}
             </span>
           </label>
         </div>
