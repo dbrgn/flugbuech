@@ -33,6 +33,8 @@ Security.
 
 ### Changed
 
+- The glider list shows current and former gliders (those with an "until"
+  date) in separate tables
 - Migration notes for self-hosters with a customized Nginx config or reverse
   proxy (nothing to do if you use the provided `nginx.conf` and
   `docker-compose.yml`):

@@ -265,11 +265,38 @@ test('known hours reaching the threshold are due despite incomplete flight time'
     await expect(reachedTag(overdue)).toHaveText('Overdue');
 });
 
-test('gliders that are no longer owned omit the reminder', async ({page}) => {
+test('current and former gliders are listed in separate tables', async ({page}) => {
     await openGliderList(page);
-    const cell = nextInspectionCell(page, 'No longer owned');
-    await expect(cell).toHaveText('-');
-    await expect(cell).not.toHaveAttribute('data-status');
+
+    const current = page.getByRole('table', {name: 'Current gliders'});
+    await expect(current.locator('tbody tr')).toHaveCount(FIXTURES.length - 1);
+    await expect(current).not.toContainText('No longer owned');
+    await expect(current.getByRole('columnheader', {name: 'Until'})).toHaveCount(0);
+
+    // Inspections don't matter anymore for gliders that are no longer owned
+    const former = page.getByRole('table', {name: 'Former gliders'});
+    await expect(former.locator('tbody tr')).toHaveCount(1);
+    await expect(former).toContainText('No longer owned');
+    await expect(former).toContainText('2020-04-30');
+    await expect(former.getByRole('columnheader', {name: 'Next inspection'})).toHaveCount(0);
+    await expect(former.locator('td.next-inspection')).toHaveCount(0);
+});
+
+test('without current gliders, there is no table for them', async ({page}) => {
+    const glider = {
+        id: 1,
+        name: 'Ozone Sold',
+        manufacturer: 'Ozone',
+        model: 'Sold',
+        until: '2020-04-30',
+        stats: {flights: 10, seconds: 10 * HOUR, secondsComplete: true},
+    };
+    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
+    await logIn(page);
+    await page.goto('/gliders/');
+    await expect(page.getByRole('table', {name: 'Former gliders'})).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(1);
+    await expect(page.getByRole('heading', {name: 'Current gliders'})).toHaveCount(0);
 });
 
 test('deleting a glider warns that its history and documents are deleted as well', async ({
@@ -309,6 +336,8 @@ test('the glider list shows the glider name', async ({page}) => {
     await expect(
         page.getByRole('cell', {name: 'Advance Xi (23, 2024)', exact: true}),
     ).toBeVisible();
+    // Without former gliders, there is no table for them
+    await expect(page.getByRole('table')).toHaveCount(1);
     await page.getByRole('button', {name: 'Delete Glider'}).click();
     await expect(
         page.getByText('Are you sure that you want to delete the glider “Advance Xi (23, 2024)”?'),

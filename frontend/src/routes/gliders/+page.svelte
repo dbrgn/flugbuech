@@ -3,8 +3,6 @@
   import DialogModal from '#lib/components/DialogModal.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
-  import {today} from '#lib/dates.ts';
-  import {formatDuration} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
   import {addFlash} from '#lib/stores.ts';
 
@@ -12,9 +10,8 @@
   import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
-  import NextInspection from './NextInspection.svelte';
+  import GliderTable from './GliderTable.svelte';
   import type {Glider} from './api';
-  import {getNextInspectionView} from './glider-events';
 
   export let data: Data;
 
@@ -23,6 +20,10 @@
   let gliderToDelete: Glider | undefined;
   let deleting = false;
   let deleteError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
+
+  function requestDelete(glider: Glider): void {
+    gliderToDelete = glider;
+  }
 
   async function deleteGlider(): Promise<void> {
     if (gliderToDelete !== undefined) {
@@ -127,79 +128,8 @@
       {$i18n.t('gliders.action--add-glider')}
     </a>
   </p>
-  <div class="table-container">
-    <table class="table is-fullwidth is-striped is-hoverable">
-      <thead>
-        <tr>
-          <th>{$i18n.t('gliders.column--glider')}</th>
-          <th>{$i18n.t('gliders.column--since')}</th>
-          <th>{$i18n.t('gliders.column--until')}</th>
-          <th>{$i18n.t('gliders.column--flights')}</th>
-          <th>{$i18n.t('gliders.column--hours')}</th>
-          <th>{$i18n.t('gliders.column--next-inspection')}</th>
-          <th>{$i18n.t('gliders.column--actions')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each data.gliders as glider (glider.id)}
-          {@const inspection = getNextInspectionView(glider, $today)}
-          <tr>
-            <td>{glider.name}</td>
-            <td>
-              {#if glider.since !== undefined}{glider.since}{:else}-{/if}
-            </td>
-            <td>
-              {#if glider.until !== undefined}{glider.until}{:else}-{/if}
-            </td>
-            <td>
-              {#if glider.stats.flights > 0}{glider.stats.flights}{:else}-{/if}
-            </td>
-            <td>
-              {#if glider.stats.seconds > 0}{formatDuration(
-                  glider.stats.seconds,
-                )}{:else}-{/if}{#if !glider.stats.secondsComplete}&nbsp;<sup>1</sup>{/if}
-            </td>
-            {#if inspection === undefined}
-              <td class="next-inspection">-</td>
-            {:else}
-              <td class="next-inspection" data-status={inspection.status}>
-                <NextInspection {inspection} today={$today} />
-              </td>
-            {/if}
-            <td>
-              <a
-                class="icon"
-                title={$i18n.t('gliders.action--view-glider')}
-                aria-label={$i18n.t('gliders.action--view-glider')}
-                href={resolve(`gliders/${glider.id}/`)}
-              >
-                <i class="fa-solid fa-eye"></i>
-              </a>
-              <a
-                class="icon"
-                title={$i18n.t('gliders.action--edit-glider')}
-                aria-label={$i18n.t('gliders.action--edit-glider')}
-                href={resolve(`gliders/${glider.id}/edit/`)}
-                data-sveltekit-preload-data="tap"
-              >
-                <i class="fas fa-pen-square"></i>
-              </a>
-              {#if glider.stats.flights === 0}
-                <button
-                  class="icon has-text-danger"
-                  title={$i18n.t('gliders.action--delete-glider')}
-                  aria-label={$i18n.t('gliders.action--delete-glider')}
-                  on:click={() => (gliderToDelete = glider)}
-                >
-                  <i class="fa-solid fa-trash-alt"></i>
-                </button>
-              {/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+  <GliderTable gliders={data.gliders} filter="current" onDelete={requestDelete} />
+  <GliderTable gliders={data.gliders} filter="former" onDelete={requestDelete} />
 </section>
 
 {#if data.gliders.some((glider) => !glider.stats.secondsComplete)}
@@ -212,20 +142,6 @@
 {/if}
 
 <style>
-  table button {
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-  }
-
-  table button:hover i {
-    color: #c41e1e;
-  }
-
-  .next-inspection {
-    white-space: nowrap;
-  }
-
   .incomplete-warning {
     margin-top: 16px;
   }

@@ -264,6 +264,8 @@
     "prose--delete-success": "Fluggerät «{name}» erfolgreich gelöscht",
     "prose--glider-count": "Du bist bisher {count, plural, =1 {# Fluggerät} other {# Fluggeräte}} geflogen!",
     "prose--warning-incomplete": "Warnung: Es gibt Flüge ohne Start- oder Landezeit in deinem Flugbuch. Diese werden bei den Flugstunden nicht berücksichtigt.",
+    "title--current-gliders": "Aktuelle Fluggeräte",
+    "title--former-gliders": "Frühere Fluggeräte",
     "title--your-gliders": "Deine Fluggeräte"
   },
   "home": {
