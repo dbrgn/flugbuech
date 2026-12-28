@@ -1,5 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {logIn} from './helpers';
 
 const GLIDER = {
@@ -13,7 +15,7 @@ const GLIDER = {
 /**
  * Open the glider list and confirm deleting the glider, which the API answers with an error.
  */
-async function deleteGliderWithError(page: Page, status: number, reason: string): Promise<void> {
+async function deleteGliderWithError(page: Page, status: u53, reason: string): Promise<void> {
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [GLIDER]}}));
     await page.route('/api/v1/gliders/1', (route) =>
         route.fulfill({

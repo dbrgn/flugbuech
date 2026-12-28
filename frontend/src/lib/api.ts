@@ -1,5 +1,7 @@
 import {z} from 'zod';
 
+import {numeric} from '#lib/zod-helpers.ts';
+
 /**
  * Common headers that should be used for every fetch API request.
  */
@@ -12,7 +14,7 @@ const COMMON_HEADERS = {
  */
 const SCHEMA_API_ERROR = z.object({
     error: z.object({
-        code: z.number(),
+        code: numeric.u53(),
         reason: z.string(),
         description: z.string(),
     }),

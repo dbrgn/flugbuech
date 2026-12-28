@@ -1,9 +1,11 @@
+import type {f64, u53} from '#lib/number-types.ts';
+
 /**
  * Format a duration (in seconds) as "hh:mm".
  *
  * Example: formatDuration(3780) === "01:03"
  */
-export function formatDuration(seconds: number): string {
+export function formatDuration(seconds: u53): string {
     const hours = Math.floor(seconds / 3600)
         .toString()
         .padStart(2, '0');
@@ -37,7 +39,7 @@ export function formatDateTime(datetime: Date): string {
  *
  * Example: formatDistance(13.37123) === "13.37 km"
  */
-export function formatDistance(km: number): string {
+export function formatDistance(km: f64): string {
     return `${km.toFixed(2).replace(/\.?0*$/g, '')} km`;
 }
 
@@ -47,7 +49,7 @@ export function formatDistance(km: number): string {
  *
  * Example: formatPercentage(1, 3) === "33%"
  */
-export function formatPercentage(part: number, total: number): string {
+export function formatPercentage(part: u53, total: u53): string {
     const percentage = Math.round((part / total) * 100);
     if (percentage === 0 && part > 0) {
         return '<1%';
@@ -60,7 +62,7 @@ export function formatPercentage(part: number, total: number): string {
  *
  * Example: formatFileSize(1536) === "1.5 KiB"
  */
-export function formatFileSize(bytes: number): string {
+export function formatFileSize(bytes: u53): string {
     if (bytes < 1024) {
         return `${bytes} B`;
     }

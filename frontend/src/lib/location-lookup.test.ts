@@ -1,5 +1,7 @@
 import {afterEach, describe, it, expect, vi} from 'vitest';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {
     decodeTerrainRgb,
     lookupLocationDetails,
@@ -98,7 +100,7 @@ describe('lookupLocationDetails', () => {
      * Stub `fetch`: The country lookup finds no country (e.g. at sea), and the terrain tile request
      * responds with the given status.
      */
-    function stubFetch(terrainTileStatus: number) {
+    function stubFetch(terrainTileStatus: u53) {
         const fetch = vi.fn((url: URL) =>
             Promise.resolve(
                 url.pathname.includes('/tilequery/')

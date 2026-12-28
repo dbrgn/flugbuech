@@ -1,5 +1,7 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {logIn} from './helpers';
 
 const GLIDER = {
@@ -49,7 +51,7 @@ const MOVED_FLIGHT_EVENT = {
     flight: {id: 99, number: 88, launchDate: '2025-05-31'},
 };
 
-function documentJson(id: number, filename: string): Record<string, unknown> {
+function documentJson(id: u53, filename: string): Record<string, unknown> {
     return {
         id,
         filename,
@@ -92,7 +94,7 @@ async function mockEventPage(page: Page): Promise<void> {
  * Count event submissions. Must be called after the page mocks are set up, because Playwright
  * runs the most recently registered matching route first.
  */
-async function recordSubmissions(page: Page): Promise<() => number> {
+async function recordSubmissions(page: Page): Promise<() => u53> {
     let count = 0;
     await page.route('/api/v1/gliders/1/events/', (route) => {
         count += 1;

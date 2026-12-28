@@ -4,35 +4,36 @@ import {z} from 'zod';
 import type {SvelteKitFetch} from '#lib';
 import {extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
+import {numeric} from '#lib/zod-helpers.ts';
 
 import {SCHEMA_API_LOCATION} from '../locations/api';
 
 const SCHEMA_API_DISTANCE = z.object({
-    track: z.number().nonnegative(),
-    scored: z.number().nonnegative(),
+    track: numeric.u53(),
+    scored: numeric.u53(),
 });
 
 const SCHEMA_API_STATS = z.object({
     launchLocations: z.array(SCHEMA_API_LOCATION),
     landingLocations: z.array(SCHEMA_API_LOCATION),
     yearlyStats: z.record(
-        z.string().transform((key) => parseInt(key)),
+        z.coerce.number().pipe(numeric.u53()),
         z.object({
-            flightCount: z.number().nonnegative(),
-            hikeandflyCount: z.number().nonnegative(),
-            flightSeconds: z.number().nonnegative(),
+            flightCount: numeric.u53(),
+            hikeandflyCount: numeric.u53(),
+            flightSeconds: numeric.u53(),
             flightSecondsIncomplete: z.boolean(),
             distance: SCHEMA_API_DISTANCE,
             distanceTrackIncomplete: z.boolean(),
             distanceScoredIncomplete: z.boolean(),
         }),
     ),
-    flightCountTotal: z.number().nonnegative(),
-    hikeandflyCountTotal: z.number().nonnegative(),
-    flightTimeTotal: z.number().nonnegative(),
+    flightCountTotal: numeric.u53(),
+    hikeandflyCountTotal: numeric.u53(),
+    flightTimeTotal: numeric.u53(),
     flightTimeTotalIncomplete: z.boolean(),
     flightDistanceTotal: SCHEMA_API_DISTANCE,
-    flightsWithoutDate: z.number().nonnegative(),
+    flightsWithoutDate: numeric.u53(),
 });
 
 export type Stats = z.infer<typeof SCHEMA_API_STATS>;

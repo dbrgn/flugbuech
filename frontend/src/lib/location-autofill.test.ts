@@ -1,6 +1,8 @@
 import {get} from 'svelte/store';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
+import type {f64} from '#lib/number-types.ts';
+
 import {LocationAutofill, type LocationFormValues} from './location-autofill';
 import type {LocationDetails} from './location-lookup';
 import {toasts} from './stores';
@@ -32,7 +34,7 @@ function fakeLookup() {
         reject: (error: Error) => void;
     }[] = [];
     const lookup = vi.fn(
-        (lng: number, lat: number, signal: AbortSignal) =>
+        (lng: f64, lat: f64, signal: AbortSignal) =>
             new Promise<LocationDetails>((resolve, reject) => {
                 signal.addEventListener('abort', () => reject(new Error('Aborted')));
                 calls.push({resolve, reject});

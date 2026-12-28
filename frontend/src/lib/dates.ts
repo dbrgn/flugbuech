@@ -1,5 +1,7 @@
 import {readable, type Readable} from 'svelte/store';
 
+import type {i53, u53} from '#lib/number-types.ts';
+
 /** Format a date as ISO `YYYY-MM-DD` using its local calendar components (not UTC). */
 export function formatLocalDate(date: Date): string {
     const year = date.getFullYear().toString().padStart(4, '0');
@@ -8,13 +10,13 @@ export function formatLocalDate(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
-function parseIsoDate(date: string): [year: number, month: number, day: number] {
+function parseIsoDate(date: string): [year: u53, month: u53, day: u53] {
     const [year, month, day] = date.split('-').map(Number);
     return [year, month, day];
 }
 
 /** Number of calendar days from one ISO date (`YYYY-MM-DD`) to another, negative if earlier. */
-export function getDaysBetween(from: string, to: string): number {
+export function getDaysBetween(from: string, to: string): i53 {
     const [y1, m1, d1] = parseIsoDate(from);
     const [y2, m2, d2] = parseIsoDate(to);
     return (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000;
@@ -23,7 +25,7 @@ export function getDaysBetween(from: string, to: string): number {
 /** Absolute distance between two calendar dates, in the largest sensible unit. */
 export interface RelativeDate {
     readonly unit: 'days' | 'months' | 'years';
-    readonly count: number;
+    readonly count: u53;
 }
 
 /**

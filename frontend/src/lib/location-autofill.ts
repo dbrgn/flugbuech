@@ -7,6 +7,7 @@ import {
     type ElevationSource,
     type LocationDetails,
 } from '#lib/location-lookup.ts';
+import type {i53} from '#lib/number-types.ts';
 import {showToast} from '#lib/stores.ts';
 
 const ELEVATION_SOURCE_NAMES: Record<ElevationSource, string> = {
@@ -19,7 +20,7 @@ const ELEVATION_SOURCE_NAMES: Record<ElevationSource, string> = {
  */
 export interface LocationFormValues {
     readonly countryCode: string;
-    readonly elevation: number | null;
+    readonly elevation: i53 | null;
 }
 
 export interface LocationAutofillOptions {
@@ -54,7 +55,7 @@ export class LocationAutofill {
 
     // The values last filled in by a lookup. Other values are the user's own values.
     private _autoFilledCountryCode: string | undefined;
-    private _autoFilledElevation: number | undefined;
+    private _autoFilledElevation: i53 | undefined;
 
     // Aborts the pending lookup (if any)
     private _lookupController: AbortController | undefined;

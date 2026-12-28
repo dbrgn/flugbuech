@@ -1,5 +1,7 @@
 import {writable} from 'svelte/store';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {getCookiesMap} from './cookies';
 
 // Flashes
@@ -21,7 +23,7 @@ export function addFlash(flash: Flash): void {
 const TOAST_DURATION_MS = 6000;
 
 export interface Toast extends Flash {
-    readonly id: number;
+    readonly id: u53;
 }
 
 export const toasts = writable<Toast[]>([]);
@@ -37,7 +39,7 @@ export function showToast(toast: Flash): void {
     setTimeout(() => dismissToast(id), TOAST_DURATION_MS);
 }
 
-export function dismissToast(id: number): void {
+export function dismissToast(id: u53): void {
     toasts.update((t) => t.filter((toast) => toast.id !== id));
 }
 

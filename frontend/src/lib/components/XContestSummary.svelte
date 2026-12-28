@@ -4,6 +4,7 @@ Render a XContest flight summary, with icon, distance and link.
 <script lang="ts">
   import {formatDistance} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
+  import type {f64} from '#lib/number-types.ts';
   import {tracktypeName, type XContestTracktype} from '#lib/xcontest.ts';
 
   import XContestTracktypeIcon from './XContestTracktypeIcon.svelte';
@@ -16,7 +17,7 @@ Render a XContest flight summary, with icon, distance and link.
   /**
    * The flight distance in km.
    */
-  export let distance: number | undefined;
+  export let distance: f64 | undefined;
 
   /**
    * The XContest URL.

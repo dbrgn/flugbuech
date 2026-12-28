@@ -7,6 +7,7 @@
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {flightName} from '#lib/flights.ts';
   import {i18n} from '#lib/i18n.ts';
+  import type {f64, i53, u53} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
@@ -32,18 +33,18 @@
   // Props
   export let flight: Flight | undefined = undefined;
   export let gliders: Glider[];
-  export let lastGliderId: number | undefined = undefined;
+  export let lastGliderId: u53 | undefined = undefined;
   export let locations: FlightLocation[];
-  export let existingFlightNumbers: number[] = [];
+  export let existingFlightNumbers: i53[] = [];
 
   // Form values
   // Note: Values for number inputs must allow null!
   let files: FileList | undefined;
   let igcBase64: string | undefined;
-  let number: number | null =
+  let number: f64 | null =
     flight?.number ??
     (existingFlightNumbers.length > 0 ? Math.max(...existingFlightNumbers) + 1 : null);
-  let glider: number | undefined = flight?.gliderId ?? lastGliderId;
+  let glider: u53 | undefined = flight?.gliderId ?? lastGliderId;
   let launchAt: FlightLocation | undefined = flight?.launchAt;
   let landingAt: FlightLocation | undefined = flight?.landingAt;
   let hikeandfly: boolean = flight?.hikeandfly ?? false;
@@ -106,7 +107,7 @@
     };
   }
   $: reactive(validateNumber, [number]);
-  $: gliderIds = gliders.map((g) => g.id).filter((id): id is number => id !== undefined);
+  $: gliderIds = gliders.map((g) => g.id).filter((id): id is u53 => id !== undefined);
   function validateGlider(): void {
     fieldErrors = {
       ...fieldErrors,
@@ -264,7 +265,7 @@
   }
 
   // TODO: Unit test
-  function hmsToTimevalue(hms: [number, number, number]) {
+  function hmsToTimevalue(hms: [u53, u53, u53]) {
     let hours = hms[0];
     let minutes = Math.round(hms[1] + hms[2] / 100);
     if (minutes === 60) {

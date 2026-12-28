@@ -2,8 +2,9 @@ import {z} from 'zod';
 
 import {apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError} from '#lib/errors.ts';
-import {ensureXContestTracktype} from '#lib/xcontest.ts';
-import {SCHEMA_DATE_STRING} from '#lib/zod-helpers.ts';
+import type {u53} from '#lib/number-types.ts';
+import {isXContestTracktype} from '#lib/xcontest.ts';
+import {SCHEMA_DATE_STRING, numeric} from '#lib/zod-helpers.ts';
 
 /**
  * List of all possible CSV validation message fields.
@@ -20,11 +21,11 @@ const API_MESSAGE_FIELDS = [
 ] as const;
 
 const SCHEMA_API_CSV_FLIGHT_PREVIEW = z.object({
-    csvRow: z.number(),
-    number: z.number().optional(),
-    gliderId: z.number().optional(),
-    launchAt: z.number().optional(),
-    landingAt: z.number().optional(),
+    csvRow: numeric.u53(),
+    number: numeric.i53().optional(),
+    gliderId: numeric.u53().optional(),
+    launchAt: numeric.u53().optional(),
+    landingAt: numeric.u53().optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: z
         .string()
@@ -34,9 +35,12 @@ const SCHEMA_API_CSV_FLIGHT_PREVIEW = z.object({
         .string()
         .transform((datetime) => new Date(datetime))
         .optional(),
-    trackDistance: z.number().optional(),
-    xcontestTracktype: z.string().transform(ensureXContestTracktype).optional(),
-    xcontestDistance: z.number().optional(),
+    trackDistance: numeric.f64().optional(),
+    xcontestTracktype: z
+        .string()
+        .refine(isXContestTracktype, 'Not a valid XContest track type')
+        .optional(),
+    xcontestDistance: numeric.f64().optional(),
     xcontestUrl: z.string().optional(),
     comment: z.string().optional(),
     videoUrl: z.string().optional(),
@@ -44,7 +48,7 @@ const SCHEMA_API_CSV_FLIGHT_PREVIEW = z.object({
 });
 
 const SCHEMA_API_MESSAGE = z.object({
-    csvRow: z.number().optional(),
+    csvRow: numeric.u53().optional(),
     field: z.enum(API_MESSAGE_FIELDS).optional(),
     message: z.string(),
 });
@@ -67,7 +71,7 @@ export const NO_FIELD = Symbol('no-field');
  */
 interface MessagesByRowAndField {
     [NO_ROW]: GroupedApiMessages;
-    [row: number]: {
+    [row: u53]: {
         [field in (typeof API_MESSAGE_FIELDS)[number] | typeof NO_FIELD]: GroupedApiMessages;
     };
 }

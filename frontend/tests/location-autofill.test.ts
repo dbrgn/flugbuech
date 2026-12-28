@@ -1,5 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {logIn} from './helpers';
 
 const MAPBOX_COUNTRY_URL = 'https://api.mapbox.com/v4/mapbox.country-boundaries-v1/tilequery/**';
@@ -10,7 +12,7 @@ const SWISSTOPO_HEIGHT_URL = 'https://api3.geo.admin.ch/rest/services/height?**'
  *
  * The elevation lookups return the given heights in order (repeating the last one).
  */
-async function mockSwissLookups(page: Page, heights = ['1589.3']): Promise<{count: number}> {
+async function mockSwissLookups(page: Page, heights = ['1589.3']): Promise<{count: u53}> {
     const lookups = {count: 0};
     await page.route(MAPBOX_COUNTRY_URL, (route) => {
         lookups.count++;

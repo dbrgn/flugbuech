@@ -1,12 +1,13 @@
 import type {LngLatLike, Map, MapMouseEvent} from 'maplibre-gl';
 
 import type {Position} from '#lib/components/map.ts';
+import type {u53} from '#lib/number-types.ts';
 
 export interface DoubleClickDetectorOptions {
     /** Max delay for a double click/tap to be detected. */
-    maxDoubleTapDelayMs: number;
+    maxDoubleTapDelayMs: u53;
     /** Max distance for a double click/tap to be detected. */
-    maxDoubleTapDistancePx: number;
+    maxDoubleTapDistancePx: u53;
 }
 
 const DEFAULT_OPTIONS = {maxDoubleTapDelayMs: 400, maxDoubleTapDistancePx: 20};
@@ -18,7 +19,7 @@ const DEFAULT_OPTIONS = {maxDoubleTapDelayMs: 400, maxDoubleTapDistancePx: 20};
  * devices.
  */
 export class MapDoubleClickDetector {
-    private lastClickTime: number = 0;
+    private lastClickTime: u53 = 0;
     private lastClickCoords: Position | undefined;
 
     // Event listeners
