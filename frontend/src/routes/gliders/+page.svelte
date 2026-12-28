@@ -15,10 +15,6 @@
 
   export let data: Data;
 
-  // A glider with an "until" date is no longer owned
-  $: currentGliders = data.gliders.filter((glider) => glider.until === undefined);
-  $: formerGliders = data.gliders.filter((glider) => glider.until !== undefined);
-
   let flashes: Flashes;
 
   let gliderToDelete: Glider | undefined;
@@ -132,22 +128,8 @@
       {$i18n.t('gliders.action--add-glider')}
     </a>
   </p>
-  {#if currentGliders.length > 0}
-    <GliderTable
-      title={$i18n.t('gliders.title--current-gliders')}
-      gliders={currentGliders}
-      mode="current"
-      onDelete={requestDelete}
-    />
-  {/if}
-  {#if formerGliders.length > 0}
-    <GliderTable
-      title={$i18n.t('gliders.title--former-gliders')}
-      gliders={formerGliders}
-      mode="former"
-      onDelete={requestDelete}
-    />
-  {/if}
+  <GliderTable gliders={data.gliders} filter="current" onDelete={requestDelete} />
+  <GliderTable gliders={data.gliders} filter="former" onDelete={requestDelete} />
 </section>
 
 {#if data.gliders.some((glider) => !glider.stats.secondsComplete)}
