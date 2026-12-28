@@ -70,6 +70,8 @@ const SCHEMA_API_GLIDER = z.object({
     until: z.string().optional(),
     source: z.string().optional(),
     cost: numeric.u53().optional(),
+    /** ISO 4217 code. Unknown if there is a cost without a currency. */
+    costCurrency: z.string().optional(),
     comment: z.string().optional(),
     serialNumber: z.string().optional(),
     size: z.string().optional(),
@@ -164,6 +166,7 @@ export type GliderEventFormData = {
     eventDate: string;
     performedBy?: string;
     cost?: u53;
+    costCurrency?: string;
     notes?: string;
     flightId?: FlightId;
     countsForNextInspection: boolean;
@@ -190,6 +193,8 @@ const SCHEMA_API_GLIDER_EVENT = z.object({
     eventDate: SCHEMA_DATE_STRING,
     performedBy: z.string().optional(),
     cost: numeric.u53().optional(),
+    /** ISO 4217 code. Unknown if there is a cost without a currency. */
+    costCurrency: z.string().optional(),
     notes: z.string().optional(),
     flight: SCHEMA_FLIGHT_REFERENCE.optional(),
     countsForNextInspection: z.boolean(),

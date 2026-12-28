@@ -3,6 +3,7 @@ import {describe, it, expect} from 'vitest';
 import type {u53} from '#lib/number-types.ts';
 
 import {
+    formatCost,
     formatDistance,
     formatDuration,
     formatFileSize,
@@ -89,6 +90,25 @@ describe('formatFileSize', () => {
     for (const [bytes, expected] of testCases) {
         it(`formats ${bytes} bytes`, () => {
             expect(formatFileSize(bytes)).to.equal(expected);
+        });
+    }
+});
+
+describe('formatCost', () => {
+    const testCases = [
+        [4200, 'CHF', 'en', 'CHF\u00a04,200'],
+        [4200, 'CHF', 'de-CH', "CHF\u00a04'200"],
+        [4200, 'EUR', 'de', '4.200\u00a0€'],
+        [0, 'CHF', 'en', 'CHF\u00a00'],
+        // Well-formed, but not an existing currency
+        [5, 'XQZ', 'en', 'XQZ\u00a05'],
+        // Unknown currency
+        [4200, undefined, 'en', '4,200'],
+    ] as const;
+
+    for (const [cost, currency, locale, expected] of testCases) {
+        it(`formats ${cost} with currency ${currency} in locale ${locale}`, () => {
+            expect(formatCost(cost, currency, locale)).to.equal(expected);
         });
     }
 });

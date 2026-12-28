@@ -88,3 +88,21 @@ export function formatFileSize(bytes: u53): string {
     }
     return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
+
+/**
+ * Format a cost in whole units of its currency, or as a plain number if the currency is unknown.
+ *
+ * The format follows the browser locales, not the app language, since it depends on the country.
+ *
+ * Example: formatCost(4200, 'CHF', 'en') === "CHF 4,200" (with a non-breaking space)
+ */
+export function formatCost(
+    cost: u53,
+    currency: string | undefined,
+    locales: string | readonly string[] = navigator.languages,
+): string {
+    return new Intl.NumberFormat(locales, {
+        maximumFractionDigits: 0,
+        ...(currency === undefined ? {} : {style: 'currency', currency}),
+    }).format(cost);
+}

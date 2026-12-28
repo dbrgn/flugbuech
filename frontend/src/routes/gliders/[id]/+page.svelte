@@ -2,7 +2,7 @@
   import DeleteDialog from '#lib/components/DeleteDialog.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
   import {today} from '#lib/dates.ts';
-  import {formatDuration, formatFileSize} from '#lib/formatters.ts';
+  import {formatCost, formatDuration, formatFileSize} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
 
   import {resolve} from '$app/paths';
@@ -144,8 +144,10 @@
         <td>{glider.source ?? '-'}</td>
       </tr>
       <tr>
-        {@render header('fa-euro-sign', $i18n.t('glider.title--cost'))}
-        <td>{glider.cost ?? '-'}</td>
+        {@render header('fa-coins', $i18n.t('glider.title--cost'))}
+        <td>
+          {glider.cost === undefined ? '-' : formatCost(glider.cost, glider.costCurrency)}
+        </td>
       </tr>
       <tr>
         {@render header('fa-plane-departure', $i18n.t('gliders.column--flights'))}
@@ -231,7 +233,7 @@
               {/if}
               {#if glider.cost !== undefined}
                 <dt>{$i18n.t('glider.title--cost')}</dt>
-                <dd>{glider.cost}</dd>
+                <dd>{formatCost(glider.cost, glider.costCurrency)}</dd>
               {/if}
             </dl>
           {/if}
@@ -261,7 +263,7 @@
                 {/if}
                 {#if event.cost !== undefined}
                   <dt>{$i18n.t('gliderEvent.title--cost')}</dt>
-                  <dd>{event.cost}</dd>
+                  <dd>{formatCost(event.cost, event.costCurrency)}</dd>
                 {/if}
                 {#if event.flight !== undefined}
                   <dt>{$i18n.t('gliderEvent.title--flight')}</dt>
