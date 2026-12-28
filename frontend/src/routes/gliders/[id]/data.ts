@@ -1,6 +1,7 @@
 import {error} from '@sveltejs/kit';
 
 import type {SvelteKitFetch} from '#lib';
+import type {u53} from '#lib/number-types.ts';
 
 import {
     loadApiGliderEvents,
@@ -28,7 +29,7 @@ export interface GliderEventFormData extends GliderHistoryData {
  */
 export async function loadGliderHistoryData(
     fetch: SvelteKitFetch,
-    gliderId: number,
+    gliderId: u53,
     currentPath: string,
 ): Promise<GliderHistoryData> {
     const [gliders, events] = await Promise.all([
@@ -49,7 +50,7 @@ export async function loadGliderHistoryData(
  */
 export async function loadGliderEventFormData(
     fetch: SvelteKitFetch,
-    gliderId: number,
+    gliderId: u53,
     currentPath: string,
 ): Promise<GliderEventFormData> {
     const [history, flights] = await Promise.all([

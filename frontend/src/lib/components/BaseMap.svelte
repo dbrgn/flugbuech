@@ -6,6 +6,7 @@
 
   import {unreachable} from '#lib/assert.ts';
   import {MapDoubleClickDetector} from '#lib/map-helpers.ts';
+  import type {f64} from '#lib/number-types.ts';
   import {reactive} from '#lib/svelte.ts';
 
   import {
@@ -33,9 +34,9 @@
 
   // Props only used for mode 'single'
   export let center: LngLatLike = DEFAULT_MAP_CENTER;
-  export let zoom: number = 6;
-  export let latitude: number | null = null;
-  export let longitude: number | null = null;
+  export let zoom: f64 = 6;
+  export let latitude: f64 | null = null;
+  export let longitude: f64 | null = null;
   export let editable: boolean = false;
   /** Called when the user moves the marker (by dragging or double-clicking the map). */
   export let onMarkerMove: ((position: Position) => void) | undefined = undefined;

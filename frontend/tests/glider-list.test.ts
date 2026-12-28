@@ -1,5 +1,7 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {logIn} from './helpers';
 
 const HOUR = 3600;
@@ -16,8 +18,8 @@ interface GliderFixture {
     secondsComplete?: boolean;
     nextInspection?: {
         dueDate?: string;
-        dueAfterFlightHours?: number;
-        flightSecondsSinceInspection: number;
+        dueAfterFlightHours?: u53;
+        flightSecondsSinceInspection: u53;
         flightSecondsSinceInspectionComplete?: boolean;
         source: {eventType: string; eventDate: string};
     };

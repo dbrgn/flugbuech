@@ -4,31 +4,35 @@ import {z} from 'zod';
 import type {SvelteKitFetch} from '#lib';
 import {apiPost, apiPostBlob, extractResponseError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
-import {ensureXContestTracktype, type XContestTracktype} from '#lib/xcontest.ts';
-import {SCHEMA_DATE_STRING, SCHEMA_DATETIME_STRING} from '#lib/zod-helpers.ts';
+import type {f64, i53, u53} from '#lib/number-types.ts';
+import {isXContestTracktype, type XContestTracktype} from '#lib/xcontest.ts';
+import {SCHEMA_DATETIME_STRING, SCHEMA_DATE_STRING, numeric} from '#lib/zod-helpers.ts';
 
 const SCHEMA_API_FLIGHT_LOCATION = z.object({
-    id: z.number(),
+    id: numeric.u53(),
     name: z.string(),
     countryCode: z.string(),
-    elevation: z.number(),
+    elevation: numeric.i53(),
 });
 
 export type FlightLocation = z.infer<typeof SCHEMA_API_FLIGHT_LOCATION>;
 
 const SCHEMA_API_FLIGHT_LIST_ITEM = z.object({
-    id: z.number(),
-    number: z.number().optional(),
+    id: numeric.u53(),
+    number: numeric.i53().optional(),
     gliderName: z.string().optional(),
-    launchAt: z.number().optional(),
-    landingAt: z.number().optional(),
+    launchAt: numeric.u53().optional(),
+    landingAt: numeric.u53().optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: SCHEMA_DATETIME_STRING.optional(),
     landingTime: SCHEMA_DATETIME_STRING.optional(),
-    durationSeconds: z.number().optional(),
-    trackDistance: z.number().optional(),
-    xcontestTracktype: z.string().transform(ensureXContestTracktype).optional(),
-    xcontestDistance: z.number().optional(),
+    durationSeconds: numeric.u53().optional(),
+    trackDistance: numeric.f64().optional(),
+    xcontestTracktype: z
+        .string()
+        .refine(isXContestTracktype, 'Not a valid XContest track type')
+        .optional(),
+    xcontestDistance: numeric.f64().optional(),
     xcontestUrl: z.string().optional(),
     comment: z.string().optional(),
     videoUrl: z.string().optional(),
@@ -40,7 +44,7 @@ export type FlightListItem = z.infer<typeof SCHEMA_API_FLIGHT_LIST_ITEM>;
 
 const SCHEMA_API_FLIGHTS_RESPONSE = z.object({
     flights: z.array(SCHEMA_API_FLIGHT_LIST_ITEM),
-    locations: z.record(z.coerce.number(), SCHEMA_API_FLIGHT_LOCATION),
+    locations: z.record(z.coerce.number().pipe(numeric.u53()), SCHEMA_API_FLIGHT_LOCATION),
 });
 
 export type Flights = z.infer<typeof SCHEMA_API_FLIGHTS_RESPONSE>;
@@ -65,19 +69,22 @@ export async function loadApiFlights(fetch: SvelteKitFetch): Promise<Flights> {
 }
 
 const SCHEMA_API_FLIGHT = z.object({
-    id: z.number(),
-    number: z.number().optional(),
+    id: numeric.u53(),
+    number: numeric.i53().optional(),
     gliderName: z.string().optional(),
-    gliderId: z.number().optional(),
+    gliderId: numeric.u53().optional(),
     launchAt: SCHEMA_API_FLIGHT_LOCATION.optional(),
     landingAt: SCHEMA_API_FLIGHT_LOCATION.optional(),
     launchDate: SCHEMA_DATE_STRING.optional(),
     launchTime: SCHEMA_DATETIME_STRING.optional(),
     landingTime: SCHEMA_DATETIME_STRING.optional(),
-    durationSeconds: z.number().optional(),
-    trackDistance: z.number().optional(),
-    xcontestTracktype: z.string().transform(ensureXContestTracktype).optional(),
-    xcontestDistance: z.number().optional(),
+    durationSeconds: numeric.u53().optional(),
+    trackDistance: numeric.f64().optional(),
+    xcontestTracktype: z
+        .string()
+        .refine(isXContestTracktype, 'Not a valid XContest track type')
+        .optional(),
+    xcontestDistance: numeric.f64().optional(),
     xcontestUrl: z.string().optional(),
     comment: z.string().optional(),
     videoUrl: z.string().optional(),
@@ -90,7 +97,7 @@ export type Flight = z.infer<typeof SCHEMA_API_FLIGHT>;
 /**
  * Load single flight from API.
  */
-export async function loadApiFlight(fetch: SvelteKitFetch, id: number): Promise<Flight> {
+export async function loadApiFlight(fetch: SvelteKitFetch, id: u53): Promise<Flight> {
     const res = await fetch(`/api/v1/flights/${id}`);
     switch (res.status) {
         case 200:
@@ -111,12 +118,12 @@ export async function loadApiFlight(fetch: SvelteKitFetch, id: number): Promise<
 
 const SCHEMA_API_LAUNCH_LANDING_INFO = z.object({
     pos: z.object({
-        lng: z.number(),
-        lat: z.number(),
+        lng: numeric.f64(),
+        lat: numeric.f64(),
     }),
-    alt: z.number(),
-    timeHms: z.tuple([z.number(), z.number(), z.number()]),
-    locationId: z.number().optional(),
+    alt: numeric.i53(),
+    timeHms: z.tuple([numeric.u8(), numeric.u8(), numeric.u8()]),
+    locationId: numeric.u53().optional(),
 });
 
 const SCHEMA_API_IGC_METADATA = z.object({
@@ -136,7 +143,7 @@ const SCHEMA_API_IGC_METADATA = z.object({
     /**
      * Date of flight (YYYY, MM, DD).
      */
-    dateYmd: z.tuple([z.number(), z.number(), z.number()]).optional(),
+    dateYmd: z.tuple([numeric.u53(), numeric.u8(), numeric.u8()]).optional(),
     /**
      * Launch infos.
      */
@@ -148,7 +155,7 @@ const SCHEMA_API_IGC_METADATA = z.object({
     /**
      * Track length in kilometers.
      */
-    trackDistance: z.number(),
+    trackDistance: numeric.f64(),
 });
 
 export type IgcMetadata = z.infer<typeof SCHEMA_API_IGC_METADATA>;
@@ -172,17 +179,17 @@ export async function processIgc(blob: Blob): Promise<IgcMetadata> {
 }
 
 export interface NewApiFlight {
-    number?: number;
-    glider?: number;
-    launchSite?: number;
-    landingSite?: number;
+    number?: i53;
+    glider?: u53;
+    launchSite?: u53;
+    landingSite?: u53;
     launchDate?: string;
     launchTime?: string;
     landingTime?: string;
     hikeandfly?: boolean;
-    trackDistance?: number;
+    trackDistance?: f64;
     xcontestTracktype?: XContestTracktype;
-    xcontestDistance?: number;
+    xcontestDistance?: f64;
     xcontestUrl?: string;
     comment?: string;
     videoUrl?: string;
@@ -212,7 +219,7 @@ export async function addApiFlight(flight: NewApiFlight): Promise<void> {
 /**
  * Edit an existing flight.
  */
-export async function editApiFlight(flightId: number, flight: NewApiFlight): Promise<void> {
+export async function editApiFlight(flightId: u53, flight: NewApiFlight): Promise<void> {
     const response = await apiPost(`/api/v1/flights/${flightId}`, {...flight});
     switch (response.status) {
         case 204:

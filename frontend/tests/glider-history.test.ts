@@ -1,5 +1,7 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
 
+import type {u53} from '#lib/number-types.ts';
+
 import {expectTableValue, logIn} from './helpers';
 
 const GLIDER = {
@@ -233,7 +235,7 @@ test('history without events shows the acquisition instead of the empty state', 
 test('deleting an event removes it after confirmation', async ({page}) => {
     const events = eventFixtures();
     await openHistory(page, events);
-    let deletedId: number | undefined;
+    let deletedId: u53 | undefined;
     await page.route('/api/v1/gliders/1/events/10', (route) => {
         if (route.request().method() !== 'DELETE') {
             return route.continue();

@@ -1,3 +1,4 @@
+import type {f64} from '#lib/number-types.ts';
 import type {Nullable} from '#lib/types.ts';
 
 // Mapbox access token
@@ -35,7 +36,7 @@ const MAPBOX_RASTER_TILE_URL_RE =
  * - Raster tiles (from the TileJSON): On high-DPI displays (pixel ratio >= 2), the high-resolution
  *   `@2x` variant is requested, since the TileJSON tile URLs don't contain a `{ratio}` placeholder.
  */
-export function transformMapboxUrl(url: string, accessToken: string, pixelRatio: number): string {
+export function transformMapboxUrl(url: string, accessToken: string, pixelRatio: f64): string {
     if (!url.startsWith(MAPBOX_URL_PREFIX)) {
         return pixelRatio >= 2 ? url.replace(MAPBOX_RASTER_TILE_URL_RE, '$1@2x$2') : url;
     }
@@ -86,8 +87,8 @@ export const MARKER_COLOR = '#1496ED'; // Primary color blue
  * Note: Locations from the API use {@link Coordinates} instead.
  */
 export interface Position {
-    readonly lng: number;
-    readonly lat: number;
+    readonly lng: f64;
+    readonly lat: f64;
 }
 
 /**
@@ -100,8 +101,8 @@ export type PartialPosition = Nullable<Position>;
  * The coordinates of a location, as used by the API.
  */
 export interface Coordinates {
-    readonly lon: number;
-    readonly lat: number;
+    readonly lon: f64;
+    readonly lat: f64;
 }
 
 export interface NamedCoordinates extends Coordinates {

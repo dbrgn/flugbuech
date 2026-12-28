@@ -5,6 +5,7 @@
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {i18n} from '#lib/i18n.ts';
+  import type {f64, u53} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
@@ -52,17 +53,17 @@
   let eventType: GliderEventType = event?.eventType ?? 'official_inspection';
   let eventDate = event?.eventDate ?? '';
   let performedBy = event?.performedBy ?? '';
-  let cost: number | null = event?.cost ?? null;
+  let cost: f64 | null = event?.cost ?? null;
   let notes = event?.notes ?? '';
-  let flightId: number | undefined = event?.flight?.id;
+  let flightId: u53 | undefined = event?.flight?.id;
   let countsForNextInspection = event?.countsForNextInspection ?? false;
-  let nextInspectionMonths: number | null = event?.nextInspectionMonths ?? null;
-  let nextInspectionHours: number | null = event?.nextInspectionHours ?? null;
+  let nextInspectionMonths: f64 | null = event?.nextInspectionMonths ?? null;
+  let nextInspectionHours: f64 | null = event?.nextInspectionHours ?? null;
 
   /** ID of the saved event. Set once a new event was created, so that a retry updates it. */
-  let savedEventId: number | undefined = event?.id;
+  let savedEventId: u53 | undefined = event?.id;
   let documents: GliderEventDocument[] = event?.documents ?? [];
-  let removedDocumentIds: number[] = [];
+  let removedDocumentIds: u53[] = [];
   let pendingDocuments: File[] = [];
   let failedDocuments = new Map<File, string>();
   let failedDocumentNames: string[] = [];
@@ -134,7 +135,7 @@
   }
   $: reactive(validateCost, [cost]);
 
-  function isPositiveInteger(value: number, max = Infinity): boolean {
+  function isPositiveInteger(value: f64, max = Infinity): boolean {
     return Number.isInteger(value) && value > 0 && value <= max;
   }
 
@@ -178,7 +179,7 @@
    * Documents that fail are kept for a retry, with their error message. Return whether all
    * documents were saved. Authentication errors are thrown.
    */
-  async function saveDocuments(eventId: number): Promise<boolean> {
+  async function saveDocuments(eventId: u53): Promise<boolean> {
     failedDocuments = new Map();
     failedDocumentNames = [];
 

@@ -8,6 +8,7 @@
   import SingleMap from '#lib/components/SingleMap.svelte';
   import {i18n} from '#lib/i18n.ts';
   import {LocationAutofill} from '#lib/location-autofill.ts';
+  import type {f64} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
@@ -25,9 +26,9 @@
   // Note: Normalize the country code before the unsaved changes guard captures the initial state,
   // otherwise the reactive normalization below would count as a change.
   let countryCode: string = location?.countryCode.toLocaleUpperCase() ?? '';
-  let elevation: number | null = location?.elevation ?? null;
-  let latitude: number | null = location?.coordinates?.lat ?? null;
-  let longitude: number | null = location?.coordinates?.lon ?? null;
+  let elevation: f64 | null = location?.elevation ?? null;
+  let latitude: f64 | null = location?.coordinates?.lat ?? null;
+  let longitude: f64 | null = location?.coordinates?.lon ?? null;
 
   // Warn before leaving with unsaved changes
   const unsavedChanges = guardUnsavedChanges(() => [

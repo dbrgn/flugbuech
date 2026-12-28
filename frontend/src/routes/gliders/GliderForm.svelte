@@ -6,6 +6,7 @@
   import {getLoginUrl} from '#lib/auth.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {i18n} from '#lib/i18n.ts';
+  import type {f64} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
@@ -25,16 +26,16 @@
   let since: string = glider?.since ?? '';
   let until: string = glider?.until ?? '';
   let source: string = glider?.source ?? '';
-  let cost: number | null = glider?.cost ?? null;
+  let cost: f64 | null = glider?.cost ?? null;
   let comment: string = glider?.comment ?? '';
   let serialNumber: string = glider?.serialNumber ?? '';
   let size: string = glider?.size ?? '';
   let color: string = glider?.color ?? '';
   let certification: GliderCertification | null = glider?.certification ?? null;
   let weightRange: string = glider?.weightRange ?? '';
-  let yearOfManufacture: number | null = glider?.yearOfManufacture ?? null;
-  let priorFlights: number | null = glider?.priorFlights ?? null;
-  let priorHours: number | null = glider?.priorHours ?? null;
+  let yearOfManufacture: f64 | null = glider?.yearOfManufacture ?? null;
+  let priorFlights: f64 | null = glider?.priorFlights ?? null;
+  let priorHours: f64 | null = glider?.priorHours ?? null;
 
   // Warn before leaving with unsaved changes
   const unsavedChanges = guardUnsavedChanges(() => [
@@ -112,7 +113,7 @@
     };
   }
   $: reactive(validateCost, [cost]);
-  function isNonNegativeInteger(value: number | null): boolean {
+  function isNonNegativeInteger(value: f64 | null): boolean {
     return value === null || (Number.isInteger(value) && value >= 0);
   }
   function validateYearOfManufacture(): void {

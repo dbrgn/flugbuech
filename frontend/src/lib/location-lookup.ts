@@ -1,6 +1,7 @@
 import {z} from 'zod';
 
 import {MAPBOX_ACCESS_TOKEN} from '#lib/components/map.ts';
+import type {f64, i53, u53, u8} from '#lib/number-types.ts';
 
 /**
  * Countries covered by the swisstopo elevation model (swissALTI3D).
@@ -35,7 +36,7 @@ export interface LocationDetails {
     /** The ISO 3166-1 alpha-2 country code, if the position is within a country. */
     readonly countryCode: string | undefined;
     /** The elevation in meters above sea level. */
-    readonly elevation: number;
+    readonly elevation: i53;
     /** The source of the elevation. */
     readonly elevationSource: ElevationSource;
 }
@@ -43,7 +44,7 @@ export interface LocationDetails {
 /**
  * Normalize a longitude to the range [-180, 180), e.g. 180 to -180 (the same meridian).
  */
-export function normalizeLongitude(lng: number): number {
+export function normalizeLongitude(lng: f64): f64 {
     // Return longitudes within the range unchanged, avoiding floating point errors
     if (lng >= -180 && lng < 180) {
         return lng;
@@ -61,8 +62,8 @@ export function normalizeLongitude(lng: number): number {
  * Fails if the lookup takes longer than {@link LOOKUP_TIMEOUT_MS}.
  */
 export async function lookupLocationDetails(
-    lng: number,
-    lat: number,
+    lng: f64,
+    lat: f64,
     signal: AbortSignal,
 ): Promise<LocationDetails> {
     // Validate parameters
@@ -159,8 +160,8 @@ export function selectCountryCode(
  * Returns `undefined` if the position is not within a country (e.g. at sea).
  */
 async function lookupCountryCode(
-    lng: number,
-    lat: number,
+    lng: f64,
+    lat: f64,
     signal: AbortSignal,
 ): Promise<string | undefined> {
     const url = new URL(
@@ -178,7 +179,7 @@ async function lookupCountryCode(
  * Uses the approximate formulas by swisstopo, which are accurate to about 1 m:
  * https://www.swisstopo.admin.ch/en/transformation-calculation-services
  */
-export function wgs84ToLv95(lng: number, lat: number): {easting: number; northing: number} {
+export function wgs84ToLv95(lng: f64, lat: f64): {easting: f64; northing: f64} {
     // Auxiliary values: Differences to Bern in the unit 10000"
     const phi = (lat * 3600 - 169028.66) / 10000;
     const lambda = (lng * 3600 - 26782.5) / 10000;
@@ -208,11 +209,7 @@ const SCHEMA_SWISSTOPO_HEIGHT_RESPONSE = z.object({
  *
  * Only covers Switzerland and Liechtenstein (see {@link SWISSTOPO_COUNTRY_CODES}).
  */
-async function lookupSwisstopoElevation(
-    lng: number,
-    lat: number,
-    signal: AbortSignal,
-): Promise<number> {
+async function lookupSwisstopoElevation(lng: f64, lat: f64, signal: AbortSignal): Promise<i53> {
     const {easting, northing} = wgs84ToLv95(lng, lat);
     const url = new URL('https://api3.geo.admin.ch/rest/services/height');
     url.searchParams.set('easting', easting.toFixed(1));
@@ -227,11 +224,11 @@ async function lookupSwisstopoElevation(
  * Return the Web Mercator tile containing the position, and the pixel within that tile.
  */
 export function tilePixel(
-    lng: number,
-    lat: number,
-    zoom: number,
-    tileSize: number,
-): {tileX: number; tileY: number; pixelX: number; pixelY: number} {
+    lng: f64,
+    lat: f64,
+    zoom: u53,
+    tileSize: u53,
+): {tileX: u53; tileY: u53; pixelX: u53; pixelY: u53} {
     const tileCount = 2 ** zoom;
     const latRad = (lat * Math.PI) / 180;
     const x = ((lng + 180) / 360) * tileCount;
@@ -249,7 +246,7 @@ export function tilePixel(
 /**
  * Decode the elevation (in meters) of a Mapbox Terrain-RGB pixel.
  */
-export function decodeTerrainRgb(red: number, green: number, blue: number): number {
+export function decodeTerrainRgb(red: u8, green: u8, blue: u8): f64 {
     return -10000 + (red * 256 * 256 + green * 256 + blue) * 0.1;
 }
 
@@ -259,11 +256,7 @@ export function decodeTerrainRgb(red: number, green: number, blue: number): numb
  * Fetches the Mapbox Terrain-DEM tile containing the position and decodes the elevation from the
  * pixel at the position. Returns 0 (sea level) for the open sea, where there are no tiles.
  */
-async function lookupMapboxElevation(
-    lng: number,
-    lat: number,
-    signal: AbortSignal,
-): Promise<number> {
+async function lookupMapboxElevation(lng: f64, lat: f64, signal: AbortSignal): Promise<i53> {
     const tileSize = 256;
     const {tileX, tileY, pixelX, pixelY} = tilePixel(lng, lat, MAPBOX_TERRAIN_ZOOM, tileSize);
     const url = new URL(

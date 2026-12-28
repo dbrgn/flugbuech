@@ -1,12 +1,14 @@
 import {expect, test, type Page} from '@playwright/test';
 
+import type {i53} from '#lib/number-types.ts';
+
 import {logIn} from './helpers';
 
 /**
  * Open the form for editing the flight with ID 42 (and the specified number), with mocked API
  * responses for the page data and for submitting the form.
  */
-async function openFlightEditForm(page: Page, flightNumber: number | undefined): Promise<void> {
+async function openFlightEditForm(page: Page, flightNumber: i53 | undefined): Promise<void> {
     await page.route('/api/v1/flights', (route) =>
         route.fulfill({json: {flights: [], locations: {}}}),
     );

@@ -1,5 +1,7 @@
 import type {i18n as I18nextType} from 'i18next';
 
+import type {u53} from '#lib/number-types.ts';
+
 import type {Glider, GliderCertification} from './api';
 
 /** Range of plausible years of manufacture, also enforced by the API. */
@@ -48,7 +50,7 @@ export function gliderCertificationLabel(
  *
  * Unknown prior flights or hours count as zero.
  */
-export function getTotalUse(glider: Glider): {flights: number; seconds: number} | undefined {
+export function getTotalUse(glider: Glider): {flights: u53; seconds: u53} | undefined {
     if (glider.priorFlights === undefined && glider.priorHours === undefined) {
         return undefined;
     }

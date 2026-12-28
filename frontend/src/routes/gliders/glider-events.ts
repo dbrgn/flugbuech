@@ -2,6 +2,7 @@ import type {i18n as I18nextType} from 'i18next';
 
 import {getDaysBetween, getRelativeDate} from '#lib/dates.ts';
 import {flightName} from '#lib/flights.ts';
+import type {f64, u53} from '#lib/number-types.ts';
 
 import type {
     FlightReference,
@@ -26,7 +27,7 @@ export function canSetNextInspection(
 /** Whether a next-inspection threshold is not yet reached, reached right now, or exceeded. */
 export type ThresholdStatus = 'upcoming' | 'due' | 'overdue';
 
-const STATUS_SEVERITY: Record<ThresholdStatus, number> = {upcoming: 0, due: 1, overdue: 2};
+const STATUS_SEVERITY: Record<ThresholdStatus, u53> = {upcoming: 0, due: 1, overdue: 2};
 
 /** Compare an ISO due date with today's ISO date (both `YYYY-MM-DD`, so comparable as strings). */
 export function getDateThresholdStatus(dueDate: string, today: string): ThresholdStatus {
@@ -37,10 +38,7 @@ export function getDateThresholdStatus(dueDate: string, today: string): Threshol
 }
 
 /** Compare known flight seconds with a total flight hour threshold, without rounding. */
-export function getHourThresholdStatus(
-    thresholdHours: number,
-    knownSeconds: number,
-): ThresholdStatus {
+export function getHourThresholdStatus(thresholdHours: u53, knownSeconds: u53): ThresholdStatus {
     const thresholdSeconds = thresholdHours * 3600;
     if (knownSeconds > thresholdSeconds) {
         return 'overdue';
@@ -114,7 +112,7 @@ export function flightReferenceName(flight: FlightReference, i18n: I18nextType):
 /**
  * Elapsed share (0 to 1) of the time from an inspection to its due date, for a progress bar.
  */
-export function getTimeProgress(inspectionDate: string, dueDate: string, today: string): number {
+export function getTimeProgress(inspectionDate: string, dueDate: string, today: string): f64 {
     const total = getDaysBetween(inspectionDate, dueDate);
     if (total <= 0) {
         return 1;
@@ -124,14 +122,14 @@ export function getTimeProgress(inspectionDate: string, dueDate: string, today: 
 
 /** How far the known flight time is from a total flight hour threshold, in whole hours. */
 export type HoursProgress =
-    | {readonly kind: 'left'; readonly hours: number}
+    | {readonly kind: 'left'; readonly hours: u53}
     | {readonly kind: 'reached'}
-    | {readonly kind: 'over'; readonly hours: number};
+    | {readonly kind: 'over'; readonly hours: u53};
 
 /**
  * Hours left are rounded up, hours over the threshold rounded down, so that "0 h" is never shown.
  */
-export function getHoursProgress(thresholdHours: number, knownSeconds: number): HoursProgress {
+export function getHoursProgress(thresholdHours: u53, knownSeconds: u53): HoursProgress {
     const differenceSeconds = thresholdHours * 3600 - knownSeconds;
     if (differenceSeconds > 0) {
         return {kind: 'left', hours: Math.ceil(differenceSeconds / 3600)};
@@ -202,8 +200,8 @@ export function reachedStatusLabel(
 
 /** Translated flight hours flown since the inspection, e.g. "113 of 150 flight hours flown". */
 export function formatFlightHoursFlown(
-    secondsFlown: number,
-    thresholdHours: number,
+    secondsFlown: u53,
+    thresholdHours: u53,
     i18n: I18nextType,
 ): string {
     return i18n.t('gliders.inspection--hours-flown', {
@@ -226,8 +224,8 @@ export interface NextInspectionView {
     readonly source: InspectionSource;
     readonly date?: {readonly dueDate: string; readonly status: ThresholdStatus};
     readonly hours?: {
-        readonly threshold: number;
-        readonly secondsSinceInspection: number;
+        readonly threshold: u53;
+        readonly secondsSinceInspection: u53;
         readonly progress: HoursProgress;
         readonly complete: boolean;
         readonly status: ThresholdStatus;
@@ -281,7 +279,7 @@ export type GliderTimelineEntry =
     | {readonly kind: 'end_of_ownership'; readonly date: string};
 
 /** Order of entries on the same day: ownership ends after and starts before that day's events. */
-const TIMELINE_SAME_DAY_RANK: Record<GliderTimelineEntry['kind'], number> = {
+const TIMELINE_SAME_DAY_RANK: Record<GliderTimelineEntry['kind'], u53> = {
     end_of_ownership: 0,
     event: 1,
     acquisition: 2,
@@ -401,7 +399,7 @@ function fileRejectionReason(file: File): DocumentRejectionReason | undefined {
  */
 export function checkDocumentFiles(
     files: readonly File[],
-    freeSlots: number,
+    freeSlots: u53,
 ): {accepted: File[]; rejected: {file: File; reason: DocumentRejectionReason}[]} {
     const accepted: File[] = [];
     const rejected: {file: File; reason: DocumentRejectionReason}[] = [];

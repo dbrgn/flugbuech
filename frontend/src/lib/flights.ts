@@ -1,12 +1,14 @@
 import type {i18n as I18nextType} from 'i18next';
 
+import type {i53, u53} from '#lib/number-types.ts';
+
 /**
  * Return a verbose translated name for the specified flight.
  */
 export function flightName(
     flight: {
-        id: number;
-        number?: number;
+        id: u53;
+        number?: i53;
         launchAt?: string;
         landingAt?: string;
     },

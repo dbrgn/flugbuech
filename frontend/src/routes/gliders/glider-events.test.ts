@@ -1,5 +1,7 @@
 import {describe, expect, test} from 'vitest';
 
+import type {u53} from '#lib/number-types.ts';
+
 import type {Glider, GliderEvent, GliderEventType} from './api';
 import {
     getTimeProgress,
@@ -133,7 +135,7 @@ describe('getGliderTimeline', () => {
         stats: {flights: 0, seconds: 0, secondsComplete: true},
     };
 
-    function event(id: number, eventDate: string): GliderEvent {
+    function event(id: u53, eventDate: string): GliderEvent {
         return {
             id,
             gliderId: 1,
@@ -190,7 +192,7 @@ describe('getGliderTimeline', () => {
     });
 });
 
-function makeFile(name: string, size: number, type: string): File {
+function makeFile(name: string, size: u53, type: string): File {
     return new File([new Uint8Array(size)], name, {type});
 }
 

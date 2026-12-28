@@ -68,6 +68,14 @@ export default [
                     considerDefaultExhaustiveForUnions: true,
                 },
             ],
+            'no-restricted-syntax': [
+                'error',
+                {
+                    // Still allowed as index, e.g. in `(typeof LIST)[number]`
+                    selector: ':not(TSIndexedAccessType) > TSNumberKeyword',
+                    message: 'Use u8, u53, i53 or f64 from `#lib/number-types.ts` instead.',
+                },
+            ],
             'import/order': [
                 'error',
                 {

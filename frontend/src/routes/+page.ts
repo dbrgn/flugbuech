@@ -1,24 +1,27 @@
 import {z} from 'zod';
 
+import type {u53} from '#lib/number-types.ts';
+import {numeric} from '#lib/zod-helpers.ts';
+
 export interface GlobalStats {
     /**
      * Number of registered users.
      */
-    readonly userCount: number;
+    readonly userCount: u53;
     /**
      * Number of registered gliders.
      */
-    readonly gliderCount: number;
+    readonly gliderCount: u53;
     /**
      * Total flights in database.
      */
-    readonly flightCount: number;
+    readonly flightCount: u53;
 }
 
 const SCHEMA_API_STATS = z.object({
-    user_count: z.number(),
-    glider_count: z.number(),
-    flight_count: z.number(),
+    user_count: numeric.u53(),
+    glider_count: numeric.u53(),
+    flight_count: numeric.u53(),
 });
 
 /**

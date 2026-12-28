@@ -1,5 +1,7 @@
 import {z} from 'zod';
 
+import type {i53} from '#lib/number-types.ts';
+
 import {loadApiGliders, type Glider} from '../../../gliders/api';
 import {loadApiLocations} from '../../../locations/api';
 import {loadApiFlights, type FlightLocation, loadApiFlight, type Flight} from '../../api';
@@ -15,7 +17,7 @@ export interface Data {
     /**
      * A sorted array of flight numbers associated with existing flights.
      */
-    readonly existingFlightNumbers: number[];
+    readonly existingFlightNumbers: i53[];
     /**
      * The user's gliders.
      */
@@ -37,7 +39,7 @@ export async function load({fetch, params}): Promise<Data> {
     const locations = await loadApiLocations(fetch);
     const existingFlightNumbers = flights.flights
         .map((f) => f.number)
-        .filter((n): n is number => n !== undefined)
+        .filter((n): n is i53 => n !== undefined)
         .sort((a, b) => a - b);
 
     return {
