@@ -40,14 +40,15 @@
 
   async function submitFormAnalyze(): Promise<void> {
     console.log('Sending CSV to API for analysis');
-    if (files === undefined || files.length === 0) {
+    const file = files?.[0];
+    if (file === undefined) {
       console.error('Missing CSV file');
       return;
     }
 
     let analyzeResult;
     try {
-      analyzeResult = await analyzeCsv(files[0]);
+      analyzeResult = await analyzeCsv(file);
     } catch (error) {
       if (error instanceof SubmitError) {
         submitError = error.data;
@@ -65,14 +66,15 @@
 
   async function submitFormImport(): Promise<void> {
     console.log('Sending CSV to API for import');
-    if (files === undefined || files.length === 0) {
+    const file = files?.[0];
+    if (file === undefined) {
       console.error('Missing CSV file');
       return;
     }
 
     let importResult;
     try {
-      importResult = await importCsv(files[0]);
+      importResult = await importCsv(file);
     } catch (error) {
       if (error instanceof SubmitError) {
         submitError = error.data;
@@ -400,12 +402,11 @@
         {#each state.result.flights as flight (flight.csvRow)}
           {@const messages = state.result.messagesByRowAndField}
 
+          {@const rowMessages = messages[flight.csvRow]?.[NO_FIELD] ?? defaultMessageGroup()}
           {@const hasUnspecificErrors =
-            messages[NO_ROW].errors.length > 0 ||
-            messages[flight.csvRow]?.[NO_FIELD].errors.length > 0}
+            messages[NO_ROW].errors.length > 0 || rowMessages.errors.length > 0}
           {@const hasUnspecificWarnings =
-            messages[NO_ROW].warnings.length > 0 ||
-            messages[flight.csvRow]?.[NO_FIELD].warnings.length > 0}
+            messages[NO_ROW].warnings.length > 0 || rowMessages.warnings.length > 0}
 
           {@const numberMessages = messages[flight.csvRow]?.['number'] ?? defaultMessageGroup()}
           {@const gliderIdMessages =
@@ -555,7 +556,7 @@
               class:is-danger={xcontestTracktypeMessages.errors.length > 0 ||
                 xcontestUrlMessages.errors.length > 0}
               class:is-warning={xcontestTracktypeMessages.warnings.length > 0 ||
-                messages[flight.csvRow]?.['xcontest-url'].warnings.length > 0}
+                xcontestUrlMessages.warnings.length > 0}
               title={[
                 ...xcontestTracktypeMessages.errors,
                 ...xcontestTracktypeMessages.warnings,

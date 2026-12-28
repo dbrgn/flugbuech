@@ -10,8 +10,11 @@ export function getCookiesMap(cookies: string): Record<string, string> {
         .split(';')
         .filter((cookieString) => cookieString.length > 0)
         .map((cookieString) => cookieString.trim().split('='))
-        .reduce((acc: Record<string, string>, curr: string[]) => {
-            acc[curr[0]] = curr[1];
+        .reduce((acc: Record<string, string>, [name, value]: string[]) => {
+            // Ignore cookies without a value
+            if (name !== undefined && value !== undefined) {
+                acc[name] = value;
+            }
             return acc;
         }, {});
 }

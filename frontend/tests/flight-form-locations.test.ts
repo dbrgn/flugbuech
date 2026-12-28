@@ -1,5 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 
+import {unwrap} from '#lib/assert.ts';
+
 import {logIn, openFlightForm} from './helpers';
 
 const LOCATIONS = [
@@ -161,8 +163,8 @@ test('editing a flight shows its locations', async ({page}) => {
                       id: 42,
                       hikeandfly: false,
                       hasIgc: false,
-                      launchAt: flightLocation(LOCATIONS[2]),
-                      landingAt: flightLocation(LOCATIONS[0]),
+                      launchAt: flightLocation(unwrap(LOCATIONS[2])),
+                      landingAt: flightLocation(unwrap(LOCATIONS[0])),
                   },
               }),
     );

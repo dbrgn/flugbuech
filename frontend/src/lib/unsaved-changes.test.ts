@@ -1,5 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {unwrap} from '#lib/assert.ts';
+
 import {beforeNavigate} from '$app/navigation';
 
 import {guardUnsavedChanges} from './unsaved-changes';
@@ -25,7 +27,7 @@ function setUpGuard(initialValue: string) {
     const guard = guardUnsavedChanges(() => [form.value]);
 
     // Capture the callback registered by the guard
-    const callback = vi.mocked(beforeNavigate).mock.calls[0][0];
+    const callback = unwrap(vi.mocked(beforeNavigate).mock.calls[0])[0];
     function navigate(type: Navigation['type'] = 'link'): boolean {
         let cancelled = false;
         // Note: The guard only uses `type` and `cancel`

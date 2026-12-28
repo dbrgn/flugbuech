@@ -18,4 +18,8 @@ describe('cookies', () => {
             true: 'false',
         });
     });
+
+    it('ignores cookies without a value, but not with an empty value', () => {
+        expect(getCookiesMap('a; b=; c=d')).toStrictEqual({b: '', c: 'd'});
+    });
 });
