@@ -1,5 +1,6 @@
 <script lang="ts">
   import {apiDelete, extractResponseError} from '#lib/api.ts';
+  import {unreachable} from '#lib/assert.ts';
   import DialogModal from '#lib/components/DialogModal.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
@@ -124,6 +125,8 @@
     showClose={true}
     on:closed={() => (deleteError = undefined)}
   />
+{:else if deleteError !== undefined}
+  {unreachable(deleteError)}
 {:else if eventToDelete !== undefined}
   <DialogModal
     title={$i18n.t('gliderEvent.action--delete-event')}

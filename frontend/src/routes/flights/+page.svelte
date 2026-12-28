@@ -1,5 +1,6 @@
 <script lang="ts">
   import {apiDelete, extractResponseError} from '#lib/api.ts';
+  import {unreachable} from '#lib/assert.ts';
   import CountryFlag from '#lib/components/CountryFlag.svelte';
   import DialogModal from '#lib/components/DialogModal.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
@@ -99,6 +100,8 @@
     showClose={true}
     on:closed={() => (deleteError = undefined)}
   />
+{:else if deleteError !== undefined}
+  {unreachable(deleteError)}
 {:else if flightToDelete !== undefined}
   <DialogModal
     title={$i18n.t('flights.action--delete-flight')}

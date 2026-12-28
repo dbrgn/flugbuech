@@ -1,6 +1,7 @@
 <script lang="ts">
   import {notUndefined} from '#lib';
   import {apiDelete, extractResponseError} from '#lib/api.ts';
+  import {unreachable} from '#lib/assert.ts';
   import CountryFlag from '#lib/components/CountryFlag.svelte';
   import DialogModal from '#lib/components/DialogModal.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
@@ -85,6 +86,8 @@
     showClose={true}
     on:closed={() => (deleteError = undefined)}
   />
+{:else if deleteError !== undefined}
+  {unreachable(deleteError)}
 {:else if locationToDelete !== undefined}
   <DialogModal
     title={$i18n.t('locations.action--delete-location')}
