@@ -400,13 +400,17 @@
     "title--privacy-policy": "Privacy Policy"
   },
   "profile": {
+    "button--set-missing-cost-currencies": "Use {currency} for these costs",
     "newsletter-allowed": "You currently <1>allow</1> news emails.",
     "newsletter-disallowed": "You currently <1>don't want</1> news emails.",
     "newsletter-subscribe": "Subscribe to news",
     "newsletter-unsubscribe": "Unsubscribe from news",
     "prose--change-password": "If you want to change your login password, <1>click here</1>.",
+    "prose--costs-without-currency": "{count, plural, one {# cost has} other {# costs have}} no currency yet.",
+    "prose--default-currency": "Preselected when you enter costs.",
     "prose--news": "If you agree, I will send you occasional, tracking-free emails with news about Flugbuech. There will probably be only 1-3 emails per year. You can unsubscribe here at any time.",
     "prose--welcome": "Welcome, <1>{name}</1>! Here you can view and update your user profile.",
+    "title--default-currency": "Default currency",
     "title--email": "Email",
     "title--news": "News",
     "title--registered-since": "Registered since",

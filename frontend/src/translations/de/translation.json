@@ -400,13 +400,17 @@
     "title--privacy-policy": "Datenschutzerklärung"
   },
   "profile": {
+    "button--set-missing-cost-currencies": "{currency} für diese Kosten verwenden",
     "newsletter-allowed": "Du <1>erlaubst</1> Newsletter-E-Mails.",
     "newsletter-disallowed": "Du möchtest derzeit <1>keine Newsletter-E-Mails</1>.",
     "newsletter-subscribe": "Für Newsletter anmelden",
     "newsletter-unsubscribe": "Von Newsletter abmelden",
     "prose--change-password": "Wenn du dein Login-Passwort ändern möchtest, <1>klicke hier</1>.",
+    "prose--costs-without-currency": "{count, plural, one {# Kostenangabe hat} other {# Kostenangaben haben}} noch keine Währung.",
+    "prose--default-currency": "Wird beim Erfassen von Kosten vorausgewählt.",
     "prose--news": "Wenn du einverstanden bist, werde ich dir gelegentlich tracking-freie E-Mails mit News zu Flugbuech senden. Es werden wahrscheinlich nur 1-3 Mails pro Jahr sein. Du kannst den Newsletter jederzeit hier abbestellen.",
     "prose--welcome": "Willkommen, <1>{name}</1>! Hier kannst du dein Benutzerprofil ansehen und aktualisieren.",
+    "title--default-currency": "Standardwährung",
     "title--email": "E-Mail",
     "title--news": "Nachrichten",
     "title--registered-since": "Registriert seit",

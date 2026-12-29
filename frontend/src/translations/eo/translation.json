@@ -400,13 +400,17 @@
     "title--privacy-policy": "Privateca politiko"
   },
   "profile": {
+    "button--set-missing-cost-currencies": "Uzi {currency} por ĉi tiuj kostoj",
     "newsletter-allowed": "Vi nun <1>permesas</1> retleterojn kun novaĵoj.",
     "newsletter-disallowed": "Vi nun <1>ne volas</1> retleterojn kun novaĵoj.",
     "newsletter-subscribe": "Aboni novaĵojn",
     "newsletter-unsubscribe": "Malaboni novaĵojn",
     "prose--change-password": "Se vi volas ŝanĝi vian pasvorton, <1>klaku ĉi tie</1>.",
+    "prose--costs-without-currency": "{count, plural, one {# kosto} other {# kostoj}} ankoraŭ sen valuto.",
+    "prose--default-currency": "Antaŭelektita, kiam vi enigas kostojn.",
     "prose--news": "Se vi konsentas, mi foje sendos al vi retleterojn sen spurado kun novaĵoj pri Flugbuech. Verŝajne estos nur 1-3 retleteroj jare. Vi povas malaboni ĉi tie iam ajn.",
     "prose--welcome": "Saluton, <1>{name}</1>! Ĉi tie vi povas vidi kaj ĝisdatigi vian profilon.",
+    "title--default-currency": "Defaŭlta valuto",
     "title--email": "Retpoŝto",
     "title--news": "Novaĵoj",
     "title--registered-since": "Registrita ekde",

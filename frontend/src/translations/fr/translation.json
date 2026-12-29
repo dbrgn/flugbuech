@@ -400,13 +400,17 @@
     "title--privacy-policy": "Déclaration de protection des données"
   },
   "profile": {
+    "button--set-missing-cost-currencies": "Utiliser {currency} pour ces coûts",
     "newsletter-allowed": "Tu <1>acceptes</1> les e-mails avec des nouvelles.",
     "newsletter-disallowed": "Pour l'instant, tu <1>ne veux pas</1> d'e-mails avec des nouvelles.",
     "newsletter-subscribe": "S'abonner aux nouvelles",
     "newsletter-unsubscribe": "Se désabonner des nouvelles",
     "prose--change-password": "Si tu veux changer ton mot de passe, <1>clique ici</1>.",
+    "prose--costs-without-currency": "{count, plural, one {# coût est} other {# coûts sont}} encore sans monnaie.",
+    "prose--default-currency": "Présélectionnée quand tu saisis des coûts.",
     "prose--news": "Si tu es d'accord, je t'enverrai de temps en temps des e-mails sans tracking avec des nouvelles de Flugbuech. Ce sera sûrement 1 à 3 e-mails par année. Tu peux te désabonner ici à tout moment.",
     "prose--welcome": "Salut <1>{name}</1>! Ici, tu peux voir et modifier ton profil.",
+    "title--default-currency": "Monnaie par défaut",
     "title--email": "E-mail",
     "title--news": "Nouvelles",
     "title--registered-since": "Membre depuis",

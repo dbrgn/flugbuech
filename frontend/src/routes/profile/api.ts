@@ -49,13 +49,14 @@ export async function loadApiProfile(
 
 export interface ProfileUpdate {
     readonly newsOptIn?: boolean;
+    readonly defaultCurrency?: string;
 }
 
-/**
- * Change profile.
- */
-export async function apiUpdateProfile(changes: ProfileUpdate): Promise<ApiSuccessOrError> {
-    const res = await apiPost('/api/v1/profile/', {...changes});
+async function postProfileChange(
+    url: string,
+    data: Record<string, unknown>,
+): Promise<ApiSuccessOrError> {
+    const res = await apiPost(url, data);
     switch (res.status) {
         case 204:
             return {success: true};
@@ -80,4 +81,18 @@ export async function apiUpdateProfile(changes: ProfileUpdate): Promise<ApiSucce
                 `Could not update profile: ${await extractResponseError(res)}`,
             );
     }
+}
+
+/**
+ * Change profile.
+ */
+export async function apiUpdateProfile(changes: ProfileUpdate): Promise<ApiSuccessOrError> {
+    return await postProfileChange('/api/v1/profile/', {...changes});
+}
+
+/**
+ * Set the currency of all glider and event costs that don't have one yet.
+ */
+export async function apiSetMissingCostCurrencies(currency: string): Promise<ApiSuccessOrError> {
+    return await postProfileChange('/api/v1/profile/set-missing-cost-currencies', {currency});
 }
