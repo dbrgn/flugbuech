@@ -27,10 +27,13 @@
   }
 
   async function deleteGlider(): Promise<void> {
-    if (gliderToDelete !== undefined) {
-      deleting = true;
-      console.info(`Deleting glider with ID ${gliderToDelete.id}`);
+    if (gliderToDelete === undefined) {
+      return;
+    }
+    deleting = true;
+    console.info(`Deleting glider with ID ${gliderToDelete.id}`);
 
+    try {
       const response = await apiDelete(`/api/v1/gliders/${gliderToDelete.id}`);
       switch (response.status) {
         case 204:
@@ -55,17 +58,19 @@
           break;
         }
       }
-
-      // Show flash message
-      flashes.update(true);
-
-      // Hide delete dialog
-      gliderToDelete = undefined;
+    } catch (error) {
+      deleteError = {
+        type: 'api-error',
+        message: error instanceof Error ? error.message : String(error),
+      };
+      // Reloading the list while offline would hide the error and prevent a retry.
+      return;
+    } finally {
       deleting = false;
-
-      // Reload data
-      refreshAll();
+      gliderToDelete = undefined;
     }
+    flashes.update(true);
+    refreshAll();
   }
 </script>
 

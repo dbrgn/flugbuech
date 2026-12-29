@@ -70,6 +70,8 @@ Security.
   duplicate
 - Keep the selected IGC file when dropping something other than a file, e.g.
   text or a link, onto the flight form
+- Show an error and allow another attempt when deleting a glider, flight or
+  location fails due to a network error
 
 ## [1.2.0] - 2026-12-17
 
