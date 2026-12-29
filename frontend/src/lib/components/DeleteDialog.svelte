@@ -17,6 +17,7 @@
   interface Props {
     /** API URL of the item, which the DELETE request is sent to */
     url: string;
+    /** Title of the confirmation dialog, e.g. "Delete glider" */
     title: string;
     /** The question to confirm */
     message: string;
