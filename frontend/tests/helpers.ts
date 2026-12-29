@@ -54,3 +54,21 @@ export async function openFlightForm(
     await page.goto('/flights/add/');
     await expect(page.locator('#comment')).toBeVisible();
 }
+
+/**
+ * Mock the profile API response, by default with CHF as default currency.
+ */
+export async function mockProfile(page: Page, profile: object = {}): Promise<void> {
+    await page.route('/api/v1/profile', (route) =>
+        route.fulfill({
+            json: {
+                username: 'Chrigel',
+                email: 'chrigel@example.com',
+                newsOptIn: false,
+                defaultCurrency: 'CHF',
+                costsWithoutCurrency: 0,
+                ...profile,
+            },
+        }),
+    );
+}

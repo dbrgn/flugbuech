@@ -4,7 +4,9 @@
   import {apiPost, extractResponseError} from '#lib/api.ts';
   import {unreachable} from '#lib/assert.ts';
   import {getLoginUrl} from '#lib/auth.ts';
+  import CurrencySelect from '#lib/components/CurrencySelect.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
+  import {initialCostCurrency, isCostCurrencyMissing} from '#lib/currency.ts';
   import {i18n} from '#lib/i18n.ts';
   import type {f64} from '#lib/number-types.ts';
   import {addFlash} from '#lib/stores.ts';
@@ -19,6 +21,8 @@
 
   // Props
   export let glider: Glider | undefined = undefined;
+  /** Currency to preselect if there is no cost yet */
+  export let defaultCurrency: string | undefined = undefined;
 
   // Form values
   let manufacturer: string = glider?.manufacturer ?? '';
@@ -27,6 +31,7 @@
   let until: string = glider?.until ?? '';
   let source: string = glider?.source ?? '';
   let cost: f64 | null = glider?.cost ?? null;
+  let costCurrency = initialCostCurrency(glider, defaultCurrency);
   let comment: string = glider?.comment ?? '';
   let serialNumber: string = glider?.serialNumber ?? '';
   let size: string = glider?.size ?? '';
@@ -45,6 +50,7 @@
     until,
     source,
     cost,
+    costCurrency,
     comment,
     serialNumber,
     size,
@@ -64,6 +70,7 @@
     'until',
     'source',
     'cost',
+    'costCurrency',
     'comment',
     'yearOfManufacture',
     'priorFlights',
@@ -76,6 +83,7 @@
     until: undefined,
     source: undefined,
     cost: undefined,
+    costCurrency: undefined,
     comment: undefined,
     yearOfManufacture: undefined,
     priorFlights: undefined,
@@ -113,6 +121,19 @@
     };
   }
   $: reactive(validateCost, [cost]);
+  function validateCostCurrency(): void {
+    fieldErrors = {
+      ...fieldErrors,
+      costCurrency: isCostCurrencyMissing(cost, costCurrency, glider)
+        ? $i18n.t('currency.warning--missing')
+        : undefined,
+    };
+  }
+  // A missing currency is only reported when submitting, not already while entering the cost
+  function clearCostCurrencyError(): void {
+    fieldErrors = {...fieldErrors, costCurrency: undefined};
+  }
+  $: reactive(clearCostCurrencyError, [cost, costCurrency]);
   function isNonNegativeInteger(value: f64 | null): boolean {
     return value === null || (Number.isInteger(value) && value >= 0);
   }
@@ -148,6 +169,7 @@
     validateManufacturer();
     validateModel();
     validateCost();
+    validateCostCurrency();
     validateYearOfManufacture();
     validatePriorUse();
   }
@@ -179,6 +201,7 @@
           until,
           source,
           cost,
+          costCurrency: cost === null ? null : (costCurrency ?? null),
           comment,
           serialNumber,
           size,
@@ -534,27 +557,35 @@
       <div class="column">
         <label class="label" for="cost">{$i18n.t('glider.title--cost')}</label>
         <div class="field">
-          <div class="control has-icons-left">
-            <input
-              class="input"
-              type="number"
-              min="0"
-              step="1"
-              id="cost"
-              name="cost"
-              bind:value={cost}
-            />
-            <div class="icon is-small is-left">
-              <i class="fa-solid fa-euro-sign"></i>
+          <div class="cost-inputs">
+            <div class="control has-icons-left">
+              <input
+                class="input"
+                type="number"
+                min="0"
+                step="1"
+                id="cost"
+                name="cost"
+                bind:value={cost}
+              />
+              <div class="icon is-small is-left">
+                <i class="fa-solid fa-coins"></i>
+              </div>
             </div>
-            <p class="formhint">
-              {$i18n.t('glider.hint--cost')}
-            </p>
+            <CurrencySelect
+              id="costCurrency"
+              ariaLabel={$i18n.t('currency.title--currency')}
+              invalid={fieldErrors.costCurrency !== undefined}
+              bind:value={costCurrency}
+            />
           </div>
+          <p class="formhint">
+            {$i18n.t('glider.hint--cost')}
+          </p>
         </div>
-        {#if fieldErrors.cost !== undefined}
+        {#if fieldErrors.cost !== undefined || fieldErrors.costCurrency !== undefined}
           <div class="field-error in-column">
-            {$i18n.t('common.error', {message: fieldErrors.cost})}
+            {$i18n.t('common.error', {message: fieldErrors.cost ?? fieldErrors.costCurrency})}
           </div>
         {/if}
       </div>
@@ -640,6 +671,13 @@
 </div>
 
 <style>
+  /* Amount and currency side by side */
+  .cost-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
   .field input.error {
     border: 1px solid #ff3860;
   }

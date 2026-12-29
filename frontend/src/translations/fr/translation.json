@@ -47,6 +47,11 @@
     "xcontest--flat-triangle": "Triangle plat",
     "xcontest--free-flight": "Distance libre"
   },
+  "currency": {
+    "placeholder--select": "Choisir une monnaie",
+    "title--currency": "Monnaie",
+    "warning--missing": "Choisis une monnaie"
+  },
   "flight": {
     "action--edit-this-flight": "Modifier ce vol",
     "action--show-locations": "Afficher les sites",
@@ -131,7 +136,7 @@
     "error--add-error": "L'aile n'a pas pu être ajoutée à cause d'une erreur sur le serveur: {message}",
     "error--update-error": "L'aile n'a pas pu être mise à jour à cause d'une erreur sur le serveur: {message}",
     "hint--color": "p.ex. «Rouge / blanc»",
-    "hint--cost": "Combien as-tu payé cette aile, dans ta propre monnaie?",
+    "hint--cost": "Combien as-tu payé cette aile?",
     "hint--manufacturer": "Le fabricant de l'aile, p. ex. «Advance»",
     "hint--model": "Le modèle de l'aile, p. ex. «Epsilon 8»",
     "hint--prior-use": "Vols et heures de vol entières avant que tu enregistres cette aile ici, p.ex. par l'ancien propriétaire",

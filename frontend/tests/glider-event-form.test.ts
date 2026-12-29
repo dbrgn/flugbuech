@@ -2,7 +2,7 @@ import {expect, test, type Locator, type Page} from '@playwright/test';
 
 import type {u53} from '#lib/number-types.ts';
 
-import {logIn} from './helpers';
+import {logIn, mockProfile} from './helpers';
 
 const GLIDER = {
     id: 1,
@@ -71,18 +71,26 @@ const FULL_EVENT = {
     countsForNextInspection: false,
 };
 
+// The currency is well-formed, but unknown to the browser
+const XQZ_EVENT = {...UNMARKED_EVENT, id: 14, cost: 60, costCurrency: 'XQZ'};
+
 async function mockEventPage(page: Page): Promise<void> {
+    await mockProfile(page);
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [GLIDER]}}));
     await page.route('/api/v1/gliders/1/flights', (route) =>
         route.fulfill({json: {flights: [GLIDER_FLIGHT, FLIGHT_WITHOUT_NUMBER]}}),
     );
     await page.route('/api/v1/gliders/1/events', (route) =>
         route.fulfill({
-            json: {events: [MOVED_FLIGHT_EVENT, EDIT_EVENT, UNMARKED_EVENT, FULL_EVENT]},
+            json: {
+                events: [MOVED_FLIGHT_EVENT, EDIT_EVENT, UNMARKED_EVENT, FULL_EVENT, XQZ_EVENT],
+            },
         }),
     );
     await page.route('/api/v1/gliders/1/events/9', (route) => route.fulfill({status: 204}));
+    await page.route('/api/v1/gliders/1/events/10', (route) => route.fulfill({status: 204}));
     await page.route('/api/v1/gliders/1/events/11', (route) => route.fulfill({status: 204}));
+    await page.route('/api/v1/gliders/1/events/14', (route) => route.fulfill({status: 204}));
     await page.route('/api/v1/gliders/1/events/13', (route) => route.fulfill({status: 204}));
     await page.route('/api/v1/gliders/1/events/', (route) =>
         route.fulfill({status: 201, json: {id: 12}}),
@@ -103,8 +111,9 @@ async function recordSubmissions(page: Page): Promise<() => u53> {
     return () => count;
 }
 
-async function openAdd(page: Page): Promise<void> {
+async function openAdd(page: Page, profile: object = {}): Promise<void> {
     await mockEventPage(page);
+    await mockProfile(page, profile);
     await page.goto('/gliders/1/events/add/');
     await expect(page.locator('#eventDate')).toBeVisible();
 }
@@ -137,6 +146,7 @@ test('an official inspection submits all shared and threshold fields', async ({p
         eventDate: '2024-02-29',
         performedBy: 'Check Center',
         cost: 250,
+        costCurrency: 'CHF',
         notes: 'All good',
         countsForNextInspection: false,
         nextInspectionMonths: 24,
@@ -653,4 +663,99 @@ test('the documents field is locked while uploading', async ({page}) => {
 
     releaseUpload();
     await expect(page).toHaveURL('/gliders/1/');
+});
+
+function selectedCurrency(page: Page): Locator {
+    return page.locator('#costCurrency option:checked');
+}
+
+test('another currency than the default can be selected', async ({page}) => {
+    await openAdd(page);
+    await expect(selectedCurrency(page)).toHaveText('CHF – Swiss Franc');
+    await page.locator('#eventDate').fill('2025-04-01');
+    await page.locator('#cost').fill('80');
+    await page.locator('#costCurrency').selectOption('EUR');
+    expect(await submitAndGetJson(page, /\/api\/v1\/gliders\/1\/events\/$/)).toMatchObject({
+        cost: 80,
+        costCurrency: 'EUR',
+    });
+});
+
+test('a cost without a default currency requires selecting one', async ({page}) => {
+    await openAdd(page, {defaultCurrency: undefined});
+    const submissions = await recordSubmissions(page);
+    await expect(selectedCurrency(page)).toHaveText('Select currency');
+    await page.locator('#eventDate').fill('2025-04-01');
+    await page.locator('#cost').fill('250');
+    const error = page.getByText('Error: Please select a currency');
+    await expect(error).toHaveCount(0);
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(error).toBeVisible();
+    expect(submissions()).toBe(0);
+
+    // Selecting a currency clears the error
+    await page.locator('#costCurrency').selectOption('CHF');
+    await expect(error).toHaveCount(0);
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect.poll(submissions).toBe(1);
+});
+
+test('a hidden cost does not require a currency', async ({page}) => {
+    await openAdd(page, {defaultCurrency: undefined});
+    await page.locator('#cost').fill('500');
+    await page.locator('#eventType').selectOption('tree_landing');
+    await page.locator('#eventDate').fill('2025-04-01');
+    expect(await submitAndGetJson(page, /\/api\/v1\/gliders\/1\/events\/$/)).toEqual({
+        eventType: 'tree_landing',
+        eventDate: '2025-04-01',
+        countsForNextInspection: false,
+    });
+});
+
+test('an unchanged cost with an unknown currency can be saved', async ({page}) => {
+    await openEdit(page, 10);
+    // The default currency is not preselected
+    await expect(selectedCurrency(page)).toHaveText('Select currency');
+    await page.locator('#notes').fill('Fixed typo');
+    const payload = await submitAndGetJson(page, /\/api\/v1\/gliders\/1\/events\/10$/);
+    expect(payload).toMatchObject({cost: 175, notes: 'Fixed typo'});
+    expect(payload).not.toHaveProperty('costCurrency');
+});
+
+test('a changed cost with an unknown currency requires selecting one', async ({page}) => {
+    await openEdit(page, 10);
+    await page.locator('#cost').fill('180');
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('Error: Please select a currency')).toBeVisible();
+});
+
+test('a retry compares the cost with the last saved one', async ({page}) => {
+    await openEdit(page, 10);
+    await mockDocuments(page, new Set(['report.pdf']));
+    await page.locator('#cost').fill('90');
+    await page.locator('#costCurrency').selectOption('EUR');
+    await page.setInputFiles('#documents', [pdfFile('report.pdf')]);
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('could not be saved: report.pdf')).toBeVisible();
+
+    // The event was saved with 90 EUR, so going back to 175 without a currency is a change
+    await page.locator('#cost').fill('175');
+    await page.locator('#costCurrency').selectOption('Select currency');
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('Error: Please select a currency')).toBeVisible();
+});
+
+test('a currency unknown to the browser is kept', async ({page}) => {
+    await openEdit(page, 14);
+    await expect(selectedCurrency(page)).toHaveText('XQZ');
+    const payload = await submitAndGetJson(page, /\/api\/v1\/gliders\/1\/events\/14$/);
+    expect(payload).toMatchObject({cost: 60, costCurrency: 'XQZ'});
+});
+
+test('clearing the cost also clears its currency', async ({page}) => {
+    await openEdit(page, 14);
+    await page.locator('#cost').fill('');
+    const payload = await submitAndGetJson(page, /\/api\/v1\/gliders\/1\/events\/14$/);
+    expect(payload).not.toHaveProperty('cost');
+    expect(payload).not.toHaveProperty('costCurrency');
 });

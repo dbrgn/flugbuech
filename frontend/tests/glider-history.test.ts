@@ -3,7 +3,7 @@ import {expect, test, type Locator, type Page} from '@playwright/test';
 import {unwrap} from '#lib/assert.ts';
 import type {u53} from '#lib/number-types.ts';
 
-import {expectTableValue, logIn} from './helpers';
+import {expectTableValue, logIn, mockProfile} from './helpers';
 
 const GLIDER = {
     id: 1,
@@ -123,6 +123,7 @@ async function expectDetail(event: Locator, label: string, value: string): Promi
 }
 
 async function mockGlider(page: Page, glider: Record<string, unknown> = GLIDER): Promise<void> {
+    await mockProfile(page);
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
 }
 

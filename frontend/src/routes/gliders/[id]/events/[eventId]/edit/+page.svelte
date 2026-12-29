@@ -33,6 +33,11 @@
 
 <Flashes />
 
-<GliderEventForm glider={data.glider} flights={data.flights} event={data.event}>
+<GliderEventForm
+  glider={data.glider}
+  flights={data.flights}
+  defaultCurrency={data.defaultCurrency}
+  event={data.event}
+>
   <h2 slot="title" class="title is-2">{$i18n.t('gliderEvent.title--edit-event')}</h2>
 </GliderEventForm>

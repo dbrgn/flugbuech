@@ -47,6 +47,11 @@
     "xcontest--flat-triangle": "Triángulo plano",
     "xcontest--free-flight": "Distancia libre"
   },
+  "currency": {
+    "placeholder--select": "Elegir moneda",
+    "title--currency": "Moneda",
+    "warning--missing": "Elige una moneda"
+  },
   "flight": {
     "action--edit-this-flight": "Editar este vuelo",
     "action--show-locations": "Mostrar lugares",
@@ -131,7 +136,7 @@
     "error--add-error": "No se pudo añadir el ala por un error en el servidor: {message}",
     "error--update-error": "No se pudo actualizar el ala por un error en el servidor: {message}",
     "hint--color": "p. ej. «Rojo / blanco»",
-    "hint--cost": "¿Cuánto pagaste por esta ala, en tu propia moneda?",
+    "hint--cost": "¿Cuánto pagaste por esta ala?",
     "hint--manufacturer": "El fabricante del ala, p. ej. «Advance»",
     "hint--model": "El modelo del ala, p. ej. «Epsilon 8»",
     "hint--prior-use": "Vuelos y horas de vuelo enteras antes de que registraras aquí esta ala, p. ej. del dueño anterior",

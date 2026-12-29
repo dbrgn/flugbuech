@@ -47,6 +47,11 @@
     "xcontest--flat-triangle": "Flat Triangle",
     "xcontest--free-flight": "Free Flight"
   },
+  "currency": {
+    "placeholder--select": "Select currency",
+    "title--currency": "Currency",
+    "warning--missing": "Please select a currency"
+  },
   "flight": {
     "action--edit-this-flight": "Edit this flight",
     "action--show-locations": "Show locations",
@@ -131,7 +136,7 @@
     "error--add-error": "The glider could not be added due to an error on the server: {message}",
     "error--update-error": "The glider could not be updated due to an error on the server: {message}",
     "hint--color": "e.g. \"Red / white\"",
-    "hint--cost": "How much did you pay for this glider, in your own currency?",
+    "hint--cost": "How much did you pay for this glider?",
     "hint--manufacturer": "The glider manufacturer, e.g. \"Advance\"",
     "hint--model": "The glider model, e.g. \"Epsilon 8\"",
     "hint--prior-use": "Flights and whole flight hours before you logged this glider here, e.g. by a previous owner",

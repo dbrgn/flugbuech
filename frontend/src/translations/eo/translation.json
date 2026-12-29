@@ -47,6 +47,11 @@
     "xcontest--flat-triangle": "Plata triangulo",
     "xcontest--free-flight": "Libera distanco"
   },
+  "currency": {
+    "placeholder--select": "Elekti valuton",
+    "title--currency": "Valuto",
+    "warning--missing": "Bonvolu elekti valuton"
+  },
   "flight": {
     "action--edit-this-flight": "Redakti ĉi tiun flugon",
     "action--show-locations": "Montri lokojn",
@@ -131,7 +136,7 @@
     "error--add-error": "Ne eblis aldoni la glisilon pro servila eraro: {message}",
     "error--update-error": "Ne eblis ĝisdatigi la glisilon pro servila eraro: {message}",
     "hint--color": "ekz. “Ruĝa / blanka”",
-    "hint--cost": "Kiom vi pagis por ĉi tiu glisilo, en via propra valuto?",
+    "hint--cost": "Kiom vi pagis por ĉi tiu glisilo?",
     "hint--manufacturer": "La fabrikanto de la glisilo, ekz. “Advance”",
     "hint--model": "La modelo de la glisilo, ekz. “Epsilon 8”",
     "hint--prior-use": "Flugoj kaj tutaj flughoroj antaŭ ol vi registris ĉi tiun glisilon ĉi tie, ekz. de la antaŭa posedanto",

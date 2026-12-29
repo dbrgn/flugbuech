@@ -47,6 +47,11 @@
     "xcontest--flat-triangle": "Flaches Dreieck",
     "xcontest--free-flight": "Freie Strecke"
   },
+  "currency": {
+    "placeholder--select": "Währung wählen",
+    "title--currency": "Währung",
+    "warning--missing": "Bitte wähle eine Währung"
+  },
   "flight": {
     "action--edit-this-flight": "Diesen Flug bearbeiten",
     "action--show-locations": "Standorte anzeigen",
@@ -131,7 +136,7 @@
     "error--add-error": "Das Fluggerät konnte aufgrund eines Serverfehlers nicht hinzugefügt werden: {message}",
     "error--update-error": "Das Fluggerät konnte aufgrund eines Serverfehlers nicht aktualisiert werden: {message}",
     "hint--color": "z.B. \"Rot / Weiss\"",
-    "hint--cost": "Wie viel hast du für dieses Fluggerät in deiner eigenen Währung bezahlt?",
+    "hint--cost": "Wie viel hast du für dieses Fluggerät bezahlt?",
     "hint--manufacturer": "Der Hersteller, z.B. \"Advance\"",
     "hint--model": "Das Modell, z.B. \"Epsilon 8\"",
     "hint--prior-use": "Flüge und ganze Flugstunden, bevor du das Fluggerät hier erfasst hast, z.B. vom Vorbesitzer",

@@ -4,6 +4,7 @@ import {z} from 'zod';
 import type {SvelteKitFetch} from '#lib';
 import {apiPost, extractResponseError, type ApiSuccessOrError, extractApiError} from '#lib/api.ts';
 import {AuthenticationError, ensureClientOrServerErrorCode} from '#lib/errors.ts';
+import {numeric} from '#lib/zod-helpers.ts';
 
 const SCHEMA_API_PROFILE = z.object({
     username: z.string(),
@@ -13,20 +14,29 @@ const SCHEMA_API_PROFILE = z.object({
         .transform((datestring) => new Date(datestring))
         .optional(),
     newsOptIn: z.boolean(),
+    /** Currency to preselect when entering costs (ISO 4217 code) */
+    defaultCurrency: z.string().optional(),
+    /** Number of glider and event costs with an unknown currency */
+    costsWithoutCurrency: numeric.u53(),
 });
 
 export type Profile = z.infer<typeof SCHEMA_API_PROFILE>;
 
 /**
  * Load profile from API.
+ *
+ * If the user is not logged in, redirect to the login page, which returns to {@link redirectPath}.
  */
-export async function loadApiProfile(fetch: SvelteKitFetch): Promise<Profile> {
+export async function loadApiProfile(
+    fetch: SvelteKitFetch,
+    redirectPath = '/profile/',
+): Promise<Profile> {
     const res = await fetch('/api/v1/profile');
     switch (res.status) {
         case 200:
             return SCHEMA_API_PROFILE.parse(await res.json());
         case 401:
-            throw AuthenticationError.redirectToLogin(`/profile/`);
+            throw AuthenticationError.redirectToLogin(redirectPath);
         case 403:
             return error(403, `This is not your location, viewing not allowed`);
         default:

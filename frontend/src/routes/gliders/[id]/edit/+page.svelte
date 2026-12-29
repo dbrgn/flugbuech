@@ -26,7 +26,7 @@
 
 <Flashes />
 
-<GliderForm glider={data.glider}>
+<GliderForm glider={data.glider} defaultCurrency={data.defaultCurrency}>
   <svelte:fragment slot="title">
     <h2 class="title is-2">
       {$i18n.t('glider.title--edit-glider', {name: data.glider.name})}

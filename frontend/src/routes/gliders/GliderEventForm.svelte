@@ -3,7 +3,13 @@
 
   import {unreachable} from '#lib/assert.ts';
   import {getLoginUrl} from '#lib/auth.ts';
+  import CurrencySelect from '#lib/components/CurrencySelect.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
+  import {
+    initialCostCurrency,
+    isCostCurrencyMissing,
+    type CostWithCurrency,
+  } from '#lib/currency.ts';
   import {i18n} from '#lib/i18n.ts';
   import type {FlightId, GliderEventDocumentId, GliderEventId} from '#lib/ids.ts';
   import type {f64} from '#lib/number-types.ts';
@@ -43,6 +49,8 @@
   /** Flights of this glider, which can be linked */
   export let flights: FlightReference[];
   export let event: GliderEvent | undefined = undefined;
+  /** Currency to preselect if there is no cost yet */
+  export let defaultCurrency: string | undefined = undefined;
 
   // Keep offering an already linked flight, even if it was moved to another glider since
   const linkedFlight = event?.flight;
@@ -55,6 +63,7 @@
   let eventDate = event?.eventDate ?? '';
   let performedBy = event?.performedBy ?? '';
   let cost: f64 | null = event?.cost ?? null;
+  let costCurrency = initialCostCurrency(event, defaultCurrency);
   let notes = event?.notes ?? '';
   let flightId: FlightId | undefined = event?.flight?.id;
   let countsForNextInspection = event?.countsForNextInspection ?? false;
@@ -76,6 +85,7 @@
       eventDate,
       performedBy,
       cost,
+      costCurrency,
       notes,
       flightId,
       countsForNextInspection,
@@ -89,6 +99,8 @@
   // removals are always unsaved changes. Dirty fields are included as they are, so that further
   // edits are detected after the user agreed to discard the changes.
   let savedEventFields = eventFieldsState();
+  /** Cost as last saved. Differs from `event` once the form was saved, but documents failed. */
+  let savedCost: CostWithCurrency | undefined = event;
   const unsavedChanges = guardUnsavedChanges(() => [
     eventFieldsState() === savedEventFields ? null : eventFieldsState(),
     pendingDocuments.map((file) => file.name),
@@ -106,6 +118,7 @@
     'eventType',
     'eventDate',
     'cost',
+    'costCurrency',
     'nextInspectionMonths',
     'nextInspectionHours',
   ] as const;
@@ -113,6 +126,7 @@
     eventType: undefined,
     eventDate: undefined,
     cost: undefined,
+    costCurrency: undefined,
     nextInspectionMonths: undefined,
     nextInspectionHours: undefined,
   };
@@ -135,6 +149,20 @@
     };
   }
   $: reactive(validateCost, [cost]);
+
+  function validateCostCurrency(): void {
+    fieldErrors = {
+      ...fieldErrors,
+      costCurrency: isCostCurrencyMissing(cost, costCurrency, savedCost)
+        ? $i18n.t('currency.warning--missing')
+        : undefined,
+    };
+  }
+  // A missing currency is only reported when submitting, not already while entering the cost
+  function clearCostCurrencyError(): void {
+    fieldErrors = {...fieldErrors, costCurrency: undefined};
+  }
+  $: reactive(clearCostCurrencyError, [cost, costCurrency]);
 
   function isPositiveInteger(value: f64, max = Infinity): boolean {
     return Number.isInteger(value) && value > 0 && value <= max;
@@ -224,12 +252,14 @@
     submitEnabled = false;
     validateEventDate();
     validateCost();
+    validateCostCurrency();
     validateNextInspectionMonths();
     validateNextInspectionHours();
     const visibleFieldErrors = [
       fieldErrors.eventType,
       fieldErrors.eventDate,
       withPerformerAndCost ? fieldErrors.cost : undefined,
+      withPerformerAndCost ? fieldErrors.costCurrency : undefined,
       withThresholds ? fieldErrors.nextInspectionMonths : undefined,
       withThresholds ? fieldErrors.nextInspectionHours : undefined,
     ];
@@ -246,7 +276,7 @@
       ...(withPerformerAndCost && performedBy.trim() !== ''
         ? {performedBy: performedBy.trim()}
         : {}),
-      ...(withPerformerAndCost && cost !== null ? {cost} : {}),
+      ...(withPerformerAndCost && cost !== null ? {cost, costCurrency} : {}),
       ...(notes.trim() !== '' ? {notes: notes.trim()} : {}),
       ...(withFlight && flightId !== undefined ? {flightId} : {}),
       ...(withThresholds && nextInspectionMonths !== null ? {nextInspectionMonths} : {}),
@@ -268,6 +298,7 @@
         await editApiGliderEvent(glider.id, savedEventId, formData);
       }
       savedEventFields = eventFieldsState();
+      savedCost = formData;
 
       const allDocumentsSaved = await saveDocuments(savedEventId);
       if (!allDocumentsSaved) {
@@ -385,17 +416,27 @@
         </div>
         <div class="column">
           <label class="label" for="cost">{$i18n.t('gliderEvent.title--cost')}</label>
-          <input
-            class="input"
-            class:error={fieldErrors.cost !== undefined}
-            type="number"
-            min="0"
-            step="1"
-            id="cost"
-            bind:value={cost}
-          />
-          {#if fieldErrors.cost !== undefined}
-            <div class="field-error">{$i18n.t('common.error', {message: fieldErrors.cost})}</div>
+          <div class="cost-inputs">
+            <input
+              class="input"
+              class:error={fieldErrors.cost !== undefined}
+              type="number"
+              min="0"
+              step="1"
+              id="cost"
+              bind:value={cost}
+            />
+            <CurrencySelect
+              id="costCurrency"
+              ariaLabel={$i18n.t('currency.title--currency')}
+              invalid={fieldErrors.costCurrency !== undefined}
+              bind:value={costCurrency}
+            />
+          </div>
+          {#if fieldErrors.cost !== undefined || fieldErrors.costCurrency !== undefined}
+            <div class="field-error">
+              {$i18n.t('common.error', {message: fieldErrors.cost ?? fieldErrors.costCurrency})}
+            </div>
           {/if}
         </div>
       </div>
@@ -522,6 +563,13 @@
 </div>
 
 <style>
+  /* Amount and currency side by side */
+  .cost-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
   .field input.error {
     border: 1px solid #ff3860;
   }
