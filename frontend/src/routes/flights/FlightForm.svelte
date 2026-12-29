@@ -171,13 +171,15 @@
 
   // Flight duration display
   let flightDuration: string | undefined;
+  /** Minutes since midnight of a time ("hh:mm" or "hh:mm:ss"), or undefined if it's empty. */
+  function minutesOfDay(time: string): u53 | undefined {
+    const [hour, minute] = time.split(':').map((v) => parseInt(v));
+    return hour === undefined || minute === undefined ? undefined : hour * 60 + minute;
+  }
   function recalculateDuration(): void {
-    if (launchTime !== '' && landingTime !== '') {
-      const [launchHour, launchMinute] = launchTime.split(':').map((v) => parseInt(v));
-      const [landingHour, landingMinute] = landingTime.split(':').map((v) => parseInt(v));
-
-      const launch = launchHour * 60 + launchMinute;
-      const landing = landingHour * 60 + landingMinute;
+    const launch = minutesOfDay(launchTime);
+    const landing = minutesOfDay(landingTime);
+    if (launch !== undefined && landing !== undefined) {
       let duration = landing - launch;
       if (duration < 0) {
         duration += 1440;
@@ -485,7 +487,7 @@
               </span>
             </span>
             <span class="file-name">
-              {files?.[0].name ?? $i18n.t('flight.prose--no-file-selected')}
+              {files?.[0]?.name ?? $i18n.t('flight.prose--no-file-selected')}
             </span>
           </label>
         </div>

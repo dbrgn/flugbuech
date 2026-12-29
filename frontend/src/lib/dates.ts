@@ -1,5 +1,6 @@
 import {readable, type Readable} from 'svelte/store';
 
+import {assert} from '#lib/assert.ts';
 import type {i53, u53} from '#lib/number-types.ts';
 
 /** Format a date as ISO `YYYY-MM-DD` using its local calendar components (not UTC). */
@@ -12,6 +13,10 @@ export function formatLocalDate(date: Date): string {
 
 function parseIsoDate(date: string): [year: u53, month: u53, day: u53] {
     const [year, month, day] = date.split('-').map(Number);
+    assert(
+        year !== undefined && month !== undefined && day !== undefined,
+        `Not an ISO date: ${date}`,
+    );
     return [year, month, day];
 }
 

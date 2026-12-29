@@ -1,6 +1,7 @@
 import {get} from 'svelte/store';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {unwrap} from '#lib/assert.ts';
 import type {f64} from '#lib/number-types.ts';
 
 import {LocationAutofill, type LocationFormValues} from './location-autofill';
@@ -104,11 +105,11 @@ describe('LocationAutofill', () => {
         const {form, autofill, calls} = setUp();
         autofill.lookUp(POSITION);
         autofill.lookUp({lng: 6.8694, lat: 45.9237});
-        calls[1].resolve({countryCode: 'FR', elevation: 1044, elevationSource: 'mapbox'});
+        unwrap(calls[1]).resolve({countryCode: 'FR', elevation: 1044, elevationSource: 'mapbox'});
         await autofill.settled();
 
         // The first (cancelled) lookup is not filled in, even if it resolves
-        calls[0].resolve(SWISS_DETAILS);
+        unwrap(calls[0]).resolve(SWISS_DETAILS);
         await Promise.resolve();
         expect(form).toEqual({countryCode: 'FR', elevation: 1044});
         expect(toastMessages()).toEqual([]);
@@ -119,7 +120,7 @@ describe('LocationAutofill', () => {
         autofill.lookUp(POSITION);
         const pending = autofill.settled();
         autofill.lookUp({lng: null, lat: null});
-        calls[0].resolve(SWISS_DETAILS);
+        unwrap(calls[0]).resolve(SWISS_DETAILS);
         await pending;
 
         expect(form).toEqual({countryCode: '', elevation: null});
@@ -129,7 +130,7 @@ describe('LocationAutofill', () => {
         const {form, autofill, calls} = setUp();
         autofill.lookUp(POSITION);
         autofill.cancel();
-        calls[0].resolve(SWISS_DETAILS);
+        unwrap(calls[0]).resolve(SWISS_DETAILS);
         await autofill.settled();
 
         expect(form).toEqual({countryCode: '', elevation: null});
@@ -175,7 +176,7 @@ describe('LocationAutofill', () => {
     it('shows a warning and keeps the values if the lookup fails', async () => {
         const {form, autofill, calls} = setUp({countryCode: 'DE', elevation: 42});
         autofill.lookUp(POSITION);
-        calls[0].reject(new Error('HTTP 500'));
+        unwrap(calls[0]).reject(new Error('HTTP 500'));
 
         // Waiting for the lookup doesn't reject
         await autofill.settled();
@@ -194,7 +195,7 @@ describe('LocationAutofill', () => {
             autofill.lookUp(POSITION);
             expect(pendingChanges).toEqual([true]);
 
-            calls[0].resolve(SWISS_DETAILS);
+            unwrap(calls[0]).resolve(SWISS_DETAILS);
             await autofill.settled();
             expect(pendingChanges).toEqual([true, false]);
         });
@@ -207,7 +208,7 @@ describe('LocationAutofill', () => {
             await new Promise((resolve) => setTimeout(resolve, 0));
             expect(pendingChanges).toEqual([true]);
 
-            calls[1].resolve(SWISS_DETAILS);
+            unwrap(calls[1]).resolve(SWISS_DETAILS);
             await autofill.settled();
             expect(pendingChanges).toEqual([true, false]);
         });
@@ -215,7 +216,7 @@ describe('LocationAutofill', () => {
         it('ends when the lookup fails', async () => {
             const {autofill, calls, pendingChanges} = setUp();
             autofill.lookUp(POSITION);
-            calls[0].reject(new Error('HTTP 500'));
+            unwrap(calls[0]).reject(new Error('HTTP 500'));
             await autofill.settled();
             expect(pendingChanges).toEqual([true, false]);
         });

@@ -1,5 +1,6 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
 
+import {unwrap} from '#lib/assert.ts';
 import type {u53} from '#lib/number-types.ts';
 
 import {expectTableValue, logIn} from './helpers';
@@ -332,7 +333,7 @@ test('a network failure while deleting shows an error and allows retrying', asyn
 
 test('history shows document download links', async ({page}) => {
     const events = eventFixtures();
-    events[7].documents = [
+    unwrap(events[7]).documents = [
         {
             id: 901,
             filename: 'check.pdf',
@@ -349,7 +350,7 @@ test('history shows document download links', async ({page}) => {
         },
     ];
     // Event 20 has no other details, so the list only appears through its documents
-    events[6].documents = [
+    unwrap(events[6]).documents = [
         {
             id: 903,
             filename: 'self.png',

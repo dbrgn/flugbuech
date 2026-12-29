@@ -1,5 +1,7 @@
 import {describe, expect, it, vi} from 'vitest';
 
+import {unwrap} from '#lib/assert.ts';
+
 import {loadApiFlights} from './api';
 
 function mockFetch(json: unknown) {
@@ -27,9 +29,7 @@ describe('loadApiFlights', () => {
             locations: {'12': location},
         });
         const {flights, locations} = await loadApiFlights(fetch);
-        expect(flights[0].launchAt !== undefined && locations[flights[0].launchAt]).toEqual(
-            location,
-        );
+        expect(locations[unwrap(flights[0]?.launchAt)]).toEqual(location);
     });
 
     it.each([

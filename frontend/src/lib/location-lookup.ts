@@ -1,5 +1,6 @@
 import {z} from 'zod';
 
+import {assert} from '#lib/assert.ts';
 import {MAPBOX_ACCESS_TOKEN} from '#lib/components/map.ts';
 import type {f64, i53, u53, u8} from '#lib/number-types.ts';
 
@@ -285,5 +286,9 @@ async function lookupMapboxElevation(lng: f64, lat: f64, signal: AbortSignal): P
     context.drawImage(image, 0, 0);
     const scale = image.width / tileSize;
     const [red, green, blue] = context.getImageData(pixelX * scale, pixelY * scale, 1, 1).data;
+    assert(
+        red !== undefined && green !== undefined && blue !== undefined,
+        'Image data must contain a pixel',
+    );
     return Math.round(decodeTerrainRgb(red, green, blue));
 }
