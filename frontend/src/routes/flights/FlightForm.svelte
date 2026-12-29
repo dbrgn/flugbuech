@@ -393,9 +393,12 @@
         // Ignore dropped files while submitting, the form must not change during submission
         return;
       }
-      if (e.dataTransfer && e.dataTransfer.files) {
-        files = e.dataTransfer.files;
+      const droppedFiles = e.dataTransfer?.files;
+      if (droppedFiles === undefined || droppedFiles.length === 0) {
+        // Something else was dropped, e.g. text or a link. Keep the selected file.
+        return;
       }
+      files = droppedFiles;
     }
 
     const body = document.querySelector('body');

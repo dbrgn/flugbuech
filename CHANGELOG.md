@@ -68,6 +68,8 @@ Security.
   different sizes or when buying the same model again, and show an error
   instead of failing with a server error when editing a glider into a
   duplicate
+- Keep the selected IGC file when dropping something other than a file, e.g.
+  text or a link, onto the flight form
 
 ## [1.2.0] - 2026-12-17
 
