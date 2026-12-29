@@ -25,10 +25,13 @@
   let deleteError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
 
   async function deleteLocation(): Promise<void> {
-    if (locationToDelete !== undefined) {
-      deleting = true;
-      console.info(`Deleting location with ID ${locationToDelete.id}`);
+    if (locationToDelete === undefined) {
+      return;
+    }
+    deleting = true;
+    console.info(`Deleting location with ID ${locationToDelete.id}`);
 
+    try {
       const response = await apiDelete(`/api/v1/locations/${locationToDelete.id}`);
       switch (response.status) {
         case 204:
@@ -53,17 +56,19 @@
           break;
         }
       }
-
-      // Show flash message
-      flashes.update(true);
-
-      // Hide delete dialog
-      locationToDelete = undefined;
+    } catch (error) {
+      deleteError = {
+        type: 'api-error',
+        message: error instanceof Error ? error.message : String(error),
+      };
+      // Reloading the list while offline would hide the error and prevent a retry.
+      return;
+    } finally {
       deleting = false;
-
-      // Reload data
-      refreshAll();
+      locationToDelete = undefined;
     }
+    flashes.update(true);
+    refreshAll();
   }
 </script>
 
@@ -95,7 +100,7 @@
     dialogClass="is-danger"
   >
     <section slot="buttons">
-      <button class="button" on:click={() => (locationToDelete = undefined)}>
+      <button class="button" disabled={deleting} on:click={() => (locationToDelete = undefined)}>
         {$i18n.t('common.action--no-cancel')}
       </button>
       <button class="button is-danger" disabled={deleting} on:click={() => void deleteLocation()}>

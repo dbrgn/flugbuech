@@ -37,10 +37,13 @@
   }
 
   async function deleteFlight(): Promise<void> {
-    if (flightToDelete !== undefined) {
-      deleting = true;
-      console.info(`Deleting flight with ID ${flightToDelete.id}`);
+    if (flightToDelete === undefined) {
+      return;
+    }
+    deleting = true;
+    console.info(`Deleting flight with ID ${flightToDelete.id}`);
 
+    try {
       const response = await apiDelete(`/api/v1/flights/${flightToDelete.id}/`);
       switch (response.status) {
         case 204:
@@ -65,17 +68,19 @@
           break;
         }
       }
-
-      // Show flash message
-      flashes.update(true);
-
-      // Hide delete dialog
-      flightToDelete = undefined;
+    } catch (error) {
+      deleteError = {
+        type: 'api-error',
+        message: error instanceof Error ? error.message : String(error),
+      };
+      // Reloading the list while offline would hide the error and prevent a retry.
+      return;
+    } finally {
       deleting = false;
-
-      // Reload data
-      refreshAll();
+      flightToDelete = undefined;
     }
+    flashes.update(true);
+    refreshAll();
   }
 </script>
 
@@ -109,7 +114,7 @@
     dialogClass="is-danger"
   >
     <section slot="buttons">
-      <button class="button" on:click={() => (flightToDelete = undefined)}>
+      <button class="button" disabled={deleting} on:click={() => (flightToDelete = undefined)}>
         {$i18n.t('common.action--no-cancel')}
       </button>
       <button class="button is-danger" disabled={deleting} on:click={() => void deleteFlight()}>
