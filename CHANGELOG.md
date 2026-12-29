@@ -30,6 +30,9 @@ Security.
 - Documents for the events in the maintenance history of a glider, e.g.
   inspection reports or invoices (PDF, PNG or JPEG, up to 8 MiB each, at most
   5 per event)
+- Currency for the costs of gliders and maintenance events, with a default
+  currency in the profile. Existing costs have no currency until you set it,
+  individually or for all of them on the profile page.
 
 ### Changed
 
