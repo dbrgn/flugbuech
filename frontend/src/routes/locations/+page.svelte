@@ -1,16 +1,12 @@
 <script lang="ts">
   import {notUndefined} from '#lib';
-  import {apiDelete, extractResponseError} from '#lib/api.ts';
-  import {unreachable} from '#lib/assert.ts';
   import CountryFlag from '#lib/components/CountryFlag.svelte';
-  import DialogModal from '#lib/components/DialogModal.svelte';
+  import DeleteDialog from '#lib/components/DeleteDialog.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
-  import MessageModal from '#lib/components/MessageModal.svelte';
   import MultiMap from '#lib/components/MultiMap.svelte';
   import {i18n} from '#lib/i18n.ts';
-  import {addFlash} from '#lib/stores.ts';
 
-  import {goto, refreshAll} from '$app/navigation';
+  import {goto} from '$app/navigation';
   import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
@@ -21,93 +17,23 @@
   let flashes: Flashes;
 
   let locationToDelete: Location | undefined;
-  let deleting = false;
-  let deleteError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
 
-  async function deleteLocation(): Promise<void> {
-    if (locationToDelete === undefined) {
-      return;
-    }
-    deleting = true;
-    console.info(`Deleting location with ID ${locationToDelete.id}`);
-
-    try {
-      const response = await apiDelete(`/api/v1/locations/${locationToDelete.id}`);
-      switch (response.status) {
-        case 204:
-          // Success
-          addFlash({
-            message: $i18n.t('locations.prose--delete-success', {
-              name: locationToDelete.name,
-            }),
-            severity: 'success',
-            icon: 'fa-trash-can',
-          });
-          goto(resolve('locations/'));
-          break;
-        case 401:
-          deleteError = {type: 'authentication'};
-          break;
-        default: {
-          deleteError = {
-            type: 'api-error',
-            message: await extractResponseError(response),
-          };
-          break;
-        }
-      }
-    } catch (error) {
-      deleteError = {
-        type: 'api-error',
-        message: error instanceof Error ? error.message : String(error),
-      };
-      // Reloading the list while offline would hide the error and prevent a retry.
-      return;
-    } finally {
-      deleting = false;
-      locationToDelete = undefined;
-    }
+  function onLocationDeleted(): void {
+    goto(resolve('locations/'));
     flashes.update(true);
-    refreshAll();
   }
 </script>
 
-{#if deleteError?.type === 'authentication'}
-  <MessageModal
-    type="warning"
-    title={$i18n.t('common.error--authentication-error')}
-    message={$i18n.t('common.error--login-session-expired')}
-    showClose={false}
-  >
-    <section slot="buttons">
-      <a href={resolve('auth/login/')} class="button is-warning">{$i18n.t('navigation.login')}</a>
-    </section>
-  </MessageModal>
-{:else if deleteError?.type === 'api-error'}
-  <MessageModal
-    type="error"
-    title={$i18n.t('common.error--api-error')}
-    message={$i18n.t('locations.prose--delete-error', {message: deleteError.message})}
-    showClose={true}
-    on:closed={() => (deleteError = undefined)}
-  />
-{:else if deleteError !== undefined}
-  {unreachable(deleteError)}
-{:else if locationToDelete !== undefined}
-  <DialogModal
+{#if locationToDelete !== undefined}
+  <DeleteDialog
+    url={`/api/v1/locations/${locationToDelete.id}`}
     title={$i18n.t('locations.action--delete-location')}
     message={$i18n.t('locations.prose--delete-confirm', {name: locationToDelete.name})}
-    dialogClass="is-danger"
-  >
-    <section slot="buttons">
-      <button class="button" disabled={deleting} on:click={() => (locationToDelete = undefined)}>
-        {$i18n.t('common.action--no-cancel')}
-      </button>
-      <button class="button is-danger" disabled={deleting} on:click={() => void deleteLocation()}>
-        {$i18n.t('common.action--yes-delete')}
-      </button>
-    </section>
-  </DialogModal>
+    successMessage={$i18n.t('locations.prose--delete-success', {name: locationToDelete.name})}
+    errorMessage={(message) => $i18n.t('locations.prose--delete-error', {message})}
+    onDeleted={onLocationDeleted}
+    onClose={() => (locationToDelete = undefined)}
+  />
 {/if}
 
 <nav class="breadcrumb" aria-label="breadcrumbs">
