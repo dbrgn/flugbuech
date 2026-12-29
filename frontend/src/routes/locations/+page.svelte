@@ -100,7 +100,7 @@
     dialogClass="is-danger"
   >
     <section slot="buttons">
-      <button class="button" on:click={() => (locationToDelete = undefined)}>
+      <button class="button" disabled={deleting} on:click={() => (locationToDelete = undefined)}>
         {$i18n.t('common.action--no-cancel')}
       </button>
       <button class="button is-danger" disabled={deleting} on:click={() => void deleteLocation()}>

@@ -73,7 +73,11 @@ for (const {item, data, url} of [
         const pageErrors: Error[] = [];
         page.on('pageerror', (error) => pageErrors.push(error));
         await page.route(`/api/v1/${item}s`, (route) => route.fulfill({json: data}));
-        await page.route(url, (route) => route.fulfill({status: 204}));
+        const retry = Promise.withResolvers<void>();
+        await page.route(url, async (route) => {
+            await retry.promise;
+            await route.fulfill({status: 204});
+        });
         await page.route(url, (route) => route.abort(), {times: 1});
         await logIn(page);
         await page.goto(`/${item}s/`);
@@ -87,8 +91,15 @@ for (const {item, data, url} of [
         await dialog.getByRole('button', {name: 'close'}).click();
 
         await remove.click();
+        const cancel = dialog.getByRole('button', {name: 'No, cancel'});
+        await expect(cancel).toBeEnabled();
         await expect(confirm).toBeEnabled();
         await confirm.click();
+        try {
+            await expect(cancel).toBeDisabled();
+        } finally {
+            retry.resolve();
+        }
         await expect(page.getByText('successfully deleted')).toBeVisible();
         expect(pageErrors).toEqual([]);
     });
