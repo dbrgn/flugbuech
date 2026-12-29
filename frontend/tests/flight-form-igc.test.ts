@@ -60,3 +60,32 @@ test('clearing the IGC file selection discards the pending processing', async ({
     const requestBody = (await submitRequest).postDataJSON() as Record<string, unknown>;
     expect(requestBody.igcData).toBeUndefined();
 });
+
+test('dropping something other than a file keeps the selected IGC file', async ({page}) => {
+    await page.route('/api/v1/flights/add/process_igc', (route) =>
+        route.fulfill({json: {type: 'success', trackDistance: 42}}),
+    );
+    await openFlightForm(page);
+    await page.locator('#igcFile').setInputFiles('tests/fixtures/flight.igc');
+    await expect(page.locator('.file-name')).toContainText('flight.igc');
+
+    const drop = async (fileName?: string): Promise<void> => {
+        const dataTransfer = await page.evaluateHandle((name) => {
+            const transfer = new DataTransfer();
+            if (name === undefined) {
+                transfer.setData('text/plain', 'Some text');
+            } else {
+                transfer.items.add(new File(['content'], name));
+            }
+            return transfer;
+        }, fileName);
+        await page.dispatchEvent('body', 'drop', {dataTransfer});
+    };
+
+    await drop();
+    await expect(page.locator('.file-name')).toContainText('flight.igc');
+
+    // Dropping a file still replaces the selected one
+    await drop('other.igc');
+    await expect(page.locator('.file-name')).toContainText('other.igc');
+});
