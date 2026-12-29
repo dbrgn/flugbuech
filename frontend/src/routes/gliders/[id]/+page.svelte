@@ -92,11 +92,12 @@
           break;
       }
     } catch (error) {
-      // E.g. no network connection. The event stays in the history, so it can be deleted again.
       deleteError = {
         type: 'api-error',
         message: error instanceof Error ? error.message : String(error),
       };
+      // Reloading the data while offline would hide the error and prevent a retry.
+      return;
     } finally {
       deleting = false;
       eventToDelete = undefined;
