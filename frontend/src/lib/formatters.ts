@@ -28,6 +28,23 @@ export function formatTime(time: Date): string {
 }
 
 /**
+ * Format a time of day (hours, minutes and seconds) as "hh:mm", rounded to the nearest minute.
+ *
+ * Not suitable for durations: The result is at most "23:59", since rounding up the last half
+ * minute of the day would result in "24:00", which isn't a valid time.
+ *
+ * Example: formatTimeOfDay([14, 5, 30]) === "14:06"
+ */
+export function formatTimeOfDay([hours, minutes, seconds]: [
+    hours: u53,
+    minutes: u53,
+    seconds: u53,
+]): string {
+    const minutesOfDay = hours * 60 + minutes + (seconds >= 30 ? 1 : 0);
+    return formatDuration(Math.min(minutesOfDay, 24 * 60 - 1) * 60);
+}
+
+/**
  * Format a datetime as "YYYY-mm-dd hh:mm".
  */
 export function formatDateTime(datetime: Date): string {

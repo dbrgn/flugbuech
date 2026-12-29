@@ -62,6 +62,8 @@ Security.
 - Show "not found" instead of an internal error for an invalid ID in the URL
 - Fix an error in the flight form and the CSV import when clearing the
   selected file, e.g. by canceling the file dialog
+- Round the launch and landing time of IGC files correctly. Some were one
+  minute too early, and times right before midnight were missing.
 - Store empty glider source and comment fields and empty flight comments
   as empty, instead of showing them as blank values
 - Allow several gliders of the same manufacturer and model, e.g. in

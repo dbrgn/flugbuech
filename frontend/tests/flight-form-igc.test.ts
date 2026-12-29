@@ -89,3 +89,22 @@ test('dropping something other than a file keeps the selected IGC file', async (
     await drop('other.igc');
     await expect(page.locator('.file-name')).toContainText('other.igc');
 });
+
+test('launch and landing time of the IGC file are rounded to minutes', async ({page}) => {
+    const position = {pos: {lng: 7.65, lat: 46.65}, alt: 2000};
+    await page.route('/api/v1/flights/add/process_igc', (route) =>
+        route.fulfill({
+            json: {
+                type: 'success',
+                trackDistance: 42,
+                launch: {...position, timeHms: [14, 5, 40]},
+                landing: {...position, timeHms: [23, 59, 55]},
+            },
+        }),
+    );
+    await openFlightForm(page);
+
+    await page.locator('#igcFile').setInputFiles('tests/fixtures/flight.igc');
+    await expect(page.locator('#launchTime')).toHaveValue('14:06');
+    await expect(page.locator('#landingTime')).toHaveValue('23:59');
+});

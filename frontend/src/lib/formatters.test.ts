@@ -1,6 +1,14 @@
 import {describe, it, expect} from 'vitest';
 
-import {formatDistance, formatDuration, formatFileSize, formatPercentage} from './formatters';
+import type {u53} from '#lib/number-types.ts';
+
+import {
+    formatDistance,
+    formatDuration,
+    formatFileSize,
+    formatTimeOfDay,
+    formatPercentage,
+} from './formatters';
 
 describe('formatDuration', () => {
     const testCases = [
@@ -19,6 +27,19 @@ describe('formatDuration', () => {
             expect(formatDuration(seconds)).to.equal(expected);
         });
     }
+});
+
+describe('formatTimeOfDay', () => {
+    it.each<[string, [u53, u53, u53], string]>([
+        ['pads with zeros', [7, 5, 0], '07:05'],
+        ['rounds 29 seconds down', [14, 5, 29], '14:05'],
+        ['rounds 30 seconds up', [14, 5, 30], '14:06'],
+        ['rounds 59 seconds up', [14, 5, 59], '14:06'],
+        ['rounds up to the next hour', [14, 59, 30], '15:00'],
+        ['stays on the same day', [23, 59, 59], '23:59'],
+    ])('%s', (_, hms, expected) => {
+        expect(formatTimeOfDay(hms)).toBe(expected);
+    });
 });
 
 describe('formatDistance', () => {
