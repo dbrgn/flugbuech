@@ -6,6 +6,7 @@
   import {u8aToBase64} from '#lib/base64.ts';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import {flightName} from '#lib/flights.ts';
+  import {formatTimeOfDay} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
   import type {GliderId} from '#lib/ids.ts';
   import type {f64, i53, u53} from '#lib/number-types.ts';
@@ -267,19 +268,6 @@
     }
   }
 
-  // TODO: Unit test
-  function hmsToTimevalue(hms: [u53, u53, u53]) {
-    let hours = hms[0];
-    let minutes = Math.round(hms[1] + hms[2] / 100);
-    if (minutes === 60) {
-      minutes = 0;
-      hours += 1;
-    }
-    const h = hours.toString().padStart(2, '0');
-    const m = minutes.toString().padStart(2, '0');
-    return `${h}:${m}`;
-  }
-
   // The IGC file that is currently being processed. Submitting is not possible while processing,
   // so that the request includes the IGC file and the values derived from it.
   let processingIgcFile: File | undefined;
@@ -331,10 +319,10 @@
 
       // Determine launch and landing time
       if (launchTime === '' && igcMetadata.launch?.timeHms !== undefined) {
-        launchTime = hmsToTimevalue(igcMetadata.launch.timeHms);
+        launchTime = formatTimeOfDay(igcMetadata.launch.timeHms);
       }
       if (landingTime === '' && igcMetadata.landing?.timeHms !== undefined) {
-        landingTime = hmsToTimevalue(igcMetadata.landing.timeHms);
+        landingTime = formatTimeOfDay(igcMetadata.landing.timeHms);
       }
 
       // Determine launch and landing sites
