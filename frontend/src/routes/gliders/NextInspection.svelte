@@ -1,6 +1,6 @@
 <!--
   @component The thresholds of a glider's next inspection. Once any threshold is reached, the
-  inspection is simply due (or overdue), and the reasons are shown on hover.
+  inspection is simply due (or overdue), and the reasons are shown on hover, or below on mobile.
 -->
 <script lang="ts">
   import {i18n} from '#lib/i18n.ts';
@@ -42,6 +42,12 @@
   >
     {reachedStatusLabel(inspection.status, $i18n)}
   </span>{#if hoursReached && inspection.hours?.complete === false}&nbsp;<sup>1</sup>{/if}
+  <div class="is-hidden-tablet">
+    <!-- Not keyed by text, which isn't unique until the translations are loaded -->
+    {#each reasons as reason, i (i)}
+      <div>{reason}</div>
+    {/each}
+  </div>
 {:else}
   {#if inspection.date !== undefined}
     <div

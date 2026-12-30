@@ -271,7 +271,9 @@
     "prose--warning-incomplete": "Warnung: Es gibt Flüge ohne Start- oder Landezeit in deinem Flugbuch. Diese werden bei den Flugstunden nicht berücksichtigt.",
     "title--current-gliders": "Aktuelle Fluggeräte",
     "title--former-gliders": "Frühere Fluggeräte",
-    "title--your-gliders": "Deine Fluggeräte"
+    "title--your-gliders": "Deine Fluggeräte",
+    "value--since": "Seit {date}",
+    "value--until": "Bis {date}"
   },
   "home": {
     "faq": {

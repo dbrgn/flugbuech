@@ -1,7 +1,7 @@
 <!--
   @component
   A titled table with either the current or the former gliders of the user. Renders nothing if there
-  are none.
+  are none. On mobile, the gliders are shown as cards instead, since the table would be too wide.
 -->
 <script lang="ts">
   import {today} from '#lib/dates.ts';
@@ -10,6 +10,7 @@
 
   import {resolve} from '$app/paths';
 
+  import GliderCard from './GliderCard.svelte';
   import NextInspection from './NextInspection.svelte';
   import type {Glider} from './api';
   import {getNextInspectionView} from './glider-events';
@@ -19,6 +20,7 @@
     gliders: Glider[];
     /** Which gliders to show. A glider with an "until" date is no longer owned, i.e. a former one. */
     filter: 'current' | 'former';
+    /** Called when the user wants to delete a glider, before any confirmation */
     onDelete: (glider: Glider) => void;
   }
 
@@ -30,6 +32,28 @@
   const titleId = $derived(`${filter}-gliders`);
 </script>
 
+{#snippet gliderActions(glider: Glider)}
+  <a
+    class="icon"
+    title={$i18n.t('gliders.action--edit-glider')}
+    aria-label={$i18n.t('gliders.action--edit-glider')}
+    href={resolve(`gliders/${glider.id}/edit/`)}
+    data-sveltekit-preload-data="tap"
+  >
+    <i class="fas fa-pen-square"></i>
+  </a>
+  {#if glider.stats.flights === 0}
+    <button
+      class="icon has-text-danger"
+      title={$i18n.t('gliders.action--delete-glider')}
+      aria-label={$i18n.t('gliders.action--delete-glider')}
+      onclick={() => onDelete(glider)}
+    >
+      <i class="fa-solid fa-trash-alt"></i>
+    </button>
+  {/if}
+{/snippet}
+
 {#if filteredGliders.length > 0}
   <h3 class="title is-4" id={titleId}>
     {#if filter === 'current'}
@@ -38,7 +62,7 @@
       {$i18n.t('gliders.title--former-gliders')}
     {/if}
   </h3>
-  <div class="table-container">
+  <div class="table-container is-hidden-mobile">
     <table class="table is-fullwidth is-striped is-hoverable" aria-labelledby={titleId}>
       <thead>
         <tr>
@@ -59,7 +83,7 @@
         {#each filteredGliders as glider (glider.id)}
           {@const inspection = getNextInspectionView(glider, $today)}
           <tr>
-            <td>{glider.name}</td>
+            <td><a href={resolve(`gliders/${glider.id}/`)}>{glider.name}</a></td>
             <td>{glider.since ?? '-'}</td>
             {#if filter === 'former'}
               <td>{glider.until ?? '-'}</td>
@@ -88,45 +112,46 @@
               >
                 <i class="fa-solid fa-eye"></i>
               </a>
-              <a
-                class="icon"
-                title={$i18n.t('gliders.action--edit-glider')}
-                aria-label={$i18n.t('gliders.action--edit-glider')}
-                href={resolve(`gliders/${glider.id}/edit/`)}
-                data-sveltekit-preload-data="tap"
-              >
-                <i class="fas fa-pen-square"></i>
-              </a>
-              {#if glider.stats.flights === 0}
-                <button
-                  class="icon has-text-danger"
-                  title={$i18n.t('gliders.action--delete-glider')}
-                  aria-label={$i18n.t('gliders.action--delete-glider')}
-                  onclick={() => onDelete(glider)}
-                >
-                  <i class="fa-solid fa-trash-alt"></i>
-                </button>
-              {/if}
+              {@render gliderActions(glider)}
             </td>
           </tr>
         {/each}
       </tbody>
     </table>
   </div>
+  <ul class="cards is-hidden-tablet" aria-labelledby={titleId}>
+    {#each filteredGliders as glider (glider.id)}
+      <li>
+        <GliderCard
+          {glider}
+          inspection={filter === 'current' ? getNextInspectionView(glider, $today) : undefined}
+          today={$today}
+        >
+          {#snippet actions()}{@render gliderActions(glider)}{/snippet}
+        </GliderCard>
+      </li>
+    {/each}
+  </ul>
 {/if}
 
 <style>
-  table button {
+  button {
     background-color: transparent;
     border: none;
     cursor: pointer;
   }
 
-  table button:hover i {
+  button:hover i {
     color: #c41e1e;
   }
 
   .next-inspection {
     white-space: nowrap;
+  }
+
+  .cards {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
   }
 </style>

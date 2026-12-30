@@ -271,7 +271,9 @@
     "prose--warning-incomplete": "Warning: There are flights without launch or landing date/time in your flight book, these will not contribute towards the glider hour stats.",
     "title--current-gliders": "Current gliders",
     "title--former-gliders": "Former gliders",
-    "title--your-gliders": "Your Gliders"
+    "title--your-gliders": "Your Gliders",
+    "value--since": "Since {date}",
+    "value--until": "Until {date}"
   },
   "home": {
     "faq": {
