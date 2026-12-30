@@ -104,7 +104,14 @@
     "title--xcontest": "XContest",
     "title--xcontest-scored-distance": "XContest-distanco",
     "title--xcontest-track-type": "XContest-spurtipo",
-    "title--xcontest-url": "XContest-URL"
+    "title--xcontest-url": "XContest-URL",
+    "xcontest-import": {
+      "complete": "Via flugo estas importita de XContest. Bonvolu kontroli la detalojn antaŭ ol konservi ĝin.",
+      "failed": "XContest ne liveris la flugdatumojn. Bonvolu kontroli, ĉu vi estas ensalutinta tie, aŭ enigu la flugon mem.",
+      "loading": "Via flugo estas ŝargata de XContest… Bonvolu lasi la XContest-langeton malfermita.",
+      "partial": "Ne ĉio estis ŝargebla de XContest. Bonvolu kontroli, ĉu vi estas ensalutinta tie kaj povas elŝuti la IGC-dosieron. Eble XContest ne permesas tion al novaj kontoj. Vi ankaŭ povas mem aldoni la mankantajn detalojn.",
+      "reinstall": "Se tio plu okazas, forigu la legosignon kaj <1>kreu ĝin denove</1>."
+    }
   },
   "flights": {
     "action--add-flight": "Aldoni flugon",

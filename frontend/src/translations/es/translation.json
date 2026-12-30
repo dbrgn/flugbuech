@@ -104,7 +104,14 @@
     "title--xcontest": "XContest",
     "title--xcontest-scored-distance": "Distancia puntuada en XContest",
     "title--xcontest-track-type": "Tipo de traza en XContest",
-    "title--xcontest-url": "URL de XContest"
+    "title--xcontest-url": "URL de XContest",
+    "xcontest-import": {
+      "complete": "Tu vuelo se ha importado desde XContest. Revisa los datos antes de guardarlo.",
+      "failed": "XContest no ha entregado los datos del vuelo. Comprueba si has iniciado sesión allí o introduce el vuelo a mano.",
+      "loading": "Cargando tu vuelo desde XContest… Deja abierta la pestaña de XContest.",
+      "partial": "No se ha podido cargar todo desde XContest. Comprueba si has iniciado sesión allí y si puedes descargar el archivo IGC. Puede que XContest no lo permita con cuentas nuevas. También puedes completar a mano los datos que faltan.",
+      "reinstall": "Si sigue pasando, borra el marcador y <1>créalo de nuevo</1>."
+    }
   },
   "flights": {
     "action--add-flight": "Añadir vuelo",

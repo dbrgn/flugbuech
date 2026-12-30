@@ -104,7 +104,14 @@
     "title--xcontest": "XContest",
     "title--xcontest-scored-distance": "XContest Scored Distance",
     "title--xcontest-track-type": "XContest Track Type",
-    "title--xcontest-url": "XContest URL"
+    "title--xcontest-url": "XContest URL",
+    "xcontest-import": {
+      "complete": "Your flight was imported from XContest. Please check the details before saving.",
+      "failed": "XContest didn't provide the flight data. Please check whether you're logged in there, or enter the flight by hand.",
+      "loading": "Loading your flight from XContest… Please keep the XContest tab open.",
+      "partial": "Not everything could be loaded from XContest. Please check whether you're logged in there and can download the IGC file. XContest may not allow this for new accounts. You can also fill in the missing details by hand.",
+      "reinstall": "If this keeps happening, delete the bookmark and <1>create it again</1>."
+    }
   },
   "flights": {
     "action--add-flight": "Add flight",

@@ -13,6 +13,11 @@
   import {addFlash} from '#lib/stores.ts';
   import {reactive} from '#lib/svelte.ts';
   import {guardUnsavedChanges} from '#lib/unsaved-changes.ts';
+  import {
+    htmlToPlainText,
+    receiveXContestFlight,
+    type XContestImport,
+  } from '#lib/xcontest-import.ts';
   import type {XContestTracktype} from '#lib/xcontest.ts';
 
   import {goto} from '$app/navigation';
@@ -21,6 +26,7 @@
   import type {Glider} from '../gliders/api';
 
   import LocationCombobox from './LocationCombobox.svelte';
+  import XContestImportNotice from './XContestImportNotice.svelte';
   import {
     processIgc,
     type Flight,
@@ -399,6 +405,36 @@
     }
   }
 
+  // Import from XContest
+  let xcontestImportStatus: 'loading' | XContestImport['result'] | undefined;
+
+  // Fill in a flight from XContest. Values that were already entered are kept.
+  function fillInXContestFlight(imported: XContestImport): void {
+    if (submitting) {
+      // The form must not change during submission
+      return;
+    }
+    if (xcontestUrl === '') {
+      xcontestUrl = imported.url ?? '';
+    }
+    if (xcontestTracktype === undefined) {
+      xcontestTracktype = imported.tracktype;
+    }
+    if (xcontestDistance === '') {
+      xcontestDistance = imported.distance?.toFixed(2) ?? '';
+    }
+    if (comment === '' && imported.commentHtml !== undefined) {
+      comment = htmlToPlainText(imported.commentHtml);
+    }
+    if (files?.[0] === undefined && imported.igcFile !== undefined) {
+      // Select the file as if the user had done it, a file list can only be created this way
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(imported.igcFile);
+      files = dataTransfer.files;
+    }
+    xcontestImportStatus = imported.result;
+  }
+
   onMount(() => {
     // Reset field errors, so user is not greeted with errors on page load
     resetErrors();
@@ -407,6 +443,15 @@
     if (flight === undefined || !flight.hasIgc) {
       setUpDropTarget();
     }
+
+    // Receive the flight if the form was opened by the XContest bookmarklet
+    if (flight === undefined) {
+      return receiveXContestFlight({
+        onLoading: () => (xcontestImportStatus = 'loading'),
+        onFlight: fillInXContestFlight,
+      });
+    }
+    return undefined;
   });
 </script>
 
@@ -443,6 +488,10 @@
 <slot name="title" />
 
 <slot name="intro" />
+
+{#if xcontestImportStatus !== undefined}
+  <XContestImportNotice status={xcontestImportStatus} />
+{/if}
 
 <div class="spaced-headers">
   <form
