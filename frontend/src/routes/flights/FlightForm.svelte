@@ -271,6 +271,12 @@
     } finally {
       submitting = false;
       submitEnabled = true;
+
+      // If the submission failed, the form stays open
+      if (submitError !== undefined && pendingXContestFlight !== undefined) {
+        fillInXContestFlight(pendingXContestFlight);
+        pendingXContestFlight = undefined;
+      }
     }
   }
 
@@ -408,10 +414,14 @@
   // Import from XContest
   let xcontestImportStatus: 'loading' | XContestImport['result'] | undefined;
 
+  // A flight from XContest that arrived during a submission
+  let pendingXContestFlight: XContestImport | undefined;
+
   // Fill in a flight from XContest. Values that were already entered are kept.
   function fillInXContestFlight(imported: XContestImport): void {
     if (submitting) {
       // The form must not change during submission
+      pendingXContestFlight = imported;
       return;
     }
     if (xcontestUrl === '') {

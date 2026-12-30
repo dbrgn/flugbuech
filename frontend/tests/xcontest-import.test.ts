@@ -143,3 +143,30 @@ test('a flight from another website is ignored', async ({page}) => {
     await expect(form.locator('#xcontestUrl')).toHaveValue('');
     await expect(form.locator('#comment')).toHaveValue('');
 });
+
+test('a flight that arrives during a failed submission is filled in afterwards', async ({page}) => {
+    const {opener, form} = await openFormFrom(page);
+    let respond: () => void = () => undefined;
+    const responseReleased = new Promise<void>((resolve) => (respond = resolve));
+    await form.route('/api/v1/flights/', async (route) => {
+        await responseReleased;
+        await route.fulfill({
+            status: 500,
+            json: {error: {code: 500, reason: 'x', description: 'x'}},
+        });
+    });
+    await send(opener, LOADING as object);
+    const notice = form.getByTestId('xcontest-import-notice');
+    await expect(notice).toContainText('Loading your flight');
+
+    const submitRequest = form.waitForRequest('/api/v1/flights/');
+    await form.getByRole('button', {name: 'Submit'}).click();
+    await submitRequest;
+    await send(opener, {type: 'flugbuech:flight', url: FLIGHT_URL, flight: FLIGHT} as object);
+    await form.waitForTimeout(200);
+    await expect(form.locator('#comment')).toHaveValue('');
+
+    respond();
+    await expect(form.locator('#xcontestDistance')).toHaveValue('32.32');
+    await expect(notice).toContainText('Not everything');
+});

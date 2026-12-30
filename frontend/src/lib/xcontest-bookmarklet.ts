@@ -28,9 +28,20 @@ export interface BookmarkletConfig {
 function bookmarklet(config: BookmarkletConfig): void {
     const REQUEST_TIMEOUT_MS = 60_000;
 
-    // The path looks like this: `/2026/world/en/flights/detail:<user>/8.8.2026/12:39`
-    const user = /\/flights\/detail:([^/]+)\//u.exec(location.pathname)?.[1];
-    if (location.origin !== 'https://www.xcontest.org' || user === undefined) {
+    /** Decode a URL, because the browser encodes paths and query strings differently. */
+    function decode(url: string): string {
+        try {
+            return decodeURIComponent(url);
+        } catch {
+            return url;
+        }
+    }
+
+    // The path looks like this: `/2026/world/en/flights/detail:<user>/8.08.2026/12:39`
+    const flightId = /\/flights\/detail:([^/]+\/[^/]+\/[^/]+)/u.exec(
+        decode(location.pathname),
+    )?.[1];
+    if (location.origin !== 'https://www.xcontest.org' || flightId === undefined) {
         alert(config.notFlightPage);
         return;
     }
@@ -65,7 +76,7 @@ function bookmarklet(config: BookmarkletConfig): void {
             .map((entry) => entry.name)
             .find((name) => {
                 const [, query] = name.split('/api/data/?flights/');
-                return query?.includes(`:${user}/`);
+                return query !== undefined && decode(query).includes(`:${flightId}`);
             });
         if (url === undefined) {
             return undefined;
@@ -78,7 +89,8 @@ function bookmarklet(config: BookmarkletConfig): void {
         const link = Array.from(
             document.querySelectorAll<HTMLAnchorElement>('a[href*="track.php"]'),
         ).find((element) => /igc/iu.test(`${element.title} ${element.textContent}`));
-        const url = (flight as {igc?: {link?: string}} | undefined)?.igc?.link ?? link?.href;
+        const apiUrl = (flight as {igc?: {link?: unknown}} | undefined)?.igc?.link;
+        const url = typeof apiUrl === 'string' ? apiUrl : link?.href;
         if (url === undefined) {
             return undefined;
         }

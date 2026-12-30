@@ -106,6 +106,14 @@ function parseFlightUrl(value: string | undefined): string | undefined {
 }
 
 /**
+ * Whether the IGC file is usable, i.e. neither empty nor a web page (e.g. a login page).
+ */
+function isUsableIgc(igc: ArrayBuffer): boolean {
+    const start = new TextDecoder().decode(igc.slice(0, 100)).trimStart();
+    return start !== '' && !start.startsWith('<');
+}
+
+/**
  * Validate and interpret a {@link FlightMessage}. Unusable values are `undefined`.
  *
  * Returns `undefined` if the data is not a flight message.
@@ -122,7 +130,7 @@ export function parseFlightMessage(data: unknown): XContestImport | undefined {
     const commentHtml = flight?.comment === '' ? undefined : flight?.comment;
 
     let igcFile: File | undefined;
-    if (igc !== undefined && igc.byteLength > 0) {
+    if (igc !== undefined && isUsableIgc(igc)) {
         const name = flight?.igc?.name;
         igcFile = new File(
             [igc],

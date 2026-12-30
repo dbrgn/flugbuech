@@ -6,7 +6,7 @@ import type {u53} from '#lib/number-types.ts';
 
 import {logIn, mockFlightFormApi} from './helpers';
 
-const FLIGHT_URL = 'https://www.xcontest.org/2026/world/en/flights/detail:foo/8.8.2026/12:39';
+const FLIGHT_URL = 'https://www.xcontest.org/2026/world/en/flights/detail:foo/8.08.2026/12:39';
 
 const LOCALES = ['en', 'de', 'eo', 'es', 'fr', 'it'];
 
@@ -28,7 +28,18 @@ async function getBookmarkletUrl(page: Page): Promise<string> {
  */
 async function mockXContest(
     context: BrowserContext,
-    {apiStatus = 200, igcStatus = 200}: {apiStatus?: u53; igcStatus?: u53} = {},
+    {
+        apiStatus = 200,
+        igcStatus = 200,
+        igcLink = 'https://www.xcontest.org/track.php?t=1.igc',
+        flightIds = ['foo/8.08.2026/12:39'],
+    }: {
+        apiStatus?: u53;
+        igcStatus?: u53;
+        igcLink?: unknown;
+        /** The flights that the page loads, as part of the URL. */
+        flightIds?: string[];
+    } = {},
 ): Promise<{api: u53; igc: u53}> {
     const requests = {api: 0, igc: 0};
     const igc = await readFile('tests/fixtures/flight.igc');
@@ -43,11 +54,10 @@ async function mockXContest(
             return apiStatus === 200
                 ? route.fulfill({
                       json: {
-                          comment: '<p>Nice flight</p>',
-                          igc: {
-                              name: 'imported.igc',
-                              link: 'https://www.xcontest.org/track.php?t=1.igc',
-                          },
+                          comment: url.includes('/1.01.2026/')
+                              ? '<p>Other flight</p>'
+                              : '<p>Nice flight</p>',
+                          igc: {name: 'imported.igc', link: igcLink},
                           league: {route: {type: 'FAI_TRIANGLE', distance: 32.316}},
                       },
                   })
@@ -65,7 +75,9 @@ async function mockXContest(
                 <a href="/track.php?t=1.igc" title="download tracklog in IGC format">IGC file</a>
                 <script>
                     const base = '/api/data/?flights';
-                    void fetch(base + '/world/2026:foo/8.8.2026/12:39&lng=en&key=K&');
+                    for (const id of ${JSON.stringify(flightIds)}) {
+                        void fetch(base + '/world/2026:' + id + '&lng=en&key=K&');
+                    }
                     void fetch(base + '_/world/2026:123&lng=en&key=K');
                 </script>`,
         });
@@ -93,9 +105,9 @@ async function clickBookmarklet(page: Page, bookmarkletUrl: string): Promise<voi
 /**
  * Click the bookmarklet on the flight page, and return the opened flight form.
  */
-async function importFlight(page: Page): Promise<Page> {
+async function importFlight(page: Page, flightUrl = FLIGHT_URL): Promise<Page> {
     const bookmarkletUrl = await getBookmarkletUrl(page);
-    await page.goto(FLIGHT_URL, {waitUntil: 'networkidle'});
+    await page.goto(flightUrl, {waitUntil: 'networkidle'});
     const [form] = await Promise.all([
         page.context().waitForEvent('page'),
         clickBookmarklet(page, bookmarkletUrl),
@@ -166,6 +178,28 @@ test('if XContest refuses the IGC file, the other data is still imported', async
 
     await expect(form.getByTestId('xcontest-import-notice')).toContainText('Not everything');
     await expect(form.locator('#comment')).toHaveValue('Nice flight');
+    expect(requests).toEqual({api: 1, igc: 1});
+});
+
+test('only the flight of the current page is imported', async ({page}) => {
+    await mockXContest(page.context(), {flightIds: ['foo/1.01.2026/10:00', 'foo/8.08.2026/12:39']});
+    await mockFlightFormApi(page.context());
+    const form = await importFlight(page);
+    await expect(form.locator('#comment')).toHaveValue('Nice flight');
+});
+
+test('user names may be encoded differently in the API request', async ({page}) => {
+    await mockXContest(page.context(), {flightIds: ['a%40b/8.08.2026/12:39']});
+    await mockFlightFormApi(page.context());
+    const form = await importFlight(page, FLIGHT_URL.replace(':foo/', ':a@b/'));
+    await expect(form.locator('#comment')).toHaveValue('Nice flight');
+});
+
+test('the link on the page is used if the IGC link of the API is unusable', async ({page}) => {
+    const requests = await mockXContest(page.context(), {igcLink: {href: 'x'}});
+    await mockFlightFormApi(page.context());
+    const form = await importFlight(page);
+    await expect(form.locator('.file-name')).toContainText('imported.igc');
     expect(requests).toEqual({api: 1, igc: 1});
 });
 

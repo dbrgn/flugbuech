@@ -72,6 +72,10 @@ describe('parseFlightMessage', () => {
     it.each([
         ['the IGC file', {igc: undefined}],
         ['an empty IGC file', {igc: new ArrayBuffer(0)}],
+        [
+            'an IGC file (web page instead)',
+            {igc: new TextEncoder().encode('\n<!DOCTYPE html>').buffer},
+        ],
         ['the flight data', {flight: undefined}],
         ['the flight data (error response)', {flight: {error: 'Forbidden'}}],
     ])('is partial without %s', (_, overrides) => {
