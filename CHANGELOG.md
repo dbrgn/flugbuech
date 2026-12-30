@@ -12,9 +12,20 @@ Security.
 
 ## [Unreleased]
 
+### Added
+
+- Import flights from XContest with a bookmarklet: On an XContest flight page,
+  it opens the form for adding a flight, prefilled with the IGC file, comment,
+  scored distance, track type and URL
+
 ### Changed
 
 - Optimize mobile layout of glider list for smaller screens
+
+### Fixed
+
+- When logged out, the form for adding a flight is now shown after the login,
+  instead of the flight list
 
 ## [1.3.0](https://github.com/dbrgn/flugbuech/tree/v1.3.0) - 2026-12-30
 

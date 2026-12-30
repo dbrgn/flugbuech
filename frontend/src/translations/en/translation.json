@@ -317,7 +317,8 @@
       "2026-12-20": "Each glider now has a maintenance history for inspections, repairs and incidents like tree landings. When you record an inspection with the time or flight hours until the next one, the <1>glider list</1> shows when it's due.",
       "2026-12-21": "You can now record more details about your gliders, like the serial number, size, color, certification and takeoff weight range. For a used glider, you can also enter its flights and flight hours from before.",
       "2026-12-27": "You can now attach documents like inspection reports and invoices to the events in the maintenance history of your gliders, and download them again later.",
-      "2026-12-30": "The costs of your gliders and their maintenance now have a currency. Set your default currency in your <1>profile</1>, where you can also apply it to the costs you've already entered."
+      "2026-12-30": "The costs of your gliders and their maintenance now have a currency. Set your default currency in your <1>profile</1>, where you can also apply it to the costs you've already entered.",
+      "2026-12-31": "You can now add flights from XContest with a single click, including the IGC file and your comment. To do so, <1>add a bookmark to your browser</1>."
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",

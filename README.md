@@ -41,6 +41,7 @@ If you have any question, you can contact me at
   hours since the last inspection (whichever comes first)
 - Stats about the past flights
 - Import flights from CSV
+- Import flights from XContest with a bookmarklet
 - Translation support: English, German, Spanish, French, Italian and
   Esperanto
 

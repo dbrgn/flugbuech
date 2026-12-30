@@ -317,7 +317,8 @@
       "2026-12-20": "Ogni ala ora ha uno storico di manutenzione per ispezioni, riparazioni e incidenti come gli atterraggi su un albero. Se registri un'ispezione con il tempo o le ore di volo fino alla prossima, l'<1>elenco delle ali</1> ti mostra quando va fatta.",
       "2026-12-21": "Ora puoi registrare più dettagli sulle tue ali, come il numero di serie, la taglia, il colore, l'omologazione e l'intervallo di peso al decollo. Per un'ala usata puoi anche indicare i voli e le ore di volo precedenti.",
       "2026-12-27": "Ora puoi allegare documenti come rapporti di ispezione e fatture agli eventi dello storico di manutenzione delle tue ali e scaricarli più tardi.",
-      "2026-12-30": "I costi delle tue ali e della loro manutenzione ora hanno una valuta. Scegli la tua valuta predefinita nel tuo <1>profilo</1>, dove puoi anche applicarla ai costi già inseriti."
+      "2026-12-30": "I costi delle tue ali e della loro manutenzione ora hanno una valuta. Scegli la tua valuta predefinita nel tuo <1>profilo</1>, dove puoi anche applicarla ai costi già inseriti.",
+      "2026-12-31": "Ora puoi aggiungere voli da XContest con un solo clic, compresi il file IGC e il tuo commento. Per farlo, <1>aggiungi un segnalibro al tuo browser</1>."
     },
     "prose--intro": "Benvenuti su <1>Flugbuech</1>! È una piattaforma gratuita, open source e senza pubblicità per registrare i tuoi voli liberi (parapendio o deltaplano).",
     "prose--screenshots": "Per vedere com'è, dai un'occhiata agli <1>screenshot</1>. La lista delle funzioni e lo stato attuale del progetto li trovi <2>sulla pagina GitHub del progetto</2>.",

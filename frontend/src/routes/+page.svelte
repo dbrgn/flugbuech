@@ -122,6 +122,12 @@
 <h4 class="title is-size-5">2026</h4>
 <ul class="content">
   <li>
+    <strong>31.12.</strong>
+    <SubstitutableText text={$i18n.t('home.news.2026-12-31')}>
+      <a slot="1" href={resolve('flights/import/xcontest/')} let:text>{text}</a>
+    </SubstitutableText>
+  </li>
+  <li>
     <strong>30.12.</strong>
     <SubstitutableText text={$i18n.t('home.news.2026-12-30')}>
       <a slot="1" href={resolve('profile/')} let:text>{text}</a>
