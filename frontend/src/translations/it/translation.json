@@ -120,6 +120,7 @@
     "action--edit-flight": "Modifica volo",
     "action--export-csv": "Esporta CSV",
     "action--import-csv": "Importa CSV",
+    "action--import-xcontest": "Importa da XContest",
     "action--view-flight": "Vedi volo",
     "column--actions": "Azioni",
     "column--date": "Data",
@@ -452,5 +453,25 @@
     "light": "Chiaro",
     "system": "Sistema",
     "title": "Tema"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Aggiungi a Flugbuech",
+    "bookmark--not-flight-page": "Apri prima uno dei tuoi voli su www.xcontest.org, poi clicca di nuovo su questo segnalibro.",
+    "bookmark--popup-blocked": "Il tuo browser ha bloccato la scheda di Flugbuech. Consenti i pop-up per XContest, poi clicca di nuovo su questo segnalibro.",
+    "prose--broken": "Forse XContest ha cambiato qualcosa. Elimina il segnalibro e crealo di nuovo su questa pagina per avere l'ultima versione. Se non basta, <1>fammelo sapere</1>.",
+    "prose--drag-hint": "Non cliccare su questo pulsante, trascinalo nella tua barra dei segnalibri.",
+    "prose--install-1": "Mostra la barra dei segnalibri del tuo browser: premi <1>Ctrl+Shift+B</1>, oppure <2>Cmd+Shift+B</2> su un Mac.",
+    "prose--install-2": "Trascina questo pulsante nella barra dei segnalibri:",
+    "prose--intro": "Con questo segnalibro puoi aggiungere un volo da XContest a Flugbuech con un solo clic, compresi il file IGC, il commento, la distanza e il tipo di traccia. Funziona meglio in un browser desktop.",
+    "prose--use-1": "Accedi a <1>XContest</1>.",
+    "prose--use-2": "Apri la pagina di uno dei tuoi voli e aspetta che sia caricata.",
+    "prose--use-3": "Clicca sul segnalibro. Flugbuech si apre in una nuova scheda.",
+    "prose--use-4": "Lascia aperta la scheda di XContest finché tutto è compilato. Poi controlla i dati e salva il tuo volo.",
+    "prose--why": "XContest si protegge dai bot, quindi Flugbuech non può recuperare i tuoi voli da solo. Il segnalibro viene eseguito nel tuo browser, dove hai già effettuato l'accesso a XContest. Flugbuech non vede mai la tua password di XContest.",
+    "title--broken": "Non funziona più?",
+    "title--import": "Importa voli da XContest",
+    "title--install": "Installa il segnalibro",
+    "title--use": "Importa un volo",
+    "title--why": "Perché mi serve un segnalibro?"
   }
 }

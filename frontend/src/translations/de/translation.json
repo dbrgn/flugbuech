@@ -120,6 +120,7 @@
     "action--edit-flight": "Flug bearbeiten",
     "action--export-csv": "CSV-Export",
     "action--import-csv": "CSV-Import",
+    "action--import-xcontest": "XContest-Import",
     "action--view-flight": "Flug ansehen",
     "column--actions": "Aktionen",
     "column--date": "Datum",
@@ -452,5 +453,25 @@
     "light": "Hell",
     "system": "System",
     "title": "Farbschema"
+  },
+  "xcontest-import": {
+    "bookmark--name": "In Flugbuech eintragen",
+    "bookmark--not-flight-page": "Bitte öffne zuerst einen deiner Flüge auf www.xcontest.org und klicke dann nochmals auf dieses Lesezeichen.",
+    "bookmark--popup-blocked": "Dein Browser hat den Flugbuech-Tab blockiert. Bitte erlaube Pop-ups für XContest und klicke dann nochmals auf dieses Lesezeichen.",
+    "prose--broken": "Vielleicht hat XContest etwas geändert. Lösche das Lesezeichen und erstelle es auf dieser Seite neu, um die neuste Version zu erhalten. Falls das nicht hilft, <1>melde dich bitte bei mir</1>.",
+    "prose--drag-hint": "Klicke nicht auf diesen Button, sondern ziehe ihn in deine Lesezeichenleiste.",
+    "prose--install-1": "Blende die Lesezeichenleiste deines Browsers ein: Drücke <1>Ctrl+Shift+B</1>, oder <2>Cmd+Shift+B</2> auf einem Mac.",
+    "prose--install-2": "Ziehe diesen Button in die Lesezeichenleiste:",
+    "prose--intro": "Mit diesem Lesezeichen kannst du einen Flug mit einem einzigen Klick von XContest in Flugbuech übernehmen, inklusive IGC-Datei, Kommentar, Distanz und Tracktyp. Am besten funktioniert das in einem Desktop-Browser.",
+    "prose--use-1": "Logge dich bei <1>XContest</1> ein.",
+    "prose--use-2": "Öffne die Seite eines deiner Flüge und warte, bis sie geladen ist.",
+    "prose--use-3": "Klicke auf das Lesezeichen. Flugbuech wird in einem neuen Tab geöffnet.",
+    "prose--use-4": "Lass den XContest-Tab offen, bis alles ausgefüllt ist. Prüfe dann die Angaben und speichere deinen Flug.",
+    "prose--why": "XContest schützt sich vor Bots, deshalb kann Flugbuech deine Flüge nicht selbst abrufen. Das Lesezeichen läuft in deinem eigenen Browser, in dem du bereits bei XContest eingeloggt bist. Flugbuech sieht dein XContest-Passwort nie.",
+    "title--broken": "Funktioniert es nicht mehr?",
+    "title--import": "Flüge von XContest importieren",
+    "title--install": "Lesezeichen installieren",
+    "title--use": "Flug importieren",
+    "title--why": "Wozu brauche ich ein Lesezeichen?"
   }
 }

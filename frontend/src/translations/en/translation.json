@@ -120,6 +120,7 @@
     "action--edit-flight": "Edit Flight",
     "action--export-csv": "Export CSV",
     "action--import-csv": "Import CSV",
+    "action--import-xcontest": "Import from XContest",
     "action--view-flight": "View Flight",
     "column--actions": "Actions",
     "column--date": "Date",
@@ -452,5 +453,25 @@
     "light": "Light",
     "system": "System",
     "title": "Theme"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Add to Flugbuech",
+    "bookmark--not-flight-page": "Please open one of your flights on www.xcontest.org first, then click this bookmark again.",
+    "bookmark--popup-blocked": "Your browser blocked the Flugbuech tab. Please allow pop-ups for XContest, then click this bookmark again.",
+    "prose--broken": "XContest may have changed something. Delete the bookmark and create it again on this page, to get the latest version. If that doesn't help, please <1>let me know</1>.",
+    "prose--drag-hint": "Don't click this button, drag it to your bookmarks bar instead.",
+    "prose--install-1": "Show the bookmarks bar of your browser: Press <1>Ctrl+Shift+B</1>, or <2>Cmd+Shift+B</2> on a Mac.",
+    "prose--install-2": "Drag this button to the bookmarks bar:",
+    "prose--intro": "With this bookmark, you can add a flight from XContest to Flugbuech with a single click, including the IGC file, comment, distance and track type. It works best in a desktop browser.",
+    "prose--use-1": "Log in to <1>XContest</1>.",
+    "prose--use-2": "Open the page of one of your flights and wait until it's loaded.",
+    "prose--use-3": "Click the bookmark. Flugbuech opens in a new tab.",
+    "prose--use-4": "Keep the XContest tab open until everything is filled in. Then check the details and save your flight.",
+    "prose--why": "XContest protects itself against bots, so Flugbuech can't fetch your flights on its own. The bookmark runs in your own browser, where you're already logged in to XContest. Flugbuech never sees your XContest password.",
+    "title--broken": "It Stopped Working?",
+    "title--import": "Import Flights from XContest",
+    "title--install": "Install the Bookmark",
+    "title--use": "Import a Flight",
+    "title--why": "Why Do I Need a Bookmark?"
   }
 }

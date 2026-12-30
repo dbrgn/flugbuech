@@ -120,6 +120,7 @@
     "action--edit-flight": "Redakti flugon",
     "action--export-csv": "Eksporti CSV",
     "action--import-csv": "Importi CSV",
+    "action--import-xcontest": "Importi de XContest",
     "action--view-flight": "Vidi flugon",
     "column--actions": "Agoj",
     "column--date": "Dato",
@@ -452,5 +453,25 @@
     "light": "Hela",
     "system": "Sistema",
     "title": "Etoso"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Aldoni al Flugbuech",
+    "bookmark--not-flight-page": "Bonvolu unue malfermi unu el viaj flugoj ĉe www.xcontest.org, kaj poste denove klaki ĉi tiun legosignon.",
+    "bookmark--popup-blocked": "Via retumilo blokis la Flugbuech-langeton. Bonvolu permesi ŝprucfenestrojn por XContest, kaj poste denove klaki ĉi tiun legosignon.",
+    "prose--broken": "Eble XContest ŝanĝis ion. Forigu la legosignon kaj kreu ĝin denove sur ĉi tiu paĝo por ricevi la plej novan version. Se tio ne helpas, bonvolu <1>sciigi min</1>.",
+    "prose--drag-hint": "Ne klaku ĉi tiun butonon, sed ŝovu ĝin al via legosigna breto.",
+    "prose--install-1": "Montru la legosignan breton de via retumilo: Premu <1>Ctrl+Shift+B</1>, aŭ <2>Cmd+Shift+B</2> ĉe Mac.",
+    "prose--install-2": "Ŝovu ĉi tiun butonon al la legosigna breto:",
+    "prose--intro": "Per ĉi tiu legosigno vi povas aldoni flugon de XContest al Flugbuech per unu sola klako, inkluzive de la IGC-dosiero, komento, distanco kaj spurtipo. Ĝi plej bone funkcias en labortabla retumilo.",
+    "prose--use-1": "Ensalutu ĉe <1>XContest</1>.",
+    "prose--use-2": "Malfermu la paĝon de unu el viaj flugoj kaj atendu, ĝis ĝi estas ŝargita.",
+    "prose--use-3": "Klaku la legosignon. Flugbuech malfermiĝas en nova langeto.",
+    "prose--use-4": "Lasu la XContest-langeton malfermita, ĝis ĉio estas plenigita. Poste kontrolu la detalojn kaj konservu vian flugon.",
+    "prose--why": "XContest protektas sin kontraŭ robotoj, do Flugbuech ne povas mem ricevi viajn flugojn. La legosigno ruliĝas en via propra retumilo, kie vi jam estas ensalutinta ĉe XContest. Flugbuech neniam vidas vian XContest-pasvorton.",
+    "title--broken": "Ĉu ĝi ne plu funkcias?",
+    "title--import": "Importi flugojn de XContest",
+    "title--install": "Instali la legosignon",
+    "title--use": "Importi flugon",
+    "title--why": "Kial mi bezonas legosignon?"
   }
 }

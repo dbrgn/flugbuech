@@ -120,6 +120,7 @@
     "action--edit-flight": "Modifier le vol",
     "action--export-csv": "Exporter CSV",
     "action--import-csv": "Importer CSV",
+    "action--import-xcontest": "Importer de XContest",
     "action--view-flight": "Voir le vol",
     "column--actions": "Actions",
     "column--date": "Date",
@@ -452,5 +453,25 @@
     "light": "Clair",
     "system": "Système",
     "title": "Thème"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Ajouter à Flugbuech",
+    "bookmark--not-flight-page": "Ouvre d'abord un de tes vols sur www.xcontest.org, puis clique à nouveau sur ce favori.",
+    "bookmark--popup-blocked": "Ton navigateur a bloqué l'onglet Flugbuech. Autorise les pop-ups pour XContest, puis clique à nouveau sur ce favori.",
+    "prose--broken": "XContest a peut-être changé quelque chose. Supprime le favori et crée-le à nouveau sur cette page pour obtenir la dernière version. Si cela ne suffit pas, <1>dis-le-moi</1>.",
+    "prose--drag-hint": "Ne clique pas sur ce bouton, fais-le glisser dans ta barre de favoris.",
+    "prose--install-1": "Affiche la barre de favoris de ton navigateur: appuie sur <1>Ctrl+Shift+B</1>, ou sur <2>Cmd+Shift+B</2> sur un Mac.",
+    "prose--install-2": "Fais glisser ce bouton dans la barre de favoris:",
+    "prose--intro": "Avec ce favori, tu peux ajouter un vol de XContest à Flugbuech en un seul clic, y compris le fichier IGC, le commentaire, la distance et le type de trace. Cela fonctionne le mieux dans un navigateur de bureau.",
+    "prose--use-1": "Connecte-toi à <1>XContest</1>.",
+    "prose--use-2": "Ouvre la page d'un de tes vols et attends qu'elle soit chargée.",
+    "prose--use-3": "Clique sur le favori. Flugbuech s'ouvre dans un nouvel onglet.",
+    "prose--use-4": "Laisse l'onglet XContest ouvert jusqu'à ce que tout soit rempli. Vérifie ensuite les données et enregistre ton vol.",
+    "prose--why": "XContest se protège contre les bots, Flugbuech ne peut donc pas récupérer tes vols lui-même. Le favori s'exécute dans ton propre navigateur, où ta session XContest est déjà ouverte. Flugbuech ne voit jamais ton mot de passe XContest.",
+    "title--broken": "Ça ne fonctionne plus?",
+    "title--import": "Importer des vols de XContest",
+    "title--install": "Installer le favori",
+    "title--use": "Importer un vol",
+    "title--why": "Pourquoi ai-je besoin d'un favori?"
   }
 }

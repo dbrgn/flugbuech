@@ -78,6 +78,9 @@
       <a href={resolve('flights/import/csv/')} class="button is-light">
         {$i18n.t('flights.action--import-csv')}
       </a>
+      <a href={resolve('flights/import/xcontest/')} class="button is-light">
+        {$i18n.t('flights.action--import-xcontest')}
+      </a>
       <a href="/api/v1/flights/export_csv" class="button is-light" rel="external">
         {$i18n.t('flights.action--export-csv')}
       </a>

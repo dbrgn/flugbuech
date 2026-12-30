@@ -120,6 +120,7 @@
     "action--edit-flight": "Editar vuelo",
     "action--export-csv": "Exportar CSV",
     "action--import-csv": "Importar CSV",
+    "action--import-xcontest": "Importar de XContest",
     "action--view-flight": "Ver vuelo",
     "column--actions": "Acciones",
     "column--date": "Fecha",
@@ -452,5 +453,25 @@
     "light": "Claro",
     "system": "Sistema",
     "title": "Tema"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Añadir a Flugbuech",
+    "bookmark--not-flight-page": "Abre primero uno de tus vuelos en www.xcontest.org y vuelve a hacer clic en este marcador.",
+    "bookmark--popup-blocked": "Tu navegador ha bloqueado la pestaña de Flugbuech. Permite las ventanas emergentes para XContest y vuelve a hacer clic en este marcador.",
+    "prose--broken": "Puede que XContest haya cambiado algo. Borra el marcador y créalo de nuevo en esta página para tener la última versión. Si eso no ayuda, <1>avísame</1>.",
+    "prose--drag-hint": "No hagas clic en este botón, arrástralo a tu barra de marcadores.",
+    "prose--install-1": "Muestra la barra de marcadores de tu navegador: pulsa <1>Ctrl+Shift+B</1>, o <2>Cmd+Shift+B</2> en un Mac.",
+    "prose--install-2": "Arrastra este botón a la barra de marcadores:",
+    "prose--intro": "Con este marcador puedes añadir un vuelo de XContest a Flugbuech con un solo clic, incluidos el archivo IGC, el comentario, la distancia y el tipo de traza. Funciona mejor en un navegador de escritorio.",
+    "prose--use-1": "Inicia sesión en <1>XContest</1>.",
+    "prose--use-2": "Abre la página de uno de tus vuelos y espera a que se cargue.",
+    "prose--use-3": "Haz clic en el marcador. Flugbuech se abre en una pestaña nueva.",
+    "prose--use-4": "Deja abierta la pestaña de XContest hasta que todo esté rellenado. Luego revisa los datos y guarda tu vuelo.",
+    "prose--why": "XContest se protege contra los bots, así que Flugbuech no puede obtener tus vuelos por sí mismo. El marcador se ejecuta en tu propio navegador, donde ya has iniciado sesión en XContest. Flugbuech nunca ve tu contraseña de XContest.",
+    "title--broken": "¿Ha dejado de funcionar?",
+    "title--import": "Importar vuelos de XContest",
+    "title--install": "Instalar el marcador",
+    "title--use": "Importar un vuelo",
+    "title--why": "¿Por qué necesito un marcador?"
   }
 }
