@@ -26,7 +26,7 @@ export interface Data {
 
 export async function load({fetch}): Promise<Data> {
     // TODO: Dedicated endpoint for the values we need
-    const flights = await loadApiFlights(fetch);
+    const flights = await loadApiFlights(fetch, '/flights/add/');
     const gliders = await loadApiGliders(fetch);
     const locations = await loadApiLocations(fetch);
     const existingFlightNumbers = flights.flights
