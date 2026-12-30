@@ -85,16 +85,15 @@ function bookmarklet(config: BookmarkletConfig): void {
         return await response?.json().catch(() => undefined);
     }
 
-    async function loadIgc(flight: unknown): Promise<ArrayBuffer | undefined> {
+    /** Load the IGC file with the download link on the page. */
+    async function loadIgc(): Promise<ArrayBuffer | undefined> {
         const link = Array.from(
-            document.querySelectorAll<HTMLAnchorElement>('a[href*="track.php"]'),
-        ).find((element) => /igc/iu.test(`${element.title} ${element.textContent}`));
-        const apiUrl = (flight as {igc?: {link?: unknown}} | undefined)?.igc?.link;
-        const url = typeof apiUrl === 'string' ? apiUrl : link?.href;
-        if (url === undefined) {
+            document.querySelectorAll<HTMLAnchorElement>('a[href*="/track.php?"]'),
+        ).find(({title, textContent, href}) => /igc/iu.test(`${title} ${textContent} ${href}`));
+        if (link === undefined) {
             return undefined;
         }
-        const response = await request(url);
+        const response = await request(link.href);
         return await response?.arrayBuffer().catch(() => undefined);
     }
 
@@ -124,8 +123,7 @@ function bookmarklet(config: BookmarkletConfig): void {
 
     async function load(): Promise<void> {
         const url = location.href;
-        const flight = await loadFlight();
-        const igc = await loadIgc(flight);
+        const [flight, igc] = await Promise.all([loadFlight(), loadIgc()]);
         flightMessage = {type: 'flugbuech:flight', url, flight, igc};
         sendFlight();
     }

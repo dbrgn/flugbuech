@@ -36,7 +36,7 @@ async function mockXContest(
     }: {
         apiStatus?: u53;
         igcStatus?: u53;
-        igcLink?: unknown;
+        igcLink?: string;
         /** The flights that the page loads, as part of the URL. */
         flightIds?: string[];
     } = {},
@@ -195,12 +195,19 @@ test('user names may be encoded differently in the API request', async ({page}) 
     await expect(form.locator('#comment')).toHaveValue('Nice flight');
 });
 
-test('the link on the page is used if the IGC link of the API is unusable', async ({page}) => {
-    const requests = await mockXContest(page.context(), {igcLink: {href: 'x'}});
-    await mockFlightFormApi(page.context());
+test('the IGC file is loaded from the link on the page, not from the API', async ({page}) => {
+    const context = page.context();
+    const requests = await mockXContest(context, {igcLink: 'https://www.xcontest.org/other.igc'});
+    const otherRequests: string[] = [];
+    await context.route('https://www.xcontest.org/other.igc', (route) => {
+        otherRequests.push(route.request().url());
+        return route.fulfill({status: 404});
+    });
+    await mockFlightFormApi(context);
     const form = await importFlight(page);
     await expect(form.locator('.file-name')).toContainText('imported.igc');
     expect(requests).toEqual({api: 1, igc: 1});
+    expect(otherRequests).toEqual([]);
 });
 
 test('if XContest refuses everything, the import has failed', async ({page}) => {
