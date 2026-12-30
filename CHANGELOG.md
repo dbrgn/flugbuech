@@ -12,6 +12,15 @@ Security.
 
 ## [Unreleased]
 
+## [1.3.0](https://github.com/dbrgn/flugbuech/tree/v1.3.0) - 2026-12-30
+
+The main new thing in this release is significantly improved glider management:
+More fields to add to your gliders, maintenance events and document uploads,
+and the introduction of currencies.
+
+Based on the maintenance records, you get a reminder for the next inspection in
+your glider list.
+
 ### Added
 
 - Maintenance history per glider, with official, professional and
@@ -38,17 +47,6 @@ Security.
 
 - The glider list shows current and former gliders (those with an "until"
   date) in separate tables
-- Migration notes for self-hosters with a customized Nginx config or reverse
-  proxy (nothing to do if you use the provided `nginx.conf` and
-  `docker-compose.yml`):
-  - To get the correct 404 status code for invalid pages, adopt the changes
-    to `nginx.conf`. It now includes the generated
-    `nginx-dynamic-routes.conf`, which serves the pages with parameters
-    (e.g. `/flights/123/`). Mount it at
-    `/etc/nginx/flugbuech/dynamic-routes.conf` (see `docker-compose.yml`), or
-    change the `include` path. Without the file, Nginx won't start.
-  - Allow request bodies of at least 8 MiB, so that documents can be
-    uploaded (Nginx only allows 1 MiB by default).
 - Glider names include the size, e.g. "Advance Xi (23)", also in the CSV
   import and export. Gliders sharing a name get the serial number or the
   year acquired added, e.g. "Advance Xi (23, 2024)". The CSV import still
@@ -57,6 +55,18 @@ Security.
   combination of manufacturer and model
 - A database migration sets negative glider costs, which older versions
   accepted, to 0
+
+Migration notes for self-hosters with a customized Nginx config or reverse
+proxy (nothing to do if you use the provided `nginx.conf` and
+`docker-compose.yml`):
+
+- To get the correct 404 status code for invalid pages, adopt the changes to
+  `nginx.conf`. It now includes the generated `nginx-dynamic-routes.conf`,
+  which serves the pages with parameters (e.g. `/flights/123/`). Mount it at
+  `/etc/nginx/flugbuech/dynamic-routes.conf` (see `docker-compose.yml`), or
+  change the `include` path. Without the file, Nginx won't start.
+- Allow request bodies of at least 8 MiB, so that documents can be uploaded
+  (Nginx only allows 1 MiB by default).
 
 ### Fixed
 
@@ -79,7 +89,7 @@ Security.
   location fails due to a network error. Disable the cancel button while the
   deletion is in progress.
 
-## [1.2.0] - 2026-12-17
+## [1.2.0](https://github.com/dbrgn/flugbuech/tree/v1.2.0) - 2026-12-17
 
 ### Added
 
@@ -101,7 +111,7 @@ Security.
 - Fix the flight list button layout on mobile: Wrap the buttons instead of
   stretching them, and use smaller CSV buttons with shorter labels
 
-## [1.1.0] - 2026-12-16
+## [1.1.0](https://github.com/dbrgn/flugbuech/tree/v1.1.0) - 2026-12-16
 
 ### Added
 
@@ -134,7 +144,7 @@ Security.
   requires a login (e.g. adding a flight) while logged in, which could
   discard input entered right after the page loaded
 
-## [1.0.0] - 2026-12-10
+## [1.0.0](https://github.com/dbrgn/flugbuech/tree/v1.0.0) - 2026-12-10
 
 This is the first tagged release of Flugbuech. The versions before 1.0.0
 were assigned retroactively, based on the news section on the home page.

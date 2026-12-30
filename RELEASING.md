@@ -19,7 +19,7 @@ See "Versioning and Releases" in `README.md` for background.
 4. Turn the `[Unreleased]` changelog section into the release section, and
    add a new empty `[Unreleased]` section above it:
 
-       sed -i "s/^## \[Unreleased\]$/## [Unreleased]\n\n## [$VERSION] - $(date +%F)/" CHANGELOG.md
+       sed -i "s/^## \[Unreleased\]$/## [Unreleased]\n\n## [$VERSION](https:\/\/github.com\/dbrgn\/flugbuech\/tree\/v${VERSION}) - $(date +%F)/" CHANGELOG.md
 
    Then review the entries in `CHANGELOG.md`.
 
