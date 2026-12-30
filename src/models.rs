@@ -30,6 +30,8 @@ pub struct User {
     pub signed_up: Timestamp,
     /// Whether the user has opted in to receive news
     pub news_opt_in: bool,
+    /// Currency to preselect when entering costs (ISO 4217 code)
+    pub default_currency: Option<String>,
 }
 
 #[derive(Identifiable, Queryable, Associations, AsChangeset, Serialize, PartialEq, Debug, Clone)]
@@ -49,8 +51,11 @@ pub struct Glider {
     pub until: Option<civil::Date>,
     /// Where did you get the glider from? (e.g. a shop, or a website)
     pub source: Option<String>,
-    /// How much did the glider cost, in your currency?
+    /// How much did the glider cost? See `cost_currency` for the currency.
     pub cost: Option<i32>,
+    /// Currency of the cost (ISO 4217 code). If there is a cost without a
+    /// currency, its currency is unknown.
+    pub cost_currency: Option<String>,
     /// Add arbitrary comments about this glider
     pub comment: Option<String>,
     /// The serial number, as printed on the glider's label
@@ -303,9 +308,12 @@ pub struct GliderEvent {
     /// text, not a Flugbuech user). Only for types with a performer, see
     /// [`GliderEventType::has_performer_and_cost`].
     pub performed_by: Option<String>,
-    /// What the event cost, in the user's own currency. Only for types with a
-    /// cost, see [`GliderEventType::has_performer_and_cost`].
+    /// What the event cost, see `cost_currency` for the currency. Only for
+    /// types with a cost, see [`GliderEventType::has_performer_and_cost`].
     pub cost: Option<i32>,
+    /// Currency of the cost (ISO 4217 code). If there is a cost without a
+    /// currency, its currency is unknown.
+    pub cost_currency: Option<String>,
     /// Free text notes
     pub notes: Option<String>,
     /// The flight during which the event happened. Only for incidents, see
@@ -334,6 +342,7 @@ pub struct NewGliderEvent {
     pub event_date: civil::Date,
     pub performed_by: Option<String>,
     pub cost: Option<i32>,
+    pub cost_currency: Option<String>,
     pub notes: Option<String>,
     pub flight_id: Option<i32>,
     pub counts_for_next_inspection: bool,
@@ -480,6 +489,8 @@ pub struct GliderWithStats {
     #[diesel(sql_type = Nullable<Integer>)]
     pub cost: Option<i32>,
     #[diesel(sql_type = Nullable<Text>)]
+    pub cost_currency: Option<String>,
+    #[diesel(sql_type = Nullable<Text>)]
     pub comment: Option<String>,
     #[diesel(sql_type = Nullable<Text>)]
     pub serial_number: Option<String>,
@@ -531,6 +542,7 @@ pub struct NewGlider {
     pub until: Option<civil::Date>,
     pub source: Option<String>,
     pub cost: Option<i32>,
+    pub cost_currency: Option<String>,
     pub comment: Option<String>,
     pub serial_number: Option<String>,
     pub size: Option<String>,

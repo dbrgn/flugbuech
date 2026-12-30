@@ -10,6 +10,11 @@
 
   import GliderForm from '../GliderForm.svelte';
 
+  import type {Data} from './+page';
+
+  /** Page data from the loader, i.e. the default currency of the user */
+  export let data: Data;
+
   onMount(() => {
     requireLogin($loginState, '/gliders/add/');
   });
@@ -29,6 +34,6 @@
 
 <Flashes />
 
-<GliderForm>
+<GliderForm defaultCurrency={data.defaultCurrency}>
   <h2 slot="title" class="title is-2">{$i18n.t('glider.title--add-glider')}</h2>
 </GliderForm>

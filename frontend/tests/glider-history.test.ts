@@ -3,7 +3,7 @@ import {expect, test, type Locator, type Page} from '@playwright/test';
 import {unwrap} from '#lib/assert.ts';
 import type {u53} from '#lib/number-types.ts';
 
-import {expectTableValue, logIn} from './helpers';
+import {expectTableValue, logIn, mockProfile} from './helpers';
 
 const GLIDER = {
     id: 1,
@@ -13,6 +13,7 @@ const GLIDER = {
     since: '2024-03-01',
     source: 'Flight school',
     cost: 4200,
+    costCurrency: 'CHF',
     comment: 'Bought used',
     stats: {flights: 42, seconds: 453_600, secondsComplete: true},
     nextInspection: {
@@ -105,6 +106,7 @@ function eventFixtures(): Record<string, unknown>[] {
             nextInspectionHours: 150,
             performedBy: 'Check Center',
             cost: 250,
+            costCurrency: 'EUR',
             notes: 'All good',
         },
     ];
@@ -121,6 +123,7 @@ async function expectDetail(event: Locator, label: string, value: string): Promi
 }
 
 async function mockGlider(page: Page, glider: Record<string, unknown> = GLIDER): Promise<void> {
+    await mockProfile(page);
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
 }
 
@@ -210,7 +213,8 @@ test('history shows the acquisition and end of ownership of the glider', async (
     await expect(acquisition.locator('h3')).toHaveText('Acquisition');
     await expect(acquisition).toContainText('2024-03-01');
     await expectDetail(acquisition, 'Source', 'Flight school');
-    await expectDetail(acquisition, 'Cost', '4200');
+    await expectDetail(acquisition, 'Cost', 'CHF\u00a04,200');
+    await expectDetail(page.locator('[data-event-id="10"]'), 'Cost', '€250');
     await expect(acquisition.getByRole('button')).toHaveCount(0);
     await expect(acquisition.getByRole('link')).toHaveCount(0);
 
@@ -266,12 +270,17 @@ test('the glider list links to the glider page', async ({page}) => {
     );
 });
 
+test('a cost without a currency is shown as a plain number', async ({page}) => {
+    await openHistory(page, [], {...GLIDER, costCurrency: undefined});
+    await expectTableValue(page.locator('.glider-details'), 'Cost', '4,200');
+});
+
 test('the glider page shows the glider details and next inspection', async ({page}) => {
     await openHistory(page, []);
     const details = page.locator('.glider-details');
     await expectTableValue(details, 'Since', '2024-03-01');
     await expectTableValue(details, 'Source', 'Flight school');
-    await expectTableValue(details, 'Cost', '4200');
+    await expectTableValue(details, 'Cost', 'CHF\u00a04,200');
     await expectTableValue(details, 'Flights', '42');
     await expectTableValue(details, 'Flight hours', '126:00');
     await expectTableValue(details, 'Comment', 'Bought used');
@@ -382,4 +391,21 @@ test('history shows document download links', async ({page}) => {
     await expect(page.locator('[data-event-id="20"] dt', {hasText: 'Documents'})).toHaveCount(1);
     await expect(page.locator('[data-event-id="80"] dl')).toHaveCount(0);
     await expect(page.locator('[data-event-id="80"]')).not.toContainText('Documents');
+});
+
+test.describe('in a Swiss browser', () => {
+    test.use({locale: 'de-CH'});
+
+    test('costs are shown in the Swiss format', async ({page}) => {
+        await openHistory(page, []);
+        const details = page.locator('.glider-details');
+        await expectTableValue(details, 'Kosten', "CHF\u00a04'200");
+    });
+
+    test('costs are shown in the Swiss format with another app language', async ({page}) => {
+        await page.addInitScript(() => localStorage.setItem('language', 'en'));
+        await openHistory(page, []);
+        const details = page.locator('.glider-details');
+        await expectTableValue(details, 'Cost', "CHF\u00a04'200");
+    });
 });

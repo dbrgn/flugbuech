@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {isHttpError} from '@sveltejs/kit';
+
+  import type {ApiSuccessOrError} from '#lib/api.ts';
+  import CurrencySelect from '#lib/components/CurrencySelect.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
   import MessageModal from '#lib/components/MessageModal.svelte';
   import SubstitutableText from '#lib/components/SubstitutableText.svelte';
@@ -8,7 +12,7 @@
   import {resolve} from '$app/paths';
 
   import type {Data} from './+page';
-  import {apiUpdateProfile} from './api';
+  import {apiSetMissingCostCurrencies, apiUpdateProfile} from './api';
 
   export let data: Data;
 
@@ -17,25 +21,67 @@
   // Error handling
   let errorModal: {type: 'api-error'; message: string} | undefined;
 
-  function updateNewsOptIn(optIn: boolean): void {
-    apiUpdateProfile({newsOptIn: optIn})
-      .then((result) => {
-        if (result.success) {
-          refreshAll();
-        } else {
-          errorModal = {
-            type: 'api-error',
-            message: `Failed to change news status: ${result.errorReason} (${result.errorDescription})`,
-          };
-        }
-      })
-      .catch((error) => {
-        console.error('Profile update error', error);
-        errorModal = {
-          type: 'api-error',
-          message: `Failed to change news status: ${error?.body?.message !== undefined ? error.body.message : error}`,
-        };
-      });
+  /** Selected currency that is not saved yet */
+  let pendingCurrency: string | undefined;
+  let defaultCurrency: string | undefined;
+  $: defaultCurrency = pendingCurrency ?? data.profile.defaultCurrency;
+
+  let settingMissingCurrencies = false;
+
+  /**
+   * Send a change to the API, then reload the profile. If it fails, show an error that starts with
+   * the given description.
+   */
+  async function saveChange(
+    request: Promise<ApiSuccessOrError>,
+    errorDescription: string,
+  ): Promise<void> {
+    try {
+      const result = await request;
+      if (result.success) {
+        await refreshAll();
+        return;
+      }
+      errorModal = {
+        type: 'api-error',
+        message: `${errorDescription}: ${result.errorReason} (${result.errorDescription})`,
+      };
+    } catch (error) {
+      console.error('Profile update error', error);
+      const message = isHttpError(error) ? error.body.message : String(error);
+      errorModal = {type: 'api-error', message: `${errorDescription}: ${message}`};
+    }
+  }
+
+  async function updateNewsOptIn(newsOptIn: boolean): Promise<void> {
+    await saveChange(apiUpdateProfile({newsOptIn}), 'Failed to change news status');
+  }
+
+  async function updateDefaultCurrency(currency: string | undefined): Promise<void> {
+    const alreadySaving = pendingCurrency !== undefined;
+    pendingCurrency = currency;
+    if (alreadySaving) {
+      return;
+    }
+
+    // Selecting by keyboard can change the currency several times in a row. Save one at a time, so
+    // that the last one wins.
+    while (pendingCurrency !== undefined) {
+      const savingCurrency: string = pendingCurrency;
+      await saveChange(
+        apiUpdateProfile({defaultCurrency: savingCurrency}),
+        'Failed to change default currency',
+      );
+      if (pendingCurrency === savingCurrency) {
+        pendingCurrency = undefined;
+      }
+    }
+  }
+
+  async function setMissingCostCurrencies(currency: string): Promise<void> {
+    settingMissingCurrencies = true;
+    await saveChange(apiSetMissingCostCurrencies(currency), 'Failed to set currency of costs');
+    settingMissingCurrencies = false;
   }
 </script>
 
@@ -95,6 +141,37 @@
 </div>
 
 <div class="block">
+  <h3 class="title is-4">
+    <label for="defaultCurrency">{$i18n.t('profile.title--default-currency')}</label>
+  </h3>
+
+  <p class="block">{$i18n.t('profile.prose--default-currency')}</p>
+
+  <div class="block default-currency">
+    <CurrencySelect
+      id="defaultCurrency"
+      clearable={false}
+      onSelect={updateDefaultCurrency}
+      bind:value={defaultCurrency}
+    />
+  </div>
+
+  {#if data.profile.defaultCurrency !== undefined && data.profile.costsWithoutCurrency > 0}
+    {@const currency = data.profile.defaultCurrency}
+    <p class="block">
+      {$i18n.t('profile.prose--costs-without-currency', {count: data.profile.costsWithoutCurrency})}
+    </p>
+    <button
+      class="button is-primary"
+      disabled={settingMissingCurrencies}
+      on:click={() => setMissingCostCurrencies(currency)}
+    >
+      {$i18n.t('profile.button--set-missing-cost-currencies', {currency})}
+    </button>
+  {/if}
+</div>
+
+<div class="block">
   <h3 class="title is-4">{$i18n.t('profile.title--news')}</h3>
 
   <article class="message is-info">
@@ -129,3 +206,9 @@
     </button>
   </div>
 </div>
+
+<style>
+  .default-currency {
+    max-width: 24rem;
+  }
+</style>

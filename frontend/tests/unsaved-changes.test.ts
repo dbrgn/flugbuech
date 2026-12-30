@@ -1,6 +1,6 @@
 import {expect, test, type Dialog, type Locator, type Page} from '@playwright/test';
 
-import {logIn} from './helpers';
+import {logIn, mockProfile} from './helpers';
 
 function homeLink(page: Page): Locator {
     return page
@@ -10,6 +10,7 @@ function homeLink(page: Page): Locator {
 
 async function openGliderForm(page: Page): Promise<void> {
     await logIn(page);
+    await mockProfile(page);
     await page.goto('/gliders/add/');
     await expect(page.locator('#manufacturer')).toBeVisible();
 }

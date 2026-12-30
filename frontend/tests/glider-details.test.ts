@@ -1,6 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 
-import {expectTableValue, logIn, tableValue} from './helpers';
+import {expectTableValue, logIn, mockProfile, tableValue} from './helpers';
 
 const GLIDER = {
     id: 1,
@@ -22,6 +22,7 @@ async function mockGlider(page: Page, glider: Record<string, unknown> = GLIDER):
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: [glider]}}));
     await page.route('/api/v1/gliders/1/events', (route) => route.fulfill({json: {events: []}}));
     await page.route('/api/v1/gliders/1', (route) => route.fulfill({status: 204}));
+    await mockProfile(page);
     await logIn(page);
 }
 
@@ -119,4 +120,58 @@ test('invalid details prevent submission with an error', async ({page}) => {
     await page.getByRole('button', {name: 'Submit'}).click();
     await expect(page).toHaveURL(/\/gliders\/1\/edit\/$/);
     expect(submissions).toBe(0);
+});
+
+async function submitGlider(page: Page, path: string): Promise<Record<string, unknown>> {
+    const requestPromise = page.waitForRequest(
+        (request) => request.method() === 'POST' && request.url().endsWith(path),
+    );
+    await page.getByRole('button', {name: 'Submit'}).click();
+    return (await requestPromise).postDataJSON();
+}
+
+test('the default currency is preselected for a new glider', async ({page}) => {
+    await mockGlider(page);
+    await page.route('/api/v1/gliders/', (route) => route.fulfill({status: 201}));
+    await page.goto('/gliders/add/');
+    await expect(page.locator('#costCurrency')).toHaveValue('CHF');
+    await page.locator('#manufacturer').fill('Advance');
+    await page.locator('#model').fill('Alpha 7');
+    await page.locator('#cost').fill('3200');
+    expect(await submitGlider(page, '/api/v1/gliders/')).toMatchObject({
+        cost: 3200,
+        costCurrency: 'CHF',
+    });
+});
+
+test('a new glider cost requires a currency', async ({page}) => {
+    await mockGlider(page);
+    await mockProfile(page, {defaultCurrency: undefined});
+    await page.goto('/gliders/add/');
+    await page.locator('#manufacturer').fill('Advance');
+    await page.locator('#model').fill('Alpha 7');
+    await page.locator('#cost').fill('3200');
+    await page.getByRole('button', {name: 'Submit'}).click();
+    await expect(page.getByText('Error: Please select a currency')).toBeVisible();
+    await expect(page).toHaveURL('/gliders/add/');
+});
+
+test('an unchanged glider cost with an unknown currency can be saved', async ({page}) => {
+    await openEdit(page, {...GLIDER, cost: 3200});
+    await page.locator('#color').fill('Petrol');
+    expect(await submitGlider(page, '/api/v1/gliders/1')).toMatchObject({
+        cost: 3200,
+        costCurrency: null,
+        color: 'Petrol',
+    });
+});
+
+test('clearing the glider cost also clears its currency', async ({page}) => {
+    await openEdit(page, {...GLIDER, cost: 3200, costCurrency: 'EUR'});
+    await expect(page.locator('#costCurrency')).toHaveValue('EUR');
+    await page.locator('#cost').fill('');
+    expect(await submitGlider(page, '/api/v1/gliders/1')).toMatchObject({
+        cost: null,
+        costCurrency: null,
+    });
 });

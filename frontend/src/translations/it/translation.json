@@ -47,6 +47,11 @@
     "xcontest--flat-triangle": "Triangolo piatto",
     "xcontest--free-flight": "Distanza libera"
   },
+  "currency": {
+    "placeholder--select": "Scegli la valuta",
+    "title--currency": "Valuta",
+    "warning--missing": "Scegli una valuta"
+  },
   "flight": {
     "action--edit-this-flight": "Modifica questo volo",
     "action--show-locations": "Mostra luoghi",
@@ -131,7 +136,7 @@
     "error--add-error": "Non è stato possibile aggiungere l'ala a causa di un errore sul server: {message}",
     "error--update-error": "Non è stato possibile aggiornare l'ala a causa di un errore sul server: {message}",
     "hint--color": "p.es. «Rosso / bianco»",
-    "hint--cost": "Quanto hai pagato quest'ala, nella tua valuta?",
+    "hint--cost": "Quanto hai pagato quest'ala?",
     "hint--manufacturer": "Il produttore dell'ala, ad es. «Advance»",
     "hint--model": "Il modello dell'ala, ad es. «Epsilon 8»",
     "hint--prior-use": "Voli e ore di volo intere prima che registrassi qui quest'ala, p.es. dal proprietario precedente",
@@ -301,7 +306,8 @@
       "2026-12-17": "Flugbuech ora è disponibile anche in spagnolo, francese, italiano ed esperanto! Inoltre, quando aggiungi un volo, ora puoi cercare il decollo e l'atterraggio digitando una parte del nome.",
       "2026-12-20": "Ogni ala ora ha uno storico di manutenzione per ispezioni, riparazioni e incidenti come gli atterraggi su un albero. Se registri un'ispezione con il tempo o le ore di volo fino alla prossima, l'<1>elenco delle ali</1> ti mostra quando va fatta.",
       "2026-12-21": "Ora puoi registrare più dettagli sulle tue ali, come il numero di serie, la taglia, il colore, l'omologazione e l'intervallo di peso al decollo. Per un'ala usata puoi anche indicare i voli e le ore di volo precedenti.",
-      "2026-12-27": "Ora puoi allegare documenti come rapporti di ispezione e fatture agli eventi dello storico di manutenzione delle tue ali e scaricarli più tardi."
+      "2026-12-27": "Ora puoi allegare documenti come rapporti di ispezione e fatture agli eventi dello storico di manutenzione delle tue ali e scaricarli più tardi.",
+      "2026-12-30": "I costi delle tue ali e della loro manutenzione ora hanno una valuta. Scegli la tua valuta predefinita nel tuo <1>profilo</1>, dove puoi anche applicarla ai costi già inseriti."
     },
     "prose--intro": "Benvenuti su <1>Flugbuech</1>! È una piattaforma gratuita, open source e senza pubblicità per registrare i tuoi voli liberi (parapendio o deltaplano).",
     "prose--screenshots": "Per vedere com'è, dai un'occhiata agli <1>screenshot</1>. La lista delle funzioni e lo stato attuale del progetto li trovi <2>sulla pagina GitHub del progetto</2>.",
@@ -395,13 +401,17 @@
     "title--privacy-policy": "Dichiarazione sulla protezione dei dati"
   },
   "profile": {
+    "button--set-missing-cost-currencies": "Usa {currency} per questi costi",
     "newsletter-allowed": "Al momento <1>accetti</1> le e-mail con le novità.",
     "newsletter-disallowed": "Al momento <1>non vuoi</1> e-mail con le novità.",
     "newsletter-subscribe": "Iscriviti alle novità",
     "newsletter-unsubscribe": "Annulla l'iscrizione alle novità",
     "prose--change-password": "Se vuoi cambiare la tua password, <1>clicca qui</1>.",
+    "prose--costs-without-currency": "{count, plural, one {# costo non ha} other {# costi non hanno}} ancora una valuta.",
+    "prose--default-currency": "Già selezionata quando inserisci dei costi.",
     "prose--news": "Se sei d'accordo, ogni tanto ti mando delle e-mail senza tracking con novità su Flugbuech. Probabilmente saranno solo 1-3 e-mail all'anno. Puoi annullare l'iscrizione qui in qualsiasi momento.",
     "prose--welcome": "Ciao <1>{name}</1>! Qui puoi vedere e aggiornare il tuo profilo.",
+    "title--default-currency": "Valuta predefinita",
     "title--email": "E-mail",
     "title--news": "Novità",
     "title--registered-since": "Membro dal",

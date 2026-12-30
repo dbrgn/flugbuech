@@ -506,6 +506,7 @@ mod tests {
                 event_date: civil::date(2025, 3, day),
                 performed_by: None,
                 cost: None,
+                cost_currency: None,
                 notes: None,
                 flight_id: None,
                 counts_for_next_inspection: false,

@@ -1,9 +1,10 @@
 import {expect, test} from '@playwright/test';
 
-import {logIn} from './helpers';
+import {logIn, mockProfile} from './helpers';
 
 test('opening a page that requires a login does not redirect when logged in', async ({page}) => {
     await logIn(page);
+    await mockProfile(page);
     const initialHistoryLength = await page.evaluate(() => history.length);
     await page.goto('/gliders/add/');
     await expect(page.locator('#manufacturer')).toBeVisible();
@@ -16,6 +17,7 @@ test('opening a page that requires a login does not redirect when logged in', as
 });
 
 test('opening a page that requires a login redirects when logged out', async ({page}) => {
+    await page.route('/api/v1/profile', (route) => route.fulfill({status: 401}));
     await page.goto('/gliders/add/');
     await expect(page).toHaveURL('/auth/login/?redirect=/gliders/add/');
 });
