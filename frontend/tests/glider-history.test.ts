@@ -313,11 +313,13 @@ test('the glider edit page points to the history on the glider page', async ({pa
 
 test('a network failure while deleting shows an error and allows retrying', async ({page}) => {
     await openHistory(page, eventFixtures());
-    let attempts = 0;
+    let deleted = false;
     await page.route('/api/v1/gliders/1/events/10', (route) => {
-        attempts += 1;
-        return attempts === 1 ? route.abort('internetdisconnected') : route.fulfill({status: 204});
+        deleted = true;
+        return route.fulfill({status: 204});
     });
+    // While offline, reloading the data fails as well
+    await page.route('/api/v1/**', (route) => route.abort('internetdisconnected'));
 
     await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
     await page.getByRole('button', {name: 'Yes, delete'}).click();
@@ -325,10 +327,11 @@ test('a network failure while deleting shows an error and allows retrying', asyn
     await page.getByRole('button', {name: 'Close'}).click();
 
     // The event is still there, and deleting it again works
+    await page.unroute('/api/v1/**');
     await page.locator('[data-event-id="10"]').getByRole('button', {name: 'Delete event'}).click();
     await expect(page.getByRole('button', {name: 'Yes, delete'})).toBeEnabled();
     await page.getByRole('button', {name: 'Yes, delete'}).click();
-    await expect.poll(() => attempts).toBe(2);
+    await expect.poll(() => deleted).toBe(true);
 });
 
 test('history shows document download links', async ({page}) => {

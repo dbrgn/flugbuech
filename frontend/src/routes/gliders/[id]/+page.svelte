@@ -1,15 +1,10 @@
 <script lang="ts">
-  import {apiDelete, extractResponseError} from '#lib/api.ts';
-  import {unreachable} from '#lib/assert.ts';
-  import DialogModal from '#lib/components/DialogModal.svelte';
+  import DeleteDialog from '#lib/components/DeleteDialog.svelte';
   import Flashes from '#lib/components/Flashes.svelte';
-  import MessageModal from '#lib/components/MessageModal.svelte';
   import {today} from '#lib/dates.ts';
   import {formatDuration, formatFileSize} from '#lib/formatters.ts';
   import {i18n} from '#lib/i18n.ts';
-  import {addFlash} from '#lib/stores.ts';
 
-  import {refreshAll} from '$app/navigation';
   import {resolve} from '$app/paths';
 
   import NextInspectionProgress from '../NextInspectionProgress.svelte';
@@ -61,89 +56,18 @@
 
   let flashes: Flashes;
   let eventToDelete: GliderEvent | undefined;
-  let deleting = false;
-  let deleteError: {type: 'authentication'} | {type: 'api-error'; message: string} | undefined;
-
-  async function deleteEvent(): Promise<void> {
-    if (eventToDelete === undefined) {
-      return;
-    }
-    deleting = true;
-    try {
-      const response = await apiDelete(
-        `/api/v1/gliders/${data.glider.id}/events/${eventToDelete.id}`,
-      );
-      switch (response.status) {
-        case 204:
-          addFlash({
-            message: $i18n.t('gliderEvent.prose--delete-success'),
-            severity: 'success',
-            icon: 'fa-trash-can',
-          });
-          break;
-        case 401:
-          deleteError = {type: 'authentication'};
-          break;
-        default:
-          deleteError = {
-            type: 'api-error',
-            message: await extractResponseError(response),
-          };
-          break;
-      }
-    } catch (error) {
-      // E.g. no network connection. The event stays in the history, so it can be deleted again.
-      deleteError = {
-        type: 'api-error',
-        message: error instanceof Error ? error.message : String(error),
-      };
-    } finally {
-      deleting = false;
-      eventToDelete = undefined;
-    }
-    flashes.update(true);
-    await refreshAll();
-  }
 </script>
 
-{#if deleteError?.type === 'authentication'}
-  <MessageModal
-    type="warning"
-    title={$i18n.t('common.error--authentication-error')}
-    message={$i18n.t('common.error--login-session-expired')}
-    showClose={false}
-  >
-    <section slot="buttons">
-      <a href={resolve('auth/login/')} class="button is-warning">{$i18n.t('navigation.login')}</a>
-    </section>
-  </MessageModal>
-{:else if deleteError?.type === 'api-error'}
-  <MessageModal
-    type="error"
-    title={$i18n.t('common.error--api-error')}
-    message={$i18n.t('gliderEvent.prose--delete-error', {message: deleteError.message})}
-    showClose={true}
-    on:closed={() => (deleteError = undefined)}
-  />
-{:else if deleteError !== undefined}
-  {unreachable(deleteError)}
-{:else if eventToDelete !== undefined}
-  <DialogModal
+{#if eventToDelete !== undefined}
+  <DeleteDialog
+    url={`/api/v1/gliders/${data.glider.id}/events/${eventToDelete.id}`}
     title={$i18n.t('gliderEvent.action--delete-event')}
-    message={$i18n.t('gliderEvent.prose--delete-confirm', {
-      date: eventToDelete.eventDate,
-    })}
-    dialogClass="is-danger"
-  >
-    <section slot="buttons">
-      <button class="button" on:click={() => (eventToDelete = undefined)}>
-        {$i18n.t('common.action--no-cancel')}
-      </button>
-      <button class="button is-danger" disabled={deleting} on:click={() => void deleteEvent()}>
-        {$i18n.t('common.action--yes-delete')}
-      </button>
-    </section>
-  </DialogModal>
+    message={$i18n.t('gliderEvent.prose--delete-confirm', {date: eventToDelete.eventDate})}
+    successMessage={$i18n.t('gliderEvent.prose--delete-success')}
+    errorMessage={(message) => $i18n.t('gliderEvent.prose--delete-error', {message})}
+    onDeleted={() => flashes.update(true)}
+    onClose={() => (eventToDelete = undefined)}
+  />
 {/if}
 
 <nav class="breadcrumb" aria-label="breadcrumbs">

@@ -42,6 +42,8 @@ Located in the `frontend/` directory.
 - Backend: When adding a model to `src/models.rs`, document every field with
   rustdoc. `New<Model>` insert structs are exempt, since they largely
   duplicate the model's fields.
+- Frontend: Document every prop of a Svelte component with JSDoc, even if it
+  seems self-explanatory
 - Frontend: Import from `src/lib` via `#lib/...` with an explicit file extension
   (e.g. `#lib/auth.ts`), since subpath imports don't resolve extensions
 - Frontend: Match unions exhaustively. End `switch` statements that don't
