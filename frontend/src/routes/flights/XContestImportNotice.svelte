@@ -27,7 +27,7 @@
 {/snippet}
 
 <article
-  class="message"
+  class="message mt-5"
   class:is-info={status === 'loading'}
   class:is-success={status === 'complete'}
   class:is-warning={status === 'partial' || status === 'failed'}
