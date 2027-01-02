@@ -1,4 +1,4 @@
-import {expect, type Locator, type Page} from '@playwright/test';
+import {expect, type BrowserContext, type Locator, type Page} from '@playwright/test';
 
 /**
  * The value cell of the table row with the given header, e.g. on the flight or glider page.
@@ -37,20 +37,34 @@ export async function logIn(page: Page): Promise<void> {
 }
 
 /**
+ * Log in, and mock the API responses for the page data of the form for adding a flight.
+ *
+ * The locations are passed as returned by the locations API.
+ */
+export async function mockFlightFormApi(
+    context: BrowserContext,
+    {locations = []}: {locations?: readonly object[]} = {},
+): Promise<void> {
+    await context.route('/api/v1/flights', (route) =>
+        route.fulfill({json: {flights: [], locations: {}}}),
+    );
+    await context.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: []}}));
+    await context.route('/api/v1/locations', (route) => route.fulfill({json: {locations}}));
+    await context.addCookies([
+        {name: 'user_name', value: 'Chrigel', domain: 'localhost', path: '/'},
+    ]);
+}
+
+/**
  * Open the form for adding a flight, with mocked API responses for the page data.
  *
  * The locations are passed as returned by the locations API.
  */
 export async function openFlightForm(
     page: Page,
-    {locations = []}: {locations?: readonly object[]} = {},
+    options: {locations?: readonly object[]} = {},
 ): Promise<void> {
-    await page.route('/api/v1/flights', (route) =>
-        route.fulfill({json: {flights: [], locations: {}}}),
-    );
-    await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders: []}}));
-    await page.route('/api/v1/locations', (route) => route.fulfill({json: {locations}}));
-    await logIn(page);
+    await mockFlightFormApi(page.context(), options);
     await page.goto('/flights/add/');
     await expect(page.locator('#comment')).toBeVisible();
 }

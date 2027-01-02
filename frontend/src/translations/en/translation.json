@@ -104,7 +104,14 @@
     "title--xcontest": "XContest",
     "title--xcontest-scored-distance": "XContest Scored Distance",
     "title--xcontest-track-type": "XContest Track Type",
-    "title--xcontest-url": "XContest URL"
+    "title--xcontest-url": "XContest URL",
+    "xcontest-import": {
+      "complete": "Your flight was imported from XContest. Please check the details before saving.",
+      "failed": "XContest didn't provide the flight data. Please check whether you're logged in there, or enter the flight by hand.",
+      "loading": "Loading your flight from XContest… Please keep the XContest tab open.",
+      "partial": "Not everything could be loaded from XContest. Please check whether you're logged in there and can download the IGC file. XContest may not allow this for new accounts. You can also fill in the missing details by hand.",
+      "reinstall": "If this keeps happening, delete the bookmark and <1>create it again</1>."
+    }
   },
   "flights": {
     "action--add-flight": "Add flight",
@@ -113,6 +120,7 @@
     "action--edit-flight": "Edit Flight",
     "action--export-csv": "Export CSV",
     "action--import-csv": "Import CSV",
+    "action--import-xcontest": "Import from XContest",
     "action--view-flight": "View Flight",
     "column--actions": "Actions",
     "column--date": "Date",
@@ -309,7 +317,8 @@
       "2026-12-20": "Each glider now has a maintenance history for inspections, repairs and incidents like tree landings. When you record an inspection with the time or flight hours until the next one, the <1>glider list</1> shows when it's due.",
       "2026-12-21": "You can now record more details about your gliders, like the serial number, size, color, certification and takeoff weight range. For a used glider, you can also enter its flights and flight hours from before.",
       "2026-12-27": "You can now attach documents like inspection reports and invoices to the events in the maintenance history of your gliders, and download them again later.",
-      "2026-12-30": "The costs of your gliders and their maintenance now have a currency. Set your default currency in your <1>profile</1>, where you can also apply it to the costs you've already entered."
+      "2026-12-30": "The costs of your gliders and their maintenance now have a currency. Set your default currency in your <1>profile</1>, where you can also apply it to the costs you've already entered.",
+      "2026-12-31": "You can now add flights from XContest with a single click, including the IGC file and your comment. To do so, <1>add a bookmark to your browser</1>."
     },
     "prose--intro": "Welcome to <1>Flugbuech</1>! This is a free, open source and ad-free platform for keeping track of your free flights (paragliding or hang gliding).",
     "prose--screenshots": "To see what it looks like, check out <1>the screenshots</1>. You can find the list of features and the current project status <2>on the project GitHub page</2>.",
@@ -445,5 +454,25 @@
     "light": "Light",
     "system": "System",
     "title": "Theme"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Add to Flugbuech",
+    "bookmark--not-flight-page": "Please open one of your flights on www.xcontest.org first, then click this bookmark again.",
+    "bookmark--popup-blocked": "Your browser blocked the Flugbuech tab. Please allow pop-ups for XContest, then click this bookmark again.",
+    "prose--broken": "XContest may have changed something. Delete the bookmark and create it again on this page, to get the latest version. If that doesn't help, please <1>let me know</1>.",
+    "prose--drag-hint": "Don't click this button, drag it to your bookmarks bar instead.",
+    "prose--install-1": "Show the bookmarks bar of your browser: Press <1>Ctrl+Shift+B</1>, or <2>Cmd+Shift+B</2> on a Mac.",
+    "prose--install-2": "Drag this button to the bookmarks bar:",
+    "prose--intro": "With this bookmark, you can add a flight from XContest to Flugbuech with a single click, including the IGC file, comment, distance and track type. It works best in a desktop browser.",
+    "prose--use-1": "Log in to <1>XContest</1>.",
+    "prose--use-2": "Open the page of one of your flights and wait until it's loaded.",
+    "prose--use-3": "Click the bookmark. Flugbuech opens in a new tab.",
+    "prose--use-4": "Keep the XContest tab open until everything is filled in. Then check the details and save your flight.",
+    "prose--why": "XContest protects itself against bots, so Flugbuech can't fetch your flights on its own. The bookmark runs in your own browser, where you're already logged in to XContest. Flugbuech never sees your XContest password.",
+    "title--broken": "It Stopped Working?",
+    "title--import": "Import Flights from XContest",
+    "title--install": "Install the Bookmark",
+    "title--use": "Import a Flight",
+    "title--why": "Why Do I Need a Bookmark?"
   }
 }

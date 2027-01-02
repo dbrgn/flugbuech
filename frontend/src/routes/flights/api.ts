@@ -59,14 +59,19 @@ export type Flights = z.infer<typeof SCHEMA_API_FLIGHTS_RESPONSE>;
 
 /**
  * Load flights from API.
+ *
+ * If the user is not logged in, they return to the {@link redirectUrl} after the login.
  */
-export async function loadApiFlights(fetch: SvelteKitFetch): Promise<Flights> {
+export async function loadApiFlights(
+    fetch: SvelteKitFetch,
+    redirectUrl = '/flights/',
+): Promise<Flights> {
     const res = await fetch('/api/v1/flights');
     switch (res.status) {
         case 200:
             return SCHEMA_API_FLIGHTS_RESPONSE.parse(await res.json());
         case 401:
-            throw AuthenticationError.redirectToLogin(`/flights/`);
+            throw AuthenticationError.redirectToLogin(redirectUrl);
         default: {
             throw error(
                 ensureClientOrServerErrorCode(res.status),

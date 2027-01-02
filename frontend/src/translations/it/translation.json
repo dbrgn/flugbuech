@@ -104,7 +104,14 @@
     "title--xcontest": "XContest",
     "title--xcontest-scored-distance": "Distanza XContest",
     "title--xcontest-track-type": "Tipo di traccia XContest",
-    "title--xcontest-url": "URL XContest"
+    "title--xcontest-url": "URL XContest",
+    "xcontest-import": {
+      "complete": "Il tuo volo è stato importato da XContest. Controlla i dati prima di salvarlo.",
+      "failed": "XContest non ha fornito i dati del volo. Controlla di aver effettuato l'accesso a XContest oppure inserisci il volo a mano.",
+      "loading": "Sto caricando il tuo volo da XContest… Lascia aperta la scheda di XContest.",
+      "partial": "Non è stato possibile caricare tutto da XContest. Controlla di aver effettuato l'accesso a XContest e di poter scaricare il file IGC. È possibile che XContest non lo permetta ai nuovi account. Puoi anche completare a mano i dati mancanti.",
+      "reinstall": "Se continua a succedere, elimina il segnalibro e <1>crealo di nuovo</1>."
+    }
   },
   "flights": {
     "action--add-flight": "Aggiungi volo",
@@ -113,6 +120,7 @@
     "action--edit-flight": "Modifica volo",
     "action--export-csv": "Esporta CSV",
     "action--import-csv": "Importa CSV",
+    "action--import-xcontest": "Importa da XContest",
     "action--view-flight": "Vedi volo",
     "column--actions": "Azioni",
     "column--date": "Data",
@@ -309,7 +317,8 @@
       "2026-12-20": "Ogni ala ora ha uno storico di manutenzione per ispezioni, riparazioni e incidenti come gli atterraggi su un albero. Se registri un'ispezione con il tempo o le ore di volo fino alla prossima, l'<1>elenco delle ali</1> ti mostra quando va fatta.",
       "2026-12-21": "Ora puoi registrare più dettagli sulle tue ali, come il numero di serie, la taglia, il colore, l'omologazione e l'intervallo di peso al decollo. Per un'ala usata puoi anche indicare i voli e le ore di volo precedenti.",
       "2026-12-27": "Ora puoi allegare documenti come rapporti di ispezione e fatture agli eventi dello storico di manutenzione delle tue ali e scaricarli più tardi.",
-      "2026-12-30": "I costi delle tue ali e della loro manutenzione ora hanno una valuta. Scegli la tua valuta predefinita nel tuo <1>profilo</1>, dove puoi anche applicarla ai costi già inseriti."
+      "2026-12-30": "I costi delle tue ali e della loro manutenzione ora hanno una valuta. Scegli la tua valuta predefinita nel tuo <1>profilo</1>, dove puoi anche applicarla ai costi già inseriti.",
+      "2026-12-31": "Ora puoi aggiungere voli da XContest con un solo clic, compresi il file IGC e il tuo commento. Per farlo, <1>aggiungi un segnalibro al tuo browser</1>."
     },
     "prose--intro": "Benvenuti su <1>Flugbuech</1>! È una piattaforma gratuita, open source e senza pubblicità per registrare i tuoi voli liberi (parapendio o deltaplano).",
     "prose--screenshots": "Per vedere com'è, dai un'occhiata agli <1>screenshot</1>. La lista delle funzioni e lo stato attuale del progetto li trovi <2>sulla pagina GitHub del progetto</2>.",
@@ -445,5 +454,25 @@
     "light": "Chiaro",
     "system": "Sistema",
     "title": "Tema"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Aggiungi a Flugbuech",
+    "bookmark--not-flight-page": "Apri prima uno dei tuoi voli su www.xcontest.org, poi clicca di nuovo su questo segnalibro.",
+    "bookmark--popup-blocked": "Il tuo browser ha bloccato la scheda di Flugbuech. Consenti i pop-up per XContest, poi clicca di nuovo su questo segnalibro.",
+    "prose--broken": "Forse XContest ha cambiato qualcosa. Elimina il segnalibro e crealo di nuovo su questa pagina per avere l'ultima versione. Se non basta, <1>fammelo sapere</1>.",
+    "prose--drag-hint": "Non cliccare su questo pulsante, trascinalo nella tua barra dei segnalibri.",
+    "prose--install-1": "Mostra la barra dei segnalibri del tuo browser: premi <1>Ctrl+Shift+B</1>, oppure <2>Cmd+Shift+B</2> su un Mac.",
+    "prose--install-2": "Trascina questo pulsante nella barra dei segnalibri:",
+    "prose--intro": "Con questo segnalibro puoi aggiungere un volo da XContest a Flugbuech con un solo clic, compresi il file IGC, il commento, la distanza e il tipo di traccia. Funziona meglio in un browser desktop.",
+    "prose--use-1": "Accedi a <1>XContest</1>.",
+    "prose--use-2": "Apri la pagina di uno dei tuoi voli e aspetta che sia caricata.",
+    "prose--use-3": "Clicca sul segnalibro. Flugbuech si apre in una nuova scheda.",
+    "prose--use-4": "Lascia aperta la scheda di XContest finché tutto è compilato. Poi controlla i dati e salva il tuo volo.",
+    "prose--why": "XContest si protegge dai bot, quindi Flugbuech non può recuperare i tuoi voli da solo. Il segnalibro viene eseguito nel tuo browser, dove hai già effettuato l'accesso a XContest. Flugbuech non vede mai la tua password di XContest.",
+    "title--broken": "Non funziona più?",
+    "title--import": "Importa voli da XContest",
+    "title--install": "Installa il segnalibro",
+    "title--use": "Importa un volo",
+    "title--why": "Perché mi serve un segnalibro?"
   }
 }

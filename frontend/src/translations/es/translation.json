@@ -104,7 +104,14 @@
     "title--xcontest": "XContest",
     "title--xcontest-scored-distance": "Distancia puntuada en XContest",
     "title--xcontest-track-type": "Tipo de traza en XContest",
-    "title--xcontest-url": "URL de XContest"
+    "title--xcontest-url": "URL de XContest",
+    "xcontest-import": {
+      "complete": "Tu vuelo se ha importado desde XContest. Revisa los datos antes de guardarlo.",
+      "failed": "XContest no ha entregado los datos del vuelo. Comprueba si has iniciado sesión allí o introduce el vuelo a mano.",
+      "loading": "Cargando tu vuelo desde XContest… Deja abierta la pestaña de XContest.",
+      "partial": "No se ha podido cargar todo desde XContest. Comprueba si has iniciado sesión allí y si puedes descargar el archivo IGC. Puede que XContest no lo permita con cuentas nuevas. También puedes completar a mano los datos que faltan.",
+      "reinstall": "Si sigue pasando, borra el marcador y <1>créalo de nuevo</1>."
+    }
   },
   "flights": {
     "action--add-flight": "Añadir vuelo",
@@ -113,6 +120,7 @@
     "action--edit-flight": "Editar vuelo",
     "action--export-csv": "Exportar CSV",
     "action--import-csv": "Importar CSV",
+    "action--import-xcontest": "Importar de XContest",
     "action--view-flight": "Ver vuelo",
     "column--actions": "Acciones",
     "column--date": "Fecha",
@@ -309,7 +317,8 @@
       "2026-12-20": "Cada ala tiene ahora un historial de mantenimiento para inspecciones, reparaciones e incidentes como aterrizajes en árboles. Si al registrar una inspección indicas el tiempo o las horas de vuelo hasta la siguiente, la <1>lista de alas</1> te muestra cuándo toca.",
       "2026-12-21": "Ahora puedes registrar más detalles de tus alas, como el número de serie, la talla, el color, la homologación y el rango de peso en vuelo. Para un ala de segunda mano, también puedes indicar sus vuelos y horas de vuelo anteriores.",
       "2026-12-27": "Ahora puedes adjuntar documentos como informes de inspección y facturas a los eventos del historial de mantenimiento de tus alas y descargarlos más tarde.",
-      "2026-12-30": "Los costes de tus alas y de su mantenimiento tienen ahora una moneda. Elige tu moneda predeterminada en tu <1>perfil</1>, donde también puedes aplicarla a los costes que ya has introducido."
+      "2026-12-30": "Los costes de tus alas y de su mantenimiento tienen ahora una moneda. Elige tu moneda predeterminada en tu <1>perfil</1>, donde también puedes aplicarla a los costes que ya has introducido.",
+      "2026-12-31": "Ahora puedes añadir vuelos de XContest con un solo clic, incluidos el archivo IGC y tu comentario. Para ello, <1>añade un marcador a tu navegador</1>."
     },
     "prose--intro": "¡Hola! Esto es <1>Flugbuech</1>, una plataforma gratuita, de código abierto y sin anuncios para registrar tus vuelos libres (parapente o ala delta).",
     "prose--screenshots": "Para ver cómo es, echa un vistazo a <1>las capturas de pantalla</1>. La lista de funciones y el estado actual del proyecto están <2>en la página de GitHub del proyecto</2>.",
@@ -445,5 +454,25 @@
     "light": "Claro",
     "system": "Sistema",
     "title": "Tema"
+  },
+  "xcontest-import": {
+    "bookmark--name": "Añadir a Flugbuech",
+    "bookmark--not-flight-page": "Abre primero uno de tus vuelos en www.xcontest.org y vuelve a hacer clic en este marcador.",
+    "bookmark--popup-blocked": "Tu navegador ha bloqueado la pestaña de Flugbuech. Permite las ventanas emergentes para XContest y vuelve a hacer clic en este marcador.",
+    "prose--broken": "Puede que XContest haya cambiado algo. Borra el marcador y créalo de nuevo en esta página para tener la última versión. Si eso no ayuda, <1>avísame</1>.",
+    "prose--drag-hint": "No hagas clic en este botón, arrástralo a tu barra de marcadores.",
+    "prose--install-1": "Muestra la barra de marcadores de tu navegador: pulsa <1>Ctrl+Shift+B</1>, o <2>Cmd+Shift+B</2> en un Mac.",
+    "prose--install-2": "Arrastra este botón a la barra de marcadores:",
+    "prose--intro": "Con este marcador puedes añadir un vuelo de XContest a Flugbuech con un solo clic, incluidos el archivo IGC, el comentario, la distancia y el tipo de traza. Funciona mejor en un navegador de escritorio.",
+    "prose--use-1": "Inicia sesión en <1>XContest</1>.",
+    "prose--use-2": "Abre la página de uno de tus vuelos y espera a que se cargue.",
+    "prose--use-3": "Haz clic en el marcador. Flugbuech se abre en una pestaña nueva.",
+    "prose--use-4": "Deja abierta la pestaña de XContest hasta que todo esté rellenado. Luego revisa los datos y guarda tu vuelo.",
+    "prose--why": "XContest se protege contra los bots, así que Flugbuech no puede obtener tus vuelos por sí mismo. El marcador se ejecuta en tu propio navegador, donde ya has iniciado sesión en XContest. Flugbuech nunca ve tu contraseña de XContest.",
+    "title--broken": "¿Ha dejado de funcionar?",
+    "title--import": "Importar vuelos de XContest",
+    "title--install": "Instalar el marcador",
+    "title--use": "Importar un vuelo",
+    "title--why": "¿Por qué necesito un marcador?"
   }
 }

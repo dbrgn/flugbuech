@@ -21,3 +21,9 @@ test('opening a page that requires a login redirects when logged out', async ({p
     await page.goto('/gliders/add/');
     await expect(page).toHaveURL('/auth/login/?redirect=/gliders/add/');
 });
+
+test('the flight form is opened after logging in', async ({page}) => {
+    await page.route('/api/v1/flights', (route) => route.fulfill({status: 401}));
+    await page.goto('/flights/add/');
+    await expect(page).toHaveURL('/auth/login/?redirect=/flights/add/');
+});

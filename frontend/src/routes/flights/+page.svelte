@@ -71,9 +71,14 @@
   <div
     class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-flex-start is-gap-1 mb-5"
   >
-    <a href={resolve('flights/add/')} class="button is-primary">
-      {$i18n.t('flights.action--add-flight')}
-    </a>
+    <span class="buttons mb-0">
+      <a href={resolve('flights/add/')} class="button is-primary">
+        {$i18n.t('flights.action--add-flight')}
+      </a>
+      <a href={resolve('flights/import/xcontest/')} class="button is-light">
+        {$i18n.t('flights.action--import-xcontest')}
+      </a>
+    </span>
     <span class="buttons csv-buttons">
       <a href={resolve('flights/import/csv/')} class="button is-light">
         {$i18n.t('flights.action--import-csv')}
