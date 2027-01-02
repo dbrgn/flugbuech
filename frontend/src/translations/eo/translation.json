@@ -271,7 +271,9 @@
     "prose--warning-incomplete": "Atentu: en via flugtaglibro estas flugoj sen ekfluga aŭ surteriĝa horo. Ili ne estas kalkulataj en la flughoroj por glisiloj.",
     "title--current-gliders": "Nunaj glisiloj",
     "title--former-gliders": "Iamaj glisiloj",
-    "title--your-gliders": "Viaj glisiloj"
+    "title--your-gliders": "Viaj glisiloj",
+    "value--since": "Ekde {date}",
+    "value--until": "Ĝis {date}"
   },
   "home": {
     "faq": {

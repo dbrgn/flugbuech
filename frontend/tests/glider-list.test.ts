@@ -121,7 +121,7 @@ const FIXTURES: GliderFixture[] = [
     },
 ];
 
-async function openGliderList(page: Page): Promise<void> {
+async function openGliderList(page: Page, layout: 'table' | 'list' = 'table'): Promise<void> {
     await page.clock.setFixedTime(NOW);
     const gliders = FIXTURES.map((fixture, index) => ({
         id: index + 1,
@@ -147,7 +147,7 @@ async function openGliderList(page: Page): Promise<void> {
     await page.route('/api/v1/gliders', (route) => route.fulfill({json: {gliders}}));
     await logIn(page);
     await page.goto('/gliders/');
-    await expect(page.getByRole('columnheader', {name: 'Next inspection'})).toBeVisible();
+    await expect(page.getByRole(layout, {name: 'Current gliders'})).toBeVisible();
 }
 
 function nextInspectionCell(page: Page, model: string): Locator {
@@ -186,7 +186,7 @@ test('one reached threshold is enough, the other one does not matter', async ({p
     await openGliderList(page);
     const cell = nextInspectionCell(page, 'Date overdue');
     await expect(cell).toHaveAttribute('data-status', 'overdue');
-    await expect(cell).toHaveText('Overdue');
+    await expect(cell).toHaveText('Overdue', {useInnerText: true});
     await expect(reachedTag(cell)).toHaveAttribute(
         'title',
         '10 days overdue · Set by the official inspection on 2025-05-18',
@@ -344,4 +344,44 @@ test('the glider list shows the glider name', async ({page}) => {
     await expect(
         page.getByText('Are you sure that you want to delete the glider “Advance Xi (23, 2024)”?'),
     ).toBeVisible();
+});
+
+test.describe('on mobile', () => {
+    test.use({viewport: {width: 360, height: 740}});
+
+    async function openCard(page: Page, model: string): Promise<Locator> {
+        await openGliderList(page, 'list');
+        return page.getByRole('listitem').filter({hasText: model});
+    }
+
+    test('cards are shown instead of the tables', async ({page}) => {
+        await openGliderList(page, 'list');
+        await expect(page.getByRole('table')).toHaveCount(0);
+        const current = page.getByRole('list', {name: 'Current gliders'});
+        await expect(current.getByRole('listitem')).toHaveCount(FIXTURES.length - 1);
+
+        const former = page.getByRole('list', {name: 'Former gliders'});
+        await expect(former.getByRole('listitem')).toHaveCount(1);
+        await expect(former).toContainText('10 flights · 500:00 h');
+        await expect(former).toContainText('Until 2020-04-30');
+        // Inspections don't matter anymore for gliders that are no longer owned
+        await expect(former).not.toContainText('Next inspection');
+    });
+
+    test('the reasons for a due inspection are visible', async ({page}) => {
+        const card = await openCard(page, 'Both overdue');
+        await expect(card.getByText('8 months overdue', {exact: true})).toBeVisible();
+        await expect(card.getByText('12 flight hours overdue', {exact: true})).toBeVisible();
+    });
+
+    test('the name and actions of a card are available', async ({page}) => {
+        const card = await openCard(page, 'Due today');
+        await expect(card.getByRole('link', {name: 'Ozone Due today'})).toHaveAttribute(
+            'href',
+            '/gliders/4/',
+        );
+        await expect(card.getByRole('link', {name: 'Edit Glider'})).toBeVisible();
+        // Only gliders without flights can be deleted
+        await expect(card.getByRole('button', {name: 'Delete Glider'})).toHaveCount(0);
+    });
 });

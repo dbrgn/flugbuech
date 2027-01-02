@@ -271,7 +271,9 @@
     "prose--warning-incomplete": "Atención: hay vuelos sin hora de despegue o de aterrizaje en tu libro de vuelo. No cuentan para las horas de vuelo por ala.",
     "title--current-gliders": "Alas actuales",
     "title--former-gliders": "Alas anteriores",
-    "title--your-gliders": "Tus alas"
+    "title--your-gliders": "Tus alas",
+    "value--since": "Desde el {date}",
+    "value--until": "Hasta el {date}"
   },
   "home": {
     "faq": {

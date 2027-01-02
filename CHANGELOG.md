@@ -12,6 +12,10 @@ Security.
 
 ## [Unreleased]
 
+### Changed
+
+- Optimize mobile layout of glider list for smaller screens
+
 ## [1.3.0](https://github.com/dbrgn/flugbuech/tree/v1.3.0) - 2026-12-30
 
 The main new thing in this release is significantly improved glider management:

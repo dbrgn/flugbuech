@@ -271,7 +271,9 @@
     "prose--warning-incomplete": "Attention: il y a des vols sans heure de décollage ou d'atterrissage dans ton carnet de vol. Ils ne comptent pas dans les heures de vol par aile.",
     "title--current-gliders": "Ailes actuelles",
     "title--former-gliders": "Anciennes ailes",
-    "title--your-gliders": "Tes ailes"
+    "title--your-gliders": "Tes ailes",
+    "value--since": "Depuis le {date}",
+    "value--until": "Jusqu'au {date}"
   },
   "home": {
     "faq": {
